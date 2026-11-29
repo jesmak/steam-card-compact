@@ -2310,6 +2310,11 @@ var SteamCardCompact = class extends i4 {
                     padding-right: calc(38cqw + 8px);
                 }
 
+                /* The game's name alone runs over the logo, to the card's own edge */
+                .big.with-logo .game {
+                    margin-right: calc(-38cqw - 8px);
+                }
+
                 /* Narrow: the logo would sit on the name, which says the same */
                 @container (max-width: 360px) {
                     .logo {
@@ -2317,6 +2322,9 @@ var SteamCardCompact = class extends i4 {
                     }
                     .big.with-logo .details {
                         padding-right: 0;
+                    }
+                    .big.with-logo .game {
+                        margin-right: 0;
                     }
                 }
 
