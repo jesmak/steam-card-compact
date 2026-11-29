@@ -7,8 +7,8 @@ Home Assistant dashboard card that shows what your Steam friends are playing.
 <p>
 <img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/list-light.png#gh-light-mode-only" width="400" alt="A list of six players: two in a game, one for an hour and twenty minutes and one for twelve minutes, with the games' pictures behind them, then one online, one snoozing and two offline with the time they were last seen">
 <img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/list-dark.png#gh-dark-mode-only" width="400" alt="A list of six players: two in a game, one for an hour and twenty minutes and one for twelve minutes, with the games' pictures behind them, then one online, one snoozing and two offline with the time they were last seen">
-<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-light.png#gh-light-mode-only" width="400" alt="One player's own card: their avatar and level, online, in a game for an hour and twenty minutes, with the game's wide picture and logo behind them">
-<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-dark.png#gh-dark-mode-only" width="400" alt="One player's own card: their avatar and level, online, in a game for an hour and twenty minutes, with the game's wide picture and logo behind them">
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-light.png#gh-light-mode-only" width="400" alt="One player's own card: their avatar and level, in a game for an hour and twenty minutes, the game's name below, with the game's wide picture and logo behind them">
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-dark.png#gh-dark-mode-only" width="400" alt="One player's own card: their avatar and level, in a game for an hour and twenty minutes, the game's name below, with the game's wide picture and logo behind them">
 </p>
 
 ## What is it?
