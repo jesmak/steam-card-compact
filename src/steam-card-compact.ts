@@ -427,7 +427,11 @@ export class SteamCardCompact extends LitElement {
 
     private bigCard(player: Player): TemplateResult {
         const playing = inGame(player);
-        const state = player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
+        const state = playing
+            ? this.inGameFor(player)
+            : player.entity.state === "offline"
+              ? this.lastSeen(player)
+              : this.text(`statuses.${statusOf(player)}`);
         const logo =
             playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
         return this.target(
@@ -438,7 +442,7 @@ export class SteamCardCompact extends LitElement {
                 <div class="details">
                     ${this.nameLine(player)}
                     <div class="seen" title=${state}>${state}</div>
-                    ${playing ? this.gameLine(player) : nothing}
+                    ${playing ? this.gameLine(player, false) : nothing}
                 </div>
             `,
         );
@@ -497,9 +501,20 @@ export class SteamCardCompact extends LitElement {
             : nothing;
     }
 
-    /** The game with its icon and how long it has been played. Its name opens the game in the Steam store. */
-    private gameLine(player: Player): TemplateResult {
+    /** "In game · 1 h 20 min" on the big card's state line, which keeps the play time off the game's own line. */
+    private inGameFor(player: Player): string {
         const time = playTime(player.gameSince);
+        const label = this.text("statuses.ingame");
+        // The time stays in one piece, so a narrow card wraps it whole to the next line
+        return time ? `${label} · ${this.duration(time).replaceAll(" ", "\u00a0")}` : label;
+    }
+
+    /**
+     * The game with its icon and, unless the big card shows it on its state line, how long it has been played.
+     * Its name opens the game in the Steam store.
+     */
+    private gameLine(player: Player, withTime = true): TemplateResult {
+        const time = withTime ? playTime(player.gameSince) : undefined;
         // The link keeps its own clicks and keys, so opening the store doesn't also fire the player's action
         const name = player.gameId
             ? html`<a
@@ -791,6 +806,11 @@ export class SteamCardCompact extends LitElement {
                     flex: 1 1 auto;
                 }
 
+                /* Name, state and game fit beside the 64 px avatar, keeping the big card at one and a half rows */
+                .big .details {
+                    line-height: 1.35;
+                }
+
                 /* Names and games wrap rather than end in an ellipsis, unless the card is held to a height */
                 .name {
                     font-weight: 600;
@@ -812,9 +832,13 @@ export class SteamCardCompact extends LitElement {
                     overflow-wrap: anywhere;
                 }
 
+                /* One line on the big card, keeping it at one and a half rows, its whole name in its tooltip */
                 .big .game {
                     font-size: 14px;
                     margin-top: 2px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                 }
 
                 /* Held to a height, each text keeps to one line and ends in an ellipsis, its whole text in its tooltip */

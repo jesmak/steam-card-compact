@@ -15,7 +15,7 @@
         "hours_minutes": "{hours} h {minutes} min"
     },
     "statuses": {
-        "ingame": "Pelaamassa",
+        "ingame": "Pelissä",
         "online": "Paikalla",
         "busy": "Varattu",
         "away": "Poissa",

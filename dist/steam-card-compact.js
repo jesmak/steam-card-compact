@@ -1219,7 +1219,7 @@ var fi_default = {
     hours_minutes: "{hours} h {minutes} min"
   },
   statuses: {
-    ingame: "Pelaamassa",
+    ingame: "Peliss\xE4",
     online: "Paikalla",
     busy: "Varattu",
     away: "Poissa",
@@ -1815,7 +1815,7 @@ var SteamCardCompact = class extends i4 {
   }
   bigCard(player) {
     const playing = inGame(player);
-    const state = player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
+    const state = playing ? this.inGameFor(player) : player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
     const logo = playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
     return this.target(
       player,
@@ -1825,7 +1825,7 @@ var SteamCardCompact = class extends i4 {
                 <div class="details">
                     ${this.nameLine(player)}
                     <div class="seen" title=${state}>${state}</div>
-                    ${playing ? this.gameLine(player) : A}
+                    ${playing ? this.gameLine(player, false) : A}
                 </div>
             `
     );
@@ -1878,9 +1878,18 @@ var SteamCardCompact = class extends i4 {
     const picture = player.main ?? player.header;
     return picture && !this.failed.has(picture) ? b2`<img src=${picture} class="big-picture" alt="" @error=${() => this.fail(picture)} />` : A;
   }
-  /** The game with its icon and how long it has been played. Its name opens the game in the Steam store. */
-  gameLine(player) {
+  /** "In game · 1 h 20 min" on the big card's state line, which keeps the play time off the game's own line. */
+  inGameFor(player) {
     const time = playTime(player.gameSince);
+    const label = this.text("statuses.ingame");
+    return time ? `${label} \xB7 ${this.duration(time).replaceAll(" ", "\xA0")}` : label;
+  }
+  /**
+   * The game with its icon and, unless the big card shows it on its state line, how long it has been played.
+   * Its name opens the game in the Steam store.
+   */
+  gameLine(player, withTime = true) {
+    const time = withTime ? playTime(player.gameSince) : void 0;
     const name = player.gameId ? b2`<a
                   class="game-name"
                   href="${STORE_URL}${player.gameId}"
@@ -2149,6 +2158,11 @@ var SteamCardCompact = class extends i4 {
                     flex: 1 1 auto;
                 }
 
+                /* Name, state and game fit beside the 64 px avatar, keeping the big card at one and a half rows */
+                .big .details {
+                    line-height: 1.35;
+                }
+
                 /* Names and games wrap rather than end in an ellipsis, unless the card is held to a height */
                 .name {
                     font-weight: 600;
@@ -2170,9 +2184,13 @@ var SteamCardCompact = class extends i4 {
                     overflow-wrap: anywhere;
                 }
 
+                /* One line on the big card, keeping it at one and a half rows, its whole name in its tooltip */
                 .big .game {
                     font-size: 14px;
                     margin-top: 2px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                 }
 
                 /* Held to a height, each text keeps to one line and ends in an ellipsis, its whole text in its tooltip */

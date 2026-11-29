@@ -169,6 +169,14 @@ describe("the new entities of the integration", () => {
         expect(root.querySelector(".level")?.textContent?.trim()).toBe("42");
     });
 
+    it("show the play time on the big card's state line instead of under the game", async () => {
+        const since = new Date(Date.now() - 86 * 60_000 - 5_000).toISOString();
+        const root = shadow(await card(device("abc", "Factorio", { since }), { entity: "sensor.steam_abc" }));
+        expect(root.querySelector(".player.big .seen")?.textContent?.trim()).toBe("In game · 1\u00a0h\u00a026\u00a0min");
+        expect(root.querySelector(".player.big .play-time")).toBeNull();
+        expect(root.querySelector(".player.big .game")?.textContent).toContain("Factorio");
+    });
+
     it("leave out zero minutes from a game played for whole hours", async () => {
         const since = new Date(Date.now() - 2 * 3600_000 - 5_000).toISOString();
         const root = shadow(await card(device("abc", "Factorio", { since }), { entity: ["sensor.steam_abc"] }));
@@ -697,11 +705,11 @@ describe("held to a height", () => {
             () => "abc",
         ],
         [
-            "a game with its play time, on the big card",
+            "a game with its play time, on the big card, where the time is on the state line",
             () => device("abc", game, { since: "2026-09-16T10:00:00Z" }),
             { entity: "sensor.steam_abc" },
             ".game",
-            (root) => withTime(root),
+            () => game,
         ],
         [
             "a game with its play time, in the list",
