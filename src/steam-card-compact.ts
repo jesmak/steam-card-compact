@@ -395,15 +395,31 @@ export class SteamCardCompact extends LitElement {
         }
     }
 
-    /** The header or the line fits while its title isn't cut short, measured by its text, as its box is cut to fit. */
+    /**
+     * The header or the line fits while its title isn't cut short, measured by its text as its box is cut to fit, and its
+     * pills and avatars end inside its row, which is all there is to measure when it has no title.
+     */
     private restFits(card: HTMLElement): boolean {
         const title = card.querySelector<HTMLElement>(".look-title, .list-line .look-line-main");
-        if (!title) {
+        if (title) {
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            if (range.getBoundingClientRect().width > title.getBoundingClientRect().width + SLACK_PX) {
+                return false;
+            }
+        }
+        const rest = card.querySelector<HTMLElement>(".look-header .pills, .list-line .line-rest");
+        const row = rest?.parentElement;
+        if (!rest || !row) {
             return true;
         }
-        const range = document.createRange();
-        range.selectNodeContents(title);
-        return range.getBoundingClientRect().width <= title.getBoundingClientRect().width + SLACK_PX;
+        const box = row.getBoundingClientRect();
+        const style = getComputedStyle(row);
+        const end = rest.getBoundingClientRect();
+        return (
+            end.left >= box.left + (parseFloat(style.paddingLeft) || 0) - SLACK_PX &&
+            end.right <= box.right - (parseFloat(style.paddingRight) || 0) + SLACK_PX
+        );
     }
 
     /** The popup under the line, or over it where the window has no room below. */
