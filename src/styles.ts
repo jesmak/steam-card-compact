@@ -310,6 +310,8 @@ export const cardStyles = css`
 
     .avatar.offline,
     .avatar.unavailable,
+    .tip-face.offline,
+    .tip-face.unavailable,
     .mini.offline,
     .mini.unavailable {
         filter: grayscale(1);
@@ -776,6 +778,9 @@ export const cardStyles = css`
     /* Its players scroll when the window has too little room for them, the bar in the middle of the box's padding. */
     .tip-in {
         --look-pad: 8px;
+        /* Room for the avatars' rings, which a scroller would clip at its edges. */
+        padding-block: 2px;
+        padding-inline-start: 2px;
     }
 
     /* The avatar as tall as the name and the line under it together, 16, 1 and 15 px. */
@@ -809,6 +814,7 @@ export const cardStyles = css`
         height: 32px;
         border-radius: 6px;
         object-fit: cover;
+        box-shadow: 0 0 0 2px var(--ring, var(--steam-offline));
     }
 
     .tip-state {
