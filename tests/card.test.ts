@@ -614,6 +614,8 @@ describe("the list's line", () => {
         const text = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ width: 120 } as DOMRect);
         const fit = async (room: number) => {
             shadow(element).querySelector<HTMLElement>(".look-line-main")!.getBoundingClientRect = () => ({ width: room }) as DOMRect;
+            shadow(element).querySelector<HTMLElement>(".line-rest")!.getBoundingClientRect = () => ({ left: 200, right: 280 }) as DOMRect;
+            haCard(element).getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
             inside(element).fitRest(haCard(element));
             await element.updateComplete;
             return inside(element).fitStage;
@@ -641,6 +643,23 @@ describe("the list's line", () => {
         Object.defineProperty(haCard(element), "clientWidth", { configurable: true, get: () => width });
         expect(await fit(120)).toBe(0);
         text.mockRestore();
+    });
+
+    it("gives way without a title too, while its pills and avatars run past the end of the line", async () => {
+        const element = await card(crowd(["Factorio", "Doom", "Quake"]), { ...line, title: " " });
+        const box = (left: number, right: number) => () => ({ left, right, width: right - left }) as DOMRect;
+        const fit = async (room: number) => {
+            const rest = shadow(element).querySelector<HTMLElement>(".list-line .line-rest")!;
+            rest.getBoundingClientRect = box(12, 200);
+            haCard(element).getBoundingClientRect = box(0, room + 12);
+            inside(element).fitRest(haCard(element));
+            await element.updateComplete;
+            return inside(element).fitStage;
+        };
+        expect(await fit(150)).toBe(1);
+        expect(await fit(150)).toBe(2);
+        expect(await fit(199)).toBe(3);
+        expect(await fit(200)).toBe(3);
     });
 
     it("moves every avatar into its count at the most, and steps no further", async () => {
