@@ -1,18 +1,18 @@
 /**
- * A dashboard card for Home Assistant's Steam integration: who is in a game and for how long, who is online,
- * and how long ago the rest were last seen. Several players are listed two to a row; a single player can be
- * given a bigger card of their own, with their game's picture and logo behind them.
+ * A dashboard card for Home Assistant's Steam integration: who is in a game and for how long, who is online, and how long
+ * ago the rest were last seen. Several players are a list of groups by what they are doing. One player can have a card
+ * of their own with their game's picture and logo behind them, and either can be a single line.
  */
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { classMap } from "lit/directives/class-map.js";
 
 import { GestureDetector, isTappable } from "./actions";
 import type { Gesture } from "./actions";
-import { CARD_VERSION, DEFAULT_SCROLL_INDICATOR, STATUSES, STORE_URL } from "./const";
+import { CARD_VERSION, DEFAULT_LIST_ROWS, LAYOUTS, LIST_MIN_ROWS, STATUSES, STORE_URL, kindOf } from "./const";
+import type { Kind } from "./const";
 import "./editor";
-import { ScrollFade, fadeStyles, scrollIndicator, validScrollIndicator } from "./fade";
+import { ScrollFade, fadeStyles } from "./fade";
 import {
     avatarUrl,
     deviceEntityIds,
@@ -20,7 +20,6 @@ import {
     elapsed,
     groupByStatus,
     inGame,
-    pairs,
     playTime,
     readPlayer,
     sortByName,
@@ -29,10 +28,23 @@ import {
 } from "./friends";
 import type { Player } from "./friends";
 import type { HassEntity, HomeAssistant } from "./hass";
-import { gridMinRows, heightCardSize, heightStyle, validHeight } from "./height";
+import {
+    cardSize,
+    filledHeights,
+    gridRows,
+    heightStyle,
+    listHeight,
+    removedOptions,
+    rowsHeight,
+    validHeight,
+    validListRows,
+    validRows,
+    wholeRows,
+} from "./list-size";
 import { browserLanguage, languageOf, translate } from "./localize/localize";
-import { STEAM_LOGO } from "./logo";
-import { drawnScale, fillLimit, filledHeight, filledStyle, heldSpare, spareRoom, validRowStep } from "./rows";
+import { lookHeader, lookLine, lookScroll, markBar } from "./look";
+import { STEAM_LOGO, STEAM_MARK } from "./logo";
+import { cardStyles } from "./styles";
 import type { SteamCardCompactConfig } from "./types";
 
 console.info(
@@ -59,17 +71,48 @@ registry.customCards.push({
     preview: true,
 });
 
-/** The gap under the list's title, to which the spare room of a whole row is added. */
-const HEADER_GAP_PX = 8;
+/** Under this width the card's padding is 12 px, as the look has it. */
+const NARROW_PX = 400;
 
-/**
- * Room for a measure read in fractions of a pixel, so a text exactly as wide as its room still fits. Smaller than the
- * 1/64 px a browser lays out in.
- */
+/** Room for a measure read in fractions of a pixel, smaller than the 1/64 px a browser lays out in. */
 const SLACK_PX = 0.01;
 
-function px(value: string | undefined): number {
-    return Number.parseFloat(value ?? "") || 0;
+/** One player's own card: a row and a half of a sections view, which two of them one under the other fill as three. */
+const PLAYER_PX = 88;
+
+/** The Steam logo behind a player in no game is as tall as the avatar, 64 px, and its word mark 467 by 143. */
+const LOGO_WORD_PX = (64 * 467) / 143;
+/**
+ * The room around the avatar on a player's own card, inside its 1 px border: as much at the left as above and below the
+ * 64 px avatar in its 88 px, so the avatar is 12 px from the card's outer edge on three sides.
+ */
+const PLAYER_PAD_PX = (PLAYER_PX - 2 - 64) / 2;
+/** Where the player's texts start on their own card: the padding, the avatar and the gap after it. */
+const TEXT_START_PX = PLAYER_PAD_PX + 64 + 12;
+/** The logo's distance from the card's edge, and the least it keeps from the texts. */
+const LOGO_EDGE_PX = PLAYER_PAD_PX;
+const LOGO_GAP_PX = 12;
+
+/** How many avatars a folded group shows beside its name. */
+const FOLDED_AVATARS = 5;
+
+/** How far the popup keeps from the card. */
+const TIP_GAP_PX = 6;
+
+const px = (value: string | undefined): number => Number.parseFloat(value ?? "") || 0;
+
+/** How much taller the list gets once its groups have slid open or shut: nothing while none is sliding. */
+function slideLeft(part: HTMLElement): number {
+    return [...part.querySelectorAll<HTMLElement>(".fold")].reduce((sum, fold) => {
+        const full = fold.classList.contains("open") ? (fold.firstElementChild?.scrollHeight ?? 0) : 0;
+        return sum + full - fold.getBoundingClientRect().height;
+    }, 0);
+}
+
+/** What the list's header pill and line say: who is in a game, or else who is online. */
+interface Summary {
+    text: string;
+    tone: "ingame" | "online" | "";
 }
 
 @customElement("steam-card-compact")
@@ -79,24 +122,34 @@ export class SteamCardCompact extends LitElement {
     @state() private config?: SteamCardCompactConfig;
     // Pictures that didn't load, so the card falls back instead of showing a broken one
     @state() private failed = new Set<string>();
-    // On automatic rows in a sections view: the card's height on the rows, and what it leaves over under the title
-    @state() private filled = 0;
-    @state() private spare = 0;
-    // As last measured, whether the list puts one player to a row, on a card not held
-    @state() private oneARow = false;
+    @state() private narrow = false;
+    /** Whether the Steam logo is the mark alone, as its word wouldn't clear the player's name and longest state. */
+    @state() private logoMark = false;
+    /** How far the list's line has given way to fit: 0 every word, 1 without the game, 2 the avatars alone, then "+n". */
+    @state() private lineStage = 0;
+    /** The groups opened or shut by hand, by state, until the page is loaded again. */
+    @state() private folds = new Map<string, boolean>();
+    /** Whether a group is sliding open or shut, which hides the scrollbar's thumb, as it would change size on every frame. */
+    @state() private sliding = false;
+    /** The list line's popup: shown by a hover or focus, or pinned by a click. */
+    @state() private tip: "shown" | "pinned" | undefined;
+    @state() private tipAbove = false;
     private readonly gestures = new Map<string, GestureDetector>();
     private timer?: ReturnType<typeof setInterval>;
+    private slideTimer?: number;
     private frame?: number;
     private observed?: Element;
-    private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.fillRowsSoon());
+    /** What the list's line was fitted to: the players in a game and the card's width. */
+    private lineKey = "";
+    private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.measureSoon());
 
     constructor() {
         super();
-        // Fades the list's edges while the card is held to a height, through the card's own lifecycle.
+        // Fades the list's edges where it scrolls, through the card's own lifecycle.
         new ScrollFade(
             this,
-            () => (this.heightStyle() ? this.renderRoot.querySelectorAll<HTMLElement>(".list") : []),
-            () => scrollIndicator(this.config ?? {}, DEFAULT_SCROLL_INDICATOR),
+            () => this.renderRoot.querySelectorAll<HTMLElement>(".list"),
+            () => (this.config?.hide_scrollbar ? "fade" : "both"),
         );
     }
 
@@ -111,212 +164,100 @@ export class SteamCardCompact extends LitElement {
     }
 
     public setConfig(config: SteamCardCompactConfig): void {
+        const invalid = () => new Error(translate(browserLanguage(), "common.invalid_configuration"));
         if (!config || (config.auto_populate === undefined && config.entity === undefined)) {
-            throw new Error(translate(browserLanguage(), "common.invalid_configuration"));
+            throw invalid();
         }
-        if (!validHeight(config)) {
-            throw new Error(translate(browserLanguage(), "common.invalid_height"));
+        const badTypes =
+            (config.entity != null &&
+                typeof config.entity !== "string" &&
+                (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string"))) ||
+            (config.name_overrides != null && !Array.isArray(config.name_overrides)) ||
+            (config.layout != null && !LAYOUTS.includes(config.layout)) ||
+            (config.title != null && typeof config.title !== "string") ||
+            (config.icon != null && typeof config.icon !== "string") ||
+            (config.hide_offline != null && typeof config.hide_offline !== "boolean") ||
+            (config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean") ||
+            (config.folded_groups != null &&
+                (!Array.isArray(config.folded_groups) || config.folded_groups.some((status) => typeof status !== "string")));
+        if (badTypes) {
+            throw invalid();
         }
-        if (!validRowStep(config)) {
-            throw new Error(translate(browserLanguage(), "common.invalid_row_step"));
+        const removed = removedOptions(config);
+        if (removed.length > 0) {
+            throw new Error(translate(browserLanguage(), "common.removed_options").replace("{options}", removed.join(", ")));
         }
-        if (!validScrollIndicator(config)) {
-            throw new Error(translate(browserLanguage(), "common.invalid_scroll_indicator"));
+        if (kindOf(config) === "list") {
+            if (!validRows(config, LIST_MIN_ROWS)) {
+                throw new Error(translate(browserLanguage(), "common.invalid_rows").replace("{min}", String(LIST_MIN_ROWS)));
+            }
+            if (!validHeight(config, LIST_MIN_ROWS)) {
+                throw new Error(translate(browserLanguage(), "common.invalid_height").replace("{min}", String(rowsHeight(LIST_MIN_ROWS))));
+            }
+            if (!validListRows(config)) {
+                throw new Error(translate(browserLanguage(), "common.invalid_list_rows"));
+            }
+        }
+        if (JSON.stringify(config.folded_groups) !== JSON.stringify(this.config?.folded_groups)) {
+            this.folds = new Map();
         }
         this.config = { ...config };
     }
 
-    public getCardSize(): number {
-        const shown = this.wanted().length;
-        return heightCardSize(this.sizing(), this.single() ? 2 : 1 + Math.ceil(shown / 2), this.minimumHeight());
+    private kind(): Kind {
+        return kindOf(this.config ?? {});
     }
 
-    public getGridOptions(): Record<string, unknown> {
-        // A whole row by default: the big card's picture needs the width, and the list holds two players a row. The big
-        // card is fixed in size, so it can't be given more rows than it needs.
-        const rows = gridMinRows(this.minimumHeight());
-        return { columns: 12, rows: "auto", min_columns: 6, min_rows: rows, ...(this.single() ? { max_rows: rows } : {}) };
+    /** The configuration with the card's own default for the list's greatest height. */
+    private sized(): SteamCardCompactConfig | Record<string, never> {
+        return this.config ? { ...this.config, list_rows: this.config.list_rows ?? DEFAULT_LIST_ROWS } : {};
+    }
+
+    public getCardSize(): number {
+        const kind = this.kind();
+        return kind === "list" ? cardSize(this.sized()) : kind === "player" ? 2 : 1;
     }
 
     /**
-     * The config the card sizes itself by. The big card is fixed in size by design, as it is meant to look the same
-     * wherever it is, so a height or rows set for it are left out and it always fits its content. Home Assistant holds
-     * its rows to its own by `max_rows` too.
+     * A whole section by default and never narrower than half of one. One player's own card is a row and a half, which
+     * Home Assistant gives it on automatic rows, and a line is one row. The list follows its content unless held.
      */
-    private sizing(): SteamCardCompactConfig {
-        const config: SteamCardCompactConfig = { ...(this.config ?? ({} as SteamCardCompactConfig)) };
-        if (this.single()) {
-            delete config.height_mode;
-            delete config.height;
-            delete config.max_height;
-            if (config.grid_options) {
-                config.grid_options = { ...config.grid_options, rows: "auto" };
-            }
-            delete config.layout_options;
+    public getGridOptions(): Record<string, unknown> {
+        const kind = this.kind();
+        if (kind === "player") {
+            return { columns: 12, min_columns: 6, rows: "auto", min_rows: 2, max_rows: 2 };
         }
-        return config;
+        if (kind !== "list") {
+            return { columns: 12, min_columns: 6, rows: 1, min_rows: 1, max_rows: 1 };
+        }
+        const rows = gridRows(this.config ?? {});
+        return { columns: 12, min_columns: 6, min_rows: LIST_MIN_ROWS, ...(rows === undefined ? {} : { rows }) };
     }
 
-    // The lowest the card goes when held to a height, with every text on one line as a held card has them. The big card:
-    // its border and its player, the 64 px avatar with its padding, one and a half rows, as nothing in it scrolls. The
-    // list: its border and padding, the title, and the first status heading with one row of players under it.
-    private minimumHeight(): number {
-        return this.single() ? 2 + 22 + 64 : 2 + 32 + 37 + 31 + 54;
-    }
-
-    // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn
-    // again every minute. Measured again when it comes back to the page, as its width may have changed meanwhile.
+    // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn again every
+    // minute. Measured again when it comes back to the page, as its width may have changed meanwhile.
     public connectedCallback(): void {
         super.connectedCallback();
         this.timer = setInterval(() => this.requestUpdate(), 60_000);
         this.requestUpdate();
+        // A font that arrives after the card has measured changes its texts' widths but not the card's.
+        void document.fonts?.ready.then(() => this.measureSoon());
     }
 
     public disconnectedCallback(): void {
         super.disconnectedCallback();
         clearInterval(this.timer);
+        window.clearTimeout(this.slideTimer);
         this.gestures.forEach((detector) => detector.dispose());
         this.gestures.clear();
         this.resizes?.disconnect();
         this.observed = undefined;
         cancelAnimationFrame(this.frame ?? 0);
-    }
-
-    protected updated(): void {
-        const card = this.renderRoot.querySelector("ha-card") ?? undefined;
-        if (card !== this.observed) {
-            if (this.observed) this.resizes?.unobserve(this.observed);
-            if (card) this.resizes?.observe(card);
-            this.observed = card;
-        }
-        this.fillRowsSoon();
-    }
-
-    private fillRowsSoon(): void {
-        cancelAnimationFrame(this.frame ?? 0);
-        this.frame = requestAnimationFrame(() => {
-            // A layout that changes is drawn on the next render, which measures again. Rows filled to the one still drawn
-            // would hold the card at a wrong height for a frame.
-            if (this.measureRows()) {
-                this.fillRows();
-            }
-        });
-    }
-
-    /**
-     * Puts the list's players one to a row only when two don't fit side by side: when the longest word of a player's
-     * name, game or last seen time is wider than the room half a row leaves it, or the player would be taller there than
-     * on a row of its own. The play time is left out of the heights, as it may go under its game by design. Then every
-     * row, so the list keeps one layout. The list is held to its drawn height meanwhile, its overflow clipped, so nothing
-     * around it moves. Held, the card keeps its container query instead, as its texts are cut short on one line and can't
-     * tell whether they fit. Returns false when the layout changed.
-     */
-    private measureRows(): boolean {
-        const list = this.renderRoot.querySelector<HTMLElement>("ha-card > .list");
-        const players = list ? [...list.querySelectorAll<HTMLElement>(":scope > .user-row > .player")] : [];
-        if (!list?.clientWidth || this.heightStyle() || !players.length) return true;
-        // A player is as tall as its avatar or its texts, whichever is taller, as a row stretches the shorter one
-        const heights = (): number[] => {
-            list.classList.add("timeless");
-            const found = players.map((player) =>
-                Math.max(
-                    0,
-                    ...[...player.querySelectorAll<HTMLElement>(":scope > .avatar-wrap, :scope > .details")].map((part) =>
-                        px(getComputedStyle(part).height),
-                    ),
-                ),
-            );
-            list.classList.remove("timeless");
-            return found;
-        };
-        const details = players.map((player) => player.querySelector<HTMLElement>(":scope > .details"));
-        const was = list.classList.contains("one-a-row");
-        // A computed height has six significant digits, which can fall short of the 1/64 px a browser lays out in, and the
-        // list held to that would shrink by a fraction while it is measured. So it is held to the 1/64 px it rounds to.
-        list.style.height = `${Math.round(px(getComputedStyle(list).height) * 64) / 64}px`;
-        list.style.overflow = "hidden";
-        list.style.overflowAnchor = "none";
-        list.classList.remove("one-a-row");
-        const paired = heights();
-        const rooms = details.map((part) => (part ? px(getComputedStyle(part).width) : 0));
-        list.classList.add("measuring");
-        const words = details.map((part) => (part ? px(getComputedStyle(part).width) : 0));
-        list.classList.remove("measuring");
-        list.classList.add("one-a-row");
-        const alone = heights();
-        const oneARow = players.some((_, i) => words[i] > rooms[i] + SLACK_PX || paired[i] > alone[i] + SLACK_PX);
-        list.classList.toggle("one-a-row", was);
-        list.style.height = "";
-        list.style.overflow = "";
-        list.style.overflowAnchor = "";
-        if (oneARow === this.oneARow) return true;
-        this.oneARow = oneARow;
-        return false;
-    }
-
-    /**
-     * On automatic rows in a sections view, the card takes the whole rows its content needs, or the half rows with
-     * `row_step: half`, so the cards under it stay on the rows, up to the limit of a card that grows up to one. The
-     * content is measured by its own size, never by the
-     * parts that grow to fill the card: the list's last row, and the big card's avatar and texts, which sit in the middle
-     * of a player that grows. What a whole row leaves over goes under the list's title, measured out of the content
-     * again each time, and in the big card to the player, which grows to take it. A list held to a height that leaves
-     * less than a row over its content puts that room under the title too, and more under the list.
-     */
-    private fillRows(): void {
-        const card = this.renderRoot.querySelector<HTMLElement>("ha-card");
-        const limit = fillLimit(this.sizing(), this.layout, this.minimumHeight());
-        const held = !limit && Boolean(this.heightStyle());
-        if (!card || !card.clientWidth || (!limit && !held)) {
-            if (this.filled) this.filled = 0;
-            if (this.spare) this.spare = 0;
-            return;
-        }
-        // Drawn sizes are unscaled, as the paddings and borders added to them are the layout's.
-        const scale = drawnScale(card);
-        const style = getComputedStyle(card);
-        const borders = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
-        let content: number;
-        const player = card.querySelector<HTMLElement>(":scope > .player.big");
-        const header = card.querySelector<HTMLElement>(":scope > .card-header");
-        if (player) {
-            const own = getComputedStyle(player);
-            const inner = [...player.querySelectorAll<HTMLElement>(":scope > .avatar-wrap, :scope > .details")].map(
-                (part) => part.getBoundingClientRect().height / scale,
-            );
-            content = borders + (parseFloat(own.paddingTop) || 0) + Math.max(0, ...inner) + (parseFloat(own.paddingBottom) || 0);
-        } else {
-            // An empty list grows to whatever the card is given, so it counts only to its top
-            const list = card.querySelector<HTMLElement>(":scope > .list");
-            const last = list?.lastElementChild ?? list ?? card.lastElementChild;
-            if (!last) return;
-            const shown = header ? Math.max(0, (parseFloat(getComputedStyle(header).paddingBottom) || 0) - HEADER_GAP_PX) : 0;
-            // However far a held list is scrolled.
-            content =
-                (last.getBoundingClientRect()[last === list ? "top" : "bottom"] - card.getBoundingClientRect().top) / scale +
-                (list?.scrollTop ?? 0) +
-                (parseFloat(style.paddingBottom) || 0) +
-                (parseFloat(style.borderBottomWidth) || 0) -
-                shown;
-        }
-        if (held) {
-            const spare = header ? heldSpare(card.getBoundingClientRect().height / scale, content) : 0;
-            if (this.filled) this.filled = 0;
-            if (spare !== this.spare) this.spare = spare;
-            return;
-        }
-        const filled = filledHeight(content, this.sizing(), limit);
-        const spare = header ? spareRoom(filled, content) : 0;
-        if (filled !== this.filled) this.filled = filled;
-        if (spare !== this.spare) this.spare = spare;
-    }
-
-    private heightStyle(): string {
-        return heightStyle(this.sizing(), this.layout, this.minimumHeight());
+        this.closeTip();
     }
 
     protected shouldUpdate(changed: PropertyValues): boolean {
-        if (!changed.has("hass") || changed.size > 1 || !this.config) {
+        if (!this.config || [...changed.keys()].some((key) => key !== "hass")) {
             return true;
         }
         const previous = changed.get("hass") as HomeAssistant | undefined;
@@ -328,6 +269,155 @@ export class SteamCardCompact extends LitElement {
             return true;
         }
         return this.watched().some((id) => previous.states[id] !== this.hass?.states[id]);
+    }
+
+    protected updated(): void {
+        const card = this.renderRoot.querySelector("ha-card") ?? undefined;
+        if (card !== this.observed) {
+            if (this.observed) this.resizes?.unobserve(this.observed);
+            if (card) this.resizes?.observe(card);
+            this.observed = card;
+        }
+        // Before the frame is drawn, so a play time never shows for a frame where it doesn't fit.
+        this.fitGames();
+        this.measureSoon();
+    }
+
+    /** Measured after every render and every change in the card's size, on the next frame and once however often it is asked. */
+    private measureSoon(): void {
+        cancelAnimationFrame(this.frame ?? 0);
+        this.frame = requestAnimationFrame(() => {
+            const card = this.renderRoot.querySelector<HTMLElement>("ha-card");
+            const width = card?.offsetWidth ?? 0;
+            if (!card || width === 0) {
+                return;
+            }
+            if (width < NARROW_PX !== this.narrow) {
+                this.narrow = !this.narrow;
+                return;
+            }
+            this.fitGames();
+            const kind = this.kind();
+            if (kind === "player") {
+                this.fitLogo(card);
+            } else if (kind === "list-line") {
+                this.fitLine(card);
+                this.placeTip(card);
+            } else if (kind === "list") {
+                markBar(this, card.querySelector<HTMLElement>(".look-scroll"));
+                this.fillRows(card);
+            }
+        });
+    }
+
+    /**
+     * A game and its play time on one line: the play time goes while the game's name would be cut short, and then the
+     * name is cut. Measured with the time shown, so whether it fits never depends on the last measure.
+     */
+    private fitGames(): void {
+        for (const line of this.renderRoot.querySelectorAll<HTMLElement>(".game.timed")) {
+            line.classList.remove("no-time");
+            const name = line.querySelector<HTMLElement>(".game-name");
+            if (name && name.scrollWidth > name.clientWidth + SLACK_PX) {
+                line.classList.add("no-time");
+            }
+        }
+    }
+
+    /**
+     * The Steam logo is its word mark while that clears the player's name and the longest a state line can say, so a
+     * card doesn't change its logo when its player goes offline, and the mark alone where it doesn't.
+     */
+    private fitLogo(card: HTMLElement): void {
+        const probe = card.querySelector<HTMLElement>(".wordings");
+        const name = card.querySelector<HTMLElement>(".big .name");
+        if (!probe || !name) {
+            return;
+        }
+        // The name is a block as wide as its column, so its text is measured, not the element.
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const longest = Math.max(
+            range.getBoundingClientRect().width,
+            ...[...probe.children].map((child) => (child as HTMLElement).offsetWidth),
+        );
+        const mark = TEXT_START_PX + longest + LOGO_GAP_PX > card.clientWidth - LOGO_EDGE_PX - LOGO_WORD_PX;
+        if (mark !== this.logoMark) {
+            this.logoMark = mark;
+        }
+    }
+
+    /**
+     * The list's line gives way a step at a time until its rest fits: the game's name goes, then the words, then the last
+     * avatars become "+n". It starts over when the players in a game or the card's width change. The rest is aligned to
+     * its end, so what doesn't fit runs out past its start, which `scrollWidth` doesn't count.
+     */
+    private fitLine(card: HTMLElement): void {
+        const key = `${this.playingIds().join()} ${card.clientWidth}`;
+        if (key !== this.lineKey) {
+            this.lineKey = key;
+            if (this.lineStage !== 0) {
+                this.lineStage = 0;
+                return;
+            }
+        }
+        const rest = card.querySelector<HTMLElement>(".line-rest");
+        if (!rest) {
+            return;
+        }
+        const start = rest.getBoundingClientRect().left;
+        const says = rest.querySelector<HTMLElement>(".says");
+        const fits =
+            [...rest.children].every((child) => child.getBoundingClientRect().left >= start - 0.5) &&
+            (!says || says.scrollWidth <= says.clientWidth + SLACK_PX);
+        if (!fits && this.lineStage < Math.max(2, this.playingIds().length)) {
+            this.lineStage += 1;
+        }
+    }
+
+    /** The popup under the line, or over it where the window has no room below. */
+    private placeTip(card: HTMLElement): void {
+        const tip = card.querySelector<HTMLElement>(".tip");
+        if (!tip || !this.tip) {
+            return;
+        }
+        const box = card.getBoundingClientRect();
+        const above = box.bottom + TIP_GAP_PX + tip.offsetHeight > window.innerHeight && box.top - TIP_GAP_PX - tip.offsetHeight >= 0;
+        if (above !== this.tipAbove) {
+            this.tipAbove = above;
+        }
+    }
+
+    /**
+     * Following its content in a sections view, the list ends on a whole row, so the cards under it stay on the rows. What
+     * that leaves over goes to a list that scrolls, and otherwise is under the list. The height is the one the card comes
+     * to once its groups have slid, so the card slides there with them rather than a row at a time.
+     */
+    private fillRows(card: HTMLElement): void {
+        const list = card.querySelector<HTMLElement>(":scope > .list");
+        if (this.layout !== "grid" || heightStyle(this.config ?? {}, this.layout) !== "") {
+            card.style.minHeight = "";
+            list?.style.removeProperty("max-height");
+            return;
+        }
+        const box = card.getBoundingClientRect();
+        const style = getComputedStyle(card);
+        const foot = px(style.paddingBottom) + px(style.borderBottomWidth);
+        if (!list) {
+            const end = card.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
+            card.style.minHeight = `${wholeRows(end - box.top + foot - SLACK_PX)}px`;
+            return;
+        }
+        const listBox = list.getBoundingClientRect();
+        // A scroll height is a whole number, so a list that shows all of its content is measured by its box.
+        const tall = (list.scrollHeight > list.clientHeight ? list.scrollHeight : listBox.height) + slideLeft(list);
+        const fill = filledHeights(listBox.top - box.top + foot, tall, listHeight(this.sized()));
+        card.style.minHeight = `${fill.card}px`;
+        if (fill.list === undefined) {
+            list.style.removeProperty("max-height");
+        } else {
+            list.style.maxHeight = `${fill.list}px`;
+        }
     }
 
     /** The entity ids the card is meant to show. */
@@ -348,126 +438,347 @@ export class SteamCardCompact extends LitElement {
         return hass ? this.wanted().flatMap((id) => deviceEntityIds(hass, id)) : [];
     }
 
-    /** Whether one player gets the big card: asked for, or one named player with the automatic layout. */
-    private single(): boolean {
-        const layout = this.config?.layout ?? "auto";
-        if (layout !== "auto") {
-            return layout === "player";
+    private players(): Player[] {
+        const hass = this.hass;
+        if (!hass) {
+            return [];
         }
-        return !this.config?.auto_populate && typeof this.config?.entity === "string";
+        const found = this.wanted()
+            .map((id) => hass.states[id])
+            .filter((entity): entity is HassEntity => entity !== undefined)
+            .map((entity) => readPlayer(hass, entity));
+        return sortByName(hass, found, this.config?.name_overrides);
+    }
+
+    private playingIds(): string[] {
+        return this.players()
+            .filter(inGame)
+            .map((player) => player.entity.entity_id);
     }
 
     private get gameBackground(): boolean {
         return this.config?.game_background !== false;
     }
 
+    /** The list's title, or none for a title of only spaces. */
+    private listTitle(): string {
+        const title = this.config?.title ?? this.text("common.title");
+        return title.trim();
+    }
+
     protected render(): TemplateResult | typeof nothing {
         if (!this.hass || !this.config) {
             return nothing;
         }
-        const hass = this.hass;
-        const wanted = this.wanted();
-        const players = wanted
-            .map((id) => hass.states[id])
-            .filter((entity): entity is HassEntity => entity !== undefined)
-            .map((entity) => readPlayer(hass, entity));
-        const missing = wanted.filter((id) => hass.states[id] === undefined);
-
-        // Held to a height, every text keeps to one line, so the card's height doesn't follow how long a game's name is
-        const held = this.heightStyle();
-        const filled = filledStyle(this.sizing(), this.layout, this.minimumHeight(), this.filled);
-        const style = this.spare ? [filled, `--steam-spare: ${this.spare}px`].filter(Boolean).join("; ") : filled;
-        if (this.single()) {
-            return html`<ha-card class="big-card ${held ? "held" : ""}" style=${style}>
-                ${players.length > 0 ? this.bigCard(players[0]) : this.notFound(missing[0])}
-            </ha-card>`;
+        const players = this.players();
+        const missing = this.wanted().filter((id) => this.hass!.states[id] === undefined);
+        switch (this.kind()) {
+            case "player":
+                return this.playerCard(players[0], missing[0]);
+            case "player-line":
+                return this.playerLine(players[0], missing[0]);
+            case "list-line":
+                return this.listLine(players);
+            default:
+                return this.list(players, missing);
         }
-        const title = this.config?.title || this.text("common.title");
-        return html`<ha-card class=${held ? "held" : ""} style=${style}>
-            <div class="card-header" title=${title}>${title}</div>
-            <div class="list ${classMap({ "one-a-row": this.oneARow && !held })}">${this.listRows(players, missing)}</div>
+    }
+
+    // ---- The list ----
+
+    private list(players: Player[], missing: string[]): TemplateResult {
+        const held = heightStyle(this.config!, this.layout) !== "";
+        const classes = [held ? "held" : "follows", this.narrow && "narrow", this.sliding && "look-sliding"].filter(Boolean).join(" ");
+        const groups = this.groups(players);
+        const style = heightStyle(this.config!, this.layout) || `--steam-list: ${listHeight(this.sized())}px`;
+        const empty = players.length === 0 ? "common.no_players" : groups.length === 0 ? "common.nobody_online" : undefined;
+        return html`<ha-card class=${classes} style=${style} @transitionend=${this.slid}>
+            ${this.header(players)}
+            <div class="list look-scroll">
+                ${groups.map(([status, group]) => this.panel(status, group))}
+                ${empty ? html`<div class="message">${this.text(empty)}</div>` : nothing} ${missing.map((id) => this.notFound(id))}
+            </div>
         </ha-card>`;
     }
 
-    private listRows(players: Player[], missing: string[]): TemplateResult[] {
-        const groups = groupByStatus(sortByName(this.hass!, players, this.config?.name_overrides));
-        const rows: TemplateResult[] = [];
-        for (const status of STATUSES) {
-            const group = groups[status];
-            if (!group || group.length === 0) {
-                continue;
-            }
-            rows.push(html`<div class="status-category">${this.text(`statuses.${status}`)}</div>`);
-            rows.push(...pairs(group).map((pair) => html`<div class="user-row">${pair.map((player) => this.listPlayer(player))}</div>`));
-        }
-        rows.push(...missing.map((id) => this.notFound(id)));
-        return rows;
+    /** The groups the list shows, in their order, without the offline players when they are left out. */
+    private groups(players: Player[]): Array<[string, Player[]]> {
+        const groups = groupByStatus(players);
+        return STATUSES.filter((status) => groups[status]?.length && !(status === "offline" && this.config?.hide_offline)).map((status) => [
+            status,
+            groups[status],
+        ]);
     }
+
+    /** The header, with no title and no icon left out altogether, its pill with it. */
+    private header(players: Player[]): TemplateResult | typeof nothing {
+        const title = this.listTitle();
+        const icon = this.config?.icon;
+        if (!title && !icon) {
+            return nothing;
+        }
+        const summary = this.summary(players);
+        return html`<div class="look-header">
+            ${icon ? html`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : nothing}
+            <div class="look-title" title=${title}>${title}</div>
+            <span class="pill ${summary.tone}">${summary.text}</span>
+        </div>`;
+    }
+
+    private summary(players: Player[]): Summary {
+        const playing = players.filter(inGame).length;
+        if (playing > 0) {
+            return { text: this.text("common.playing", { count: String(playing) }), tone: "ingame" };
+        }
+        const online = players.filter((player) => !["offline", "unavailable"].includes(statusOf(player))).length;
+        return {
+            text: this.text("common.online", { online: String(online), total: String(players.length) }),
+            tone: online > 0 ? "online" : "",
+        };
+    }
+
+    private isOpen(status: string): boolean {
+        return this.folds.get(status) ?? !this.config?.folded_groups?.includes(status);
+    }
+
+    /** A group with its name, its count and a fold of its players, which its name opens and shuts. */
+    private panel(status: string, group: Player[]): TemplateResult {
+        const open = this.isOpen(status);
+        return html`<div class="panel">
+            <button class="group-head" aria-expanded=${open ? "true" : "false"} @click=${() => this.toggle(status)}>
+                <span class="group-name">${this.text(`statuses.${status}`)}</span>
+                <span class="pill">${group.length}</span>
+                ${
+                    open
+                        ? nothing
+                        : html`<span class="folded">
+                              ${group.slice(0, FOLDED_AVATARS).map((player) => this.avatarImage(player, "mini"))}
+                          </span>`
+                }
+                <span class="chev-end"><ha-icon class="chev" icon="mdi:chevron-right"></ha-icon></span>
+            </button>
+            <div class="fold ${open ? "open" : ""}" ?inert=${!open}>
+                <div class="fold-in"><div class="players">${group.map((player) => this.listPlayer(player))}</div></div>
+            </div>
+        </div>`;
+    }
+
+    private toggle(status: string): void {
+        this.folds = new Map(this.folds).set(status, !this.isOpen(status));
+        this.sliding = true;
+        window.clearTimeout(this.slideTimer);
+        this.slideTimer = window.setTimeout(() => (this.sliding = false), 1000);
+        // With motion reduced nothing slides and no slide ends.
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+            void this.updateComplete.then(() => {
+                window.clearTimeout(this.slideTimer);
+                this.sliding = false;
+            });
+        }
+    }
+
+    /** A group that has slid lets the scrollbar's thumb back, unless another is still sliding. */
+    private readonly slid = (event: TransitionEvent): void => {
+        const target = event.target as HTMLElement;
+        if (event.propertyName !== "grid-template-rows" || !target.classList?.contains("fold")) {
+            return;
+        }
+        const moving = [...this.renderRoot.querySelectorAll(".fold")].some(
+            (fold) => fold !== target && (fold.getAnimations?.().length ?? 0) > 0,
+        );
+        if (!moving) {
+            window.clearTimeout(this.slideTimer);
+            this.sliding = false;
+        }
+    };
 
     private listPlayer(player: Player): TemplateResult {
         const playing = inGame(player);
-        const header = player.header;
-        return this.target(
-            player,
-            "",
-            html`
+        const art = this.backdrop(player);
+        return html`<div class="player ${this.mood(player)}">
+            ${this.cover(player)}
+            ${
+                playing && this.gameBackground && art
+                    ? html`<img src=${art} class="row-picture" alt="" @error=${() => this.fail(art)} />`
+                    : nothing
+            }
+            ${this.avatar(player)}
+            <div class="details">
+                ${this.nameLine(player)}
                 ${
-                    playing && this.gameBackground && header && !this.failed.has(header)
-                        ? html`<img src=${header} class="row-picture" alt="" @error=${() => this.fail(header)} />`
-                        : nothing
+                    playing
+                        ? this.gameLine(player, true)
+                        : player.entity.state === "offline"
+                          ? html`<div class="seen">${this.lastSeen(player)}</div>`
+                          : nothing
                 }
-                ${this.avatar(player)}
-                <div class="details">
-                    ${this.nameLine(player)} ${playing ? this.gameLine(player) : nothing}
-                    ${player.entity.state === "offline" ? html`<div class="seen" title=${this.lastSeen(player)}>${this.lastSeen(player)}</div>` : nothing}
-                </div>
-            `,
-        );
+            </div>
+        </div>`;
     }
 
-    private bigCard(player: Player): TemplateResult {
+    // ---- One player ----
+
+    private playerCard(player: Player | undefined, missing: string | undefined): TemplateResult {
+        if (!player) {
+            return html`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${this.notFound(missing)}</ha-card>`;
+        }
         const playing = inGame(player);
-        const state = playing
-            ? this.inGameFor(player)
-            : player.entity.state === "offline"
-              ? this.lastSeen(player)
-              : this.text(`statuses.${statusOf(player)}`);
         const logo =
             playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
-        return this.target(
-            player,
-            logo ? "big with-logo" : "big",
-            html`
-                ${this.gameBackground ? (playing ? this.gameArt(player) : STEAM_LOGO) : nothing} ${this.avatar(player)}
+        return html`<ha-card class="player-card ${this.mood(player)}" style="height: ${PLAYER_PX}px">
+            <div class="big ${logo ? "with-logo" : ""}">
+                ${this.cover(player)} ${this.gameBackground ? (playing ? this.gameArt(player) : this.steamLogo()) : nothing}
+                ${this.avatar(player)}
                 <div class="details">
                     ${this.nameLine(player)}
-                    <div class="seen" title=${state}>${state}</div>
+                    <div class="state" title=${this.stateText(player)}>${this.stateText(player)}</div>
                     ${playing ? this.gameLine(player, false) : nothing}
                 </div>
-            `,
-        );
+            </div>
+        </ha-card>`;
     }
 
+    /** The Steam logo behind a player in no game, with every wording of the state line laid out to measure it by. */
+    private steamLogo(): TemplateResult {
+        const amounts: Array<[string, string]> = [
+            ["59", "minutes"],
+            ["23", "hours"],
+            ["6", "days"],
+            ["99", "weeks"],
+        ];
+        const wordings = [
+            ...STATUSES.filter((status) => status !== "ingame").map((status) => this.text(`statuses.${status}`)),
+            ...amounts.map(([amount, unit]) => this.text("common.last_seen", { amount, unit: this.text(`time_units.${unit}`) })),
+        ];
+        return html`<div class="steam-logo ${this.logoMark ? "mark" : ""}">${this.logoMark ? STEAM_MARK : STEAM_LOGO}</div>
+            <div class="wordings" aria-hidden="true">${wordings.map((wording) => html`<span>${wording}</span>`)}</div>`;
+    }
+
+    private playerLine(player: Player | undefined, missing: string | undefined): TemplateResult {
+        if (!player) {
+            return html`<ha-card class="look-line">${this.notFound(missing)}</ha-card>`;
+        }
+        const playing = inGame(player);
+        const art = this.backdrop(player);
+        return html`<ha-card class="look-line player-line ${this.mood(player)}">
+            ${this.cover(player)}
+            ${
+                playing && this.gameBackground && art
+                    ? html`<img src=${art} class="line-picture" alt="" @error=${() => this.fail(art)} />`
+                    : nothing
+            }
+            ${this.avatar(player, false)} ${this.nameLine(player, "look-line-main")}
+            <span class="line-rest">
+                ${playing ? this.gameLine(player, true) : html`<span class="says">${this.stateText(player)}</span>`}
+            </span>
+        </ha-card>`;
+    }
+
+    // ---- The list as a line ----
+
+    private listLine(players: Player[]): TemplateResult {
+        const playing = players.filter(inGame);
+        const summary = this.summary(players);
+        const stage = this.lineStage;
+        const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
+        let rest: TemplateResult;
+        if (playing.length === 0) {
+            rest = html`<span class="line-rest"><span class="says">${summary.text}</span></span>`;
+        } else {
+            const games = new Set(playing.map((player) => player.game));
+            const words = stage === 0 && games.size === 1 ? `${summary.text} · ${playing[0].game}` : stage <= 1 ? summary.text : "";
+            const hidden = Math.max(0, stage - 2);
+            const shown = hidden > 0 ? playing.slice(0, playing.length - hidden - 1) : playing;
+            rest = html`<button
+                class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
+                aria-expanded=${this.tip === "pinned" ? "true" : "false"}
+                aria-label=${summary.text}
+                @pointerenter=${() => !this.tip && (this.tip = "shown")}
+                @pointerleave=${() => this.tip === "shown" && (this.tip = undefined)}
+                @focus=${(event: FocusEvent) => (event.target as HTMLElement).matches(":focus-visible") && !this.tip && (this.tip = "shown")}
+                @blur=${() => this.tip === "shown" && (this.tip = undefined)}
+                @click=${this.tipClick}
+            >
+                ${words ? html`<span class="says">${words}</span>` : nothing}
+                <span class="strips">${shown.map((player) => this.strip(player))}</span>
+                ${shown.length < playing.length ? html`<span class="more">+${playing.length - shown.length}</span>` : nothing}
+            </button>`;
+        }
+        return html`<ha-card class="look-line list-line">
+            <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
+            <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
+            ${rest} ${playing.length > 0 ? this.tipBox(playing) : nothing}
+        </ha-card>`;
+    }
+
+    /** The game's art behind a player's row: the hero, which has no logo in it to run under the texts, else the header. */
+    private backdrop(player: Player): string | undefined {
+        return [player.hero, player.header].find((url) => url && !this.failed.has(url));
+    }
+
+    /** A player in a game on the list's line: a strip of their game's portrait, the line's whole height, with their avatar on it. */
+    private strip(player: Player): TemplateResult {
+        const art = [player.capsule, player.header].find((url) => url && !this.failed.has(url));
+        return html`<span class="strip">
+            ${this.gameBackground && art ? html`<img class="capsule" src=${art} alt="" @error=${() => this.fail(art)} />` : nothing}
+            ${this.avatarImage(player, "face")}
+        </span>`;
+    }
+
+    /** The popup of the list's line: a block for each player in a game, with the game and how long it has been played. */
+    private tipBox(playing: Player[]): TemplateResult {
+        return html`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
+            ${playing.map(
+                (player) =>
+                    html`<div class="tip-block">
+                        <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
+                        ${this.gameLine(player, true)}
+                    </div>`,
+            )}
+        </div>`;
+    }
+
+    /** A click or a tap on the players pins the popup, or closes it again. */
+    private readonly tipClick = (event: MouseEvent): void => {
+        event.stopPropagation();
+        if (this.tip === "pinned") {
+            this.closeTip();
+            return;
+        }
+        this.tip = "pinned";
+        document.addEventListener("click", this.outsideClick, true);
+    };
+
+    private closeTip(): void {
+        this.tip = undefined;
+        document.removeEventListener("click", this.outsideClick, true);
+    }
+
+    /** A click anywhere else on the page closes a pinned popup. */
+    private readonly outsideClick = (event: MouseEvent): void => {
+        if (!event.composedPath().includes(this)) this.closeTip();
+    };
+
+    // ---- Parts ----
+
     /**
-     * A player's box, answering a tap, a hold and a double tap through Home Assistant's own action handler with
-     * the player as the entity. A player that does nothing on a tap isn't offered as a button.
+     * What takes a player's tap, hold and double tap: a button over the whole player, under the game's link, through Home
+     * Assistant's own action handler with the player as the entity. A player that does nothing on a tap has none.
      */
-    private target(player: Player, kind: string, body: TemplateResult): TemplateResult {
-        const tappable = this.config !== undefined && isTappable(this.config);
+    private cover(player: Player): TemplateResult | typeof nothing {
+        if (!this.config || !isTappable(this.config)) {
+            return nothing;
+        }
         const gestures = this.gesturesFor(player.entity.entity_id);
-        return html`<div
-            class="player ${kind} ${this.mood(player)}"
-            role=${tappable ? "button" : nothing}
-            tabindex=${tappable ? "0" : nothing}
+        return html`<button
+            class="cover"
+            aria-label=${this.name(player)}
             @pointerdown=${(event: PointerEvent) => gestures.pointerDown(event)}
             @pointerup=${() => gestures.pointerUp()}
             @pointercancel=${() => gestures.pointerUp()}
             @pointerleave=${() => gestures.pointerUp()}
             @click=${() => gestures.click()}
-            @keydown=${(event: KeyboardEvent) => gestures.key(event)}
-        >
-            ${body}
-        </div>`;
+        ></button>`;
     }
 
     private gesturesFor(entity: string): GestureDetector {
@@ -483,8 +794,8 @@ export class SteamCardCompact extends LitElement {
     }
 
     /**
-     * The game behind the big card: its wide hero picture, shaded under the text, with its logo at the right.
-     * A game without a hero picture gets its own picture dimmed, as before there were any.
+     * The game behind a player's own card: its wide hero picture, shaded under the text, with its logo at the right. A game
+     * without a hero picture gets its own picture dimmed.
      */
     private gameArt(player: Player): TemplateResult | typeof nothing {
         const { hero, logo } = player;
@@ -501,69 +812,70 @@ export class SteamCardCompact extends LitElement {
             : nothing;
     }
 
-    /** "In game · 1 h 20 min" on the big card's state line, which keeps the play time off the game's own line. */
-    private inGameFor(player: Player): string {
-        const time = playTime(player.gameSince);
-        const label = this.text("statuses.ingame");
-        // The time stays in one piece, so a narrow card wraps it whole to the next line
-        return time ? `${label} · ${this.duration(time).replaceAll(" ", "\u00a0")}` : label;
+    /** "In game · 1 h 20 min", the state, or when the player was last seen. */
+    private stateText(player: Player): string {
+        if (inGame(player)) {
+            const time = playTime(player.gameSince);
+            const label = this.text("statuses.ingame");
+            return time ? `${label} · ${this.duration(time).replaceAll(" ", "\u00a0")}` : label;
+        }
+        return player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
     }
 
     /**
-     * The game with its icon and, unless the big card shows it on its state line, how long it has been played.
-     * Its name opens the game in the Steam store.
+     * The game with its icon and, where `timed`, how long it has been played, on one line: the time goes first where it
+     * doesn't fit, then the name is cut short. The name opens the game in the Steam store.
      */
-    private gameLine(player: Player, withTime = true): TemplateResult {
-        const time = withTime ? playTime(player.gameSince) : undefined;
-        // The link keeps its own clicks and keys, so opening the store doesn't also fire the player's action
+    private gameLine(player: Player, timed: boolean): TemplateResult {
+        const time = timed ? playTime(player.gameSince) : undefined;
+        const played = time ? this.duration(time).replaceAll(" ", "\u00a0") : "";
         const name = player.gameId
-            ? html`<a
-                  class="game-name"
-                  href="${STORE_URL}${player.gameId}"
-                  target="_blank"
-                  rel="noreferrer"
-                  @click=${(event: Event) => event.stopPropagation()}
-                  @pointerdown=${(event: Event) => event.stopPropagation()}
-                  @keydown=${(event: Event) => event.stopPropagation()}
+            ? html`<a class="game-name" href="${STORE_URL}${player.gameId}" target="_blank" rel="noreferrer" title=${player.game ?? ""}
                   >${player.game}</a
               >`
-            : html`<span class="game-name">${player.game}</span>`;
-        const played = time ? `· ${this.duration(time)}` : "";
-        // The whole line as the tooltip, as a held card's ellipsis takes the play time first
-        return html`<div class="game" title=${played ? `${player.game ?? ""} ${played}` : (player.game ?? "")}>
+            : html`<span class="game-name" title=${player.game ?? ""}>${player.game}</span>`;
+        return html`<div class="game ${played ? "timed" : ""}">
             ${player.gameIcon ? html`<img src=${player.gameIcon} class="game-icon" alt="" />` : nothing}${name}
-            ${played ? html`<span class="play-time">${played}</span>` : nothing}
+            ${played ? html`<span class="play-time" title=${played}>· ${played}</span>` : nothing}
         </div>`;
     }
 
-    /** The player's name, with the whole of it as a tooltip, as a held card cuts it short. */
-    private nameLine(player: Player): TemplateResult {
-        const name = displayName(this.hass!, player.entity, this.config?.name_overrides);
-        return html`<div class="name" title=${name}>${name}</div>`;
+    private name(player: Player): string {
+        return displayName(this.hass!, player.entity, this.config?.name_overrides);
+    }
+
+    /** The player's name, with the whole of it as a tooltip, as it is cut short. */
+    private nameLine(player: Player, extra = ""): TemplateResult {
+        const name = this.name(player);
+        return html`<span class="name ${extra}" title=${name}>${name}</span>`;
     }
 
     /** The avatar, ringed in the colour of the player's state, with their Steam level in the corner. */
-    private avatar(player: Player): TemplateResult {
+    private avatar(player: Player, level = true): TemplateResult {
+        return html`<div class="avatar-wrap">
+            ${this.avatarImage(player, "avatar")}
+            ${
+                !level || player.level === undefined
+                    ? nothing
+                    : html`<span class="level" title=${this.text("common.level", { level: player.level })}>${player.level}</span>`
+            }
+        </div>`;
+    }
+
+    private avatarImage(player: Player, kind: string): TemplateResult {
         const picture = avatarUrl(player.entity);
-        return html`
-            <div class="avatar-wrap">
-                ${picture ? html`<img src=${picture} class="avatar" alt="" />` : html`<div class="avatar avatar-blank"></div>`}
-                ${
-                    player.level === undefined
-                        ? nothing
-                        : html`<span class="level" title=${this.text("common.level", { level: player.level })}>${player.level}</span>`
-                }
-            </div>
-        `;
+        return picture
+            ? html`<img src=${picture} class="${kind} ${this.mood(player)}" alt="" />`
+            : html`<span class="${kind} ${this.mood(player)} blank"></span>`;
     }
 
     /** The state the card draws a player in: in a game, or whatever Steam says. */
     private mood(player: Player): string {
-        return inGame(player) ? `${player.entity.state} ingame` : player.entity.state;
+        return inGame(player) ? "ingame" : statusOf(player);
     }
 
     private notFound(entityId: string | undefined): TemplateResult {
-        return html`<div class="not-found">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
+        return html`<div class="message">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
     }
 
     private fail(url: string): void {
@@ -589,7 +901,6 @@ export class SteamCardCompact extends LitElement {
         }
         // "1 day", not "1 days": the units of one have texts of their own
         const unit = this.text(since.amount === 1 ? `time_units.one_${since.unit}` : `time_units.${since.unit}`);
-        // The number and its unit never wrap apart
         return this.text("common.last_seen", { amount: String(since.amount), unit }).replace(
             `${since.amount} ${unit}`,
             `${since.amount}\u00a0${unit}`,
@@ -614,447 +925,7 @@ export class SteamCardCompact extends LitElement {
     }
 
     static get styles(): CSSResultGroup {
-        return [
-            css`
-                /* The colour of each state, used for the ring around an avatar and its level. */
-                :host {
-                    --steam-online: #57cbde;
-                    --steam-ingame: #90ba3c;
-                    --steam-busy: #d9544e;
-                    --steam-away: #d6ca1c;
-                    --steam-snooze: #4081e4;
-                    --steam-looking: #c58ade;
-                    --steam-offline: #8f98a0;
-                }
-
-                /* A column, so that with a height of its own the header stays put and the list scrolls. */
-                ha-card {
-                    /* ha-card's own transition covers every property, so a change in the rows filled would animate. */
-                    transition: none;
-                    box-sizing: border-box;
-                    display: flex;
-                    flex-direction: column;
-                    padding: 16px;
-                    overflow: hidden;
-                    container-type: inline-size;
-                }
-
-                /* The big card is all one player, so its picture reaches the edges. */
-                ha-card.big-card {
-                    padding: 0;
-                }
-
-                /* What a whole row leaves over goes under the title */
-                .card-header {
-                    flex: none;
-                    padding: 0 0 calc(8px + var(--steam-spare, 0px)) 0;
-                    font-size: var(--ha-card-header-font-size, 24px);
-                    line-height: 1.2;
-                    overflow-wrap: anywhere;
-                }
-
-                .list {
-                    flex: 1 1 auto;
-                    min-height: 0;
-                    overflow-y: auto;
-                    scrollbar-width: thin;
-                }
-
-                .status-category {
-                    margin: 10px 0 5px 0;
-                    font-size: 13px;
-                    color: var(--secondary-text-color);
-                }
-
-                .user-row {
-                    display: flex;
-                    gap: 8px;
-                }
-
-                /* A row of the list holds half of it; the big card fills its own. */
-                .player {
-                    position: relative;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    width: calc(50% - 4px);
-                    min-width: 0;
-                    box-sizing: border-box;
-                    /* Room below for the level, which hangs off the corner of the avatar. */
-                    padding: 6px 4px 8px 4px;
-                    border-radius: 8px;
-                    overflow: hidden;
-                }
-
-                .player[role="button"] {
-                    cursor: pointer;
-                }
-
-                .player:focus-visible {
-                    outline: 2px solid var(--primary-color);
-                    outline-offset: -2px;
-                }
-
-                /* One player a row, so a name and a game get the card's width instead of half of it: when a player's
-                   texts would break a word or take more lines two to a row, as measured, and on a held card below 400 px
-                   of content (434 px of card) */
-                .list.one-a-row .user-row {
-                    flex-direction: column;
-                    gap: 0;
-                }
-                .list.one-a-row .user-row .player {
-                    width: 100%;
-                }
-                @container (max-width: 400px) {
-                    ha-card.held .user-row {
-                        flex-direction: column;
-                        gap: 0;
-                    }
-                    ha-card.held .user-row .player {
-                        width: 100%;
-                    }
-                }
-
-                /* Measuring the heights: without the play time, which may go under its game */
-                .list.timeless .play-time {
-                    display: none;
-                }
-
-                /* Measuring: each player's texts at their longest word, never broken inside one */
-                .list.measuring .details {
-                    flex: none;
-                    width: min-content;
-                }
-                .list.measuring .name,
-                .list.measuring .game {
-                    overflow-wrap: normal;
-                }
-
-                /* With a height of its own, the big card's player and picture fill all of it. Its border, padding and avatar
-                   come to one and a half rows of a sections view, which texts that wrap make taller. */
-                .player.big {
-                    flex: 1 1 auto;
-                    width: 100%;
-                    min-height: 86px;
-                    gap: 12px;
-                    padding: 10px 16px 12px 16px;
-                    border-radius: var(--ha-card-border-radius, 12px);
-                }
-
-                /* Everything but the pictures sits above them. */
-                .avatar-wrap,
-                .details {
-                    position: relative;
-                    z-index: 2;
-                }
-
-                .avatar-wrap {
-                    flex: 0 0 auto;
-                    line-height: 0;
-                }
-
-                .avatar {
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 8px;
-                    object-fit: cover;
-                    display: block;
-                    box-shadow: 0 0 0 2px var(--ring, var(--steam-offline));
-                }
-
-                .avatar-blank {
-                    background: var(--secondary-background-color);
-                }
-
-                .big .avatar {
-                    width: 64px;
-                    height: 64px;
-                    border-radius: 10px;
-                }
-
-                /* The level sits in the corner of the avatar and grows with the number. */
-                .level {
-                    position: absolute;
-                    right: -4px;
-                    bottom: -6px;
-                    min-width: 14px;
-                    height: 16px;
-                    padding: 0 4px;
-                    box-sizing: border-box;
-                    border-radius: 8px;
-                    border: 1px solid var(--ring, var(--steam-offline));
-                    background: var(--card-background-color, var(--ha-card-background, #fff));
-                    color: var(--primary-text-color);
-                    font-size: 10px;
-                    text-align: center;
-                    font-variant-numeric: tabular-nums;
-                    /* The digits are centred by their own height, not the line's, with the baseline on a whole pixel */
-                    text-box: trim-both cap alphabetic;
-                    padding-top: calc(11px - 1cap);
-                }
-
-                .big .level {
-                    height: 18px;
-                    min-width: 18px;
-                    border-radius: 9px;
-                    font-size: 11px;
-                    padding-top: calc(12px - 1cap);
-                }
-
-                .details {
-                    min-width: 0;
-                    flex: 1 1 auto;
-                }
-
-                /* Name, state and game fit beside the 64 px avatar, keeping the big card at one and a half rows */
-                .big .details {
-                    line-height: 1.35;
-                }
-
-                /* Names and games wrap rather than end in an ellipsis, unless the card is held to a height */
-                .name {
-                    font-weight: 600;
-                    overflow-wrap: anywhere;
-                }
-
-                .big .name {
-                    font-size: 18px;
-                }
-
-                .seen {
-                    font-size: 12px;
-                    color: var(--secondary-text-color);
-                }
-
-                /* Inline, so the icon stays with the game's name and only the time wraps to a line of its own */
-                .game {
-                    font-size: 12px;
-                    overflow-wrap: anywhere;
-                }
-
-                /* One line on the big card, keeping it at one and a half rows, its whole name in its tooltip */
-                .big .game {
-                    font-size: 14px;
-                    margin-top: 2px;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                /* Held to a height, each text keeps to one line and ends in an ellipsis, its whole text in its tooltip */
-                ha-card.held .card-header,
-                ha-card.held .name,
-                ha-card.held .seen,
-                ha-card.held .game {
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                .game-icon {
-                    width: 16px;
-                    height: 16px;
-                    border-radius: 3px;
-                    margin-inline-end: 4px;
-                    vertical-align: -3px;
-                }
-
-                .big .game-icon {
-                    width: 20px;
-                    height: 20px;
-                    margin-inline-end: 5px;
-                    vertical-align: -5px;
-                }
-
-                a.game-name {
-                    color: inherit;
-                    text-decoration: none;
-                }
-
-                a.game-name:hover,
-                a.game-name:focus-visible {
-                    text-decoration: underline;
-                }
-
-                .play-time {
-                    white-space: nowrap;
-                }
-
-                /* The game's picture lies behind the row, fading out towards the names. */
-                .row-picture {
-                    position: absolute;
-                    top: 0;
-                    right: 0;
-                    height: 100%;
-                    width: 60%;
-                    object-fit: cover;
-                    opacity: 0.35;
-                    z-index: 0;
-                    mask-image: linear-gradient(to right, transparent, black 85%);
-                }
-
-                /* A glow in the card's colour keeps the text readable over the picture's own lettering */
-                .row-picture ~ .details {
-                    --halo: var(--card-background-color, var(--ha-card-background, #fff));
-                    text-shadow:
-                        0 0 2px var(--halo),
-                        0 0 4px var(--halo),
-                        0 0 8px var(--halo);
-                }
-
-                /* A game without a hero picture: its own picture, dimmed and faded from the right */
-                .big-picture {
-                    position: absolute;
-                    inset: 0;
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    opacity: 0.28;
-                    z-index: 0;
-                    mask-image: linear-gradient(to right, transparent, black 60%);
-                }
-
-                /* The hero picture across the card. The shade goes by pixels, not percent, so the text is always on
-               the card's own colour and the picture shows where the text ends */
-                .hero {
-                    position: absolute;
-                    inset: 0;
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    object-position: 70% 40%;
-                    z-index: 0;
-                }
-
-                .shade {
-                    --shade-colour: var(--card-background-color, var(--ha-card-background, #fff));
-                    position: absolute;
-                    inset: 0;
-                    z-index: 1;
-                    background: linear-gradient(
-                        to right,
-                        var(--shade-colour) 0,
-                        var(--shade-colour) 200px,
-                        color-mix(in srgb, var(--shade-colour) 70%, transparent) 290px,
-                        transparent 400px
-                    );
-                }
-
-                .logo {
-                    position: absolute;
-                    z-index: 1;
-                    right: 14px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    height: 72%;
-                    max-width: 38%;
-                    object-fit: contain;
-                    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
-                    pointer-events: none;
-                }
-
-                /* The text keeps clear of the logo, which may take up to 38% of the card */
-                .big.with-logo .details {
-                    padding-right: calc(38cqw + 8px);
-                }
-
-                /* The game's name alone runs over the logo, to the card's own edge */
-                .big.with-logo .game {
-                    margin-right: calc(-38cqw - 8px);
-                }
-
-                /* Narrow: the logo would sit on the name, which says the same */
-                @container (max-width: 360px) {
-                    .logo {
-                        display: none;
-                    }
-                    .big.with-logo .details {
-                        padding-right: 0;
-                    }
-                    .big.with-logo .game {
-                        margin-right: 0;
-                    }
-                }
-
-                /* The Steam logo stands in for the picture when a player is in no game. */
-                /* The box is a div, because an inline svg has no size of its own to position by. */
-                .steam-game-default-bg {
-                    position: absolute;
-                    right: 20px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    /* Wider and taller than the drawing needs, with room at the right, so it never touches the edges. */
-                    height: 50%;
-                    width: min(50%, 190px);
-                    padding-right: 25px;
-                    box-sizing: border-box;
-                    opacity: 0.15;
-                    z-index: 0;
-                    pointer-events: none;
-                }
-
-                .steam-logo {
-                    display: block;
-                    width: 100%;
-                    height: 100%;
-                    fill: var(--primary-text-color);
-                }
-
-                /* Each state colours the ring, and the offline players are greyed out. */
-                .online {
-                    --ring: var(--steam-online);
-                }
-
-                .busy {
-                    --ring: var(--steam-busy);
-                }
-
-                .away {
-                    --ring: var(--steam-away);
-                }
-
-                .snooze {
-                    --ring: var(--steam-snooze);
-                }
-
-                .looking_to_play,
-                .looking_to_trade {
-                    --ring: var(--steam-looking);
-                }
-
-                .offline,
-                .unavailable {
-                    --ring: var(--steam-offline);
-                }
-
-                /* Last, so a player in a game is green whatever else Steam says they are, as in their group */
-                .ingame {
-                    --ring: var(--steam-ingame);
-                }
-
-                .offline .avatar,
-                .unavailable .avatar {
-                    filter: grayscale(1);
-                    opacity: 0.65;
-                }
-
-                .offline .name,
-                .unavailable .name {
-                    font-weight: 500;
-                    color: var(--secondary-text-color);
-                }
-
-                .not-found {
-                    background-color: var(--warning-color, #ffa726);
-                    color: var(--text-primary-color, #fff);
-                    border-radius: 8px;
-                    font-size: 14px;
-                    padding: 8px;
-                    overflow-wrap: anywhere;
-                }
-            `,
-            fadeStyles,
-        ];
+        return [lookHeader, lookScroll, lookLine, cardStyles, fadeStyles];
     }
 }
 

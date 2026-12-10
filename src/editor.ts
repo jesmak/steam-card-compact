@@ -1,18 +1,16 @@
 /**
- * The card's visual editor: the players, the layout, the title, the game picture, how the card rounds its height to the
- * rows of a sections view (its height mode is set in YAML only), how the list shows that there is more when it scrolls,
- * the names to show instead of the players' own, and what a tap, a hold and a double tap do. Home Assistant provides
- * ha-form and the selectors.
+ * The card's visual editor: the players and the layout first, then what the layout uses, the names to show instead of
+ * the players' own, and what a tap, a hold and a double tap do. Options of another layout stay in the YAML, unread, so
+ * switching back brings them back. Home Assistant provides ha-form and the selectors.
  */
 import { LitElement, html, nothing } from "lit";
 import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { DEFAULT_SCROLL_INDICATOR } from "./const";
-import { scrollIndicatorData, scrollIndicatorSchema, tidyScrollIndicator } from "./fade";
+import { DEFAULT_LIST_ROWS, STATUSES, kindOf } from "./const";
 import type { HomeAssistant } from "./hass";
-import { rowStepData, rowStepSchema, tidyRowStep } from "./rows";
 import { steamPlayers } from "./friends";
+import { heightStyle } from "./list-size";
 import { languageOf, translate } from "./localize/localize";
 import type { SteamCardCompactConfig } from "./types";
 
@@ -20,11 +18,14 @@ interface SchemaEntry {
     name: string;
 }
 
-const DEFAULTS: Record<string, unknown> = { layout: "auto", game_background: true, auto_populate: false };
+const DEFAULTS: Record<string, unknown> = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false };
 
 function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key: string) => string) {
     // The Steam players there are, so the pickers offer them and nothing else
     const players = steamPlayers(hass);
+    const kind = kindOf(config);
+    const listed = kind === "list" || kind === "list-line";
+    const held = heightStyle(config, "grid") !== "";
     return [
         ...(config.auto_populate === true
             ? []
@@ -32,29 +33,43 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
                   {
                       name: "entity",
                       required: true,
-                      selector: {
-                          entity: { multiple: true, domain: "sensor", include_entities: players },
-                      },
+                      selector: { entity: { multiple: true, domain: "sensor", include_entities: players } },
                   },
               ]),
         { name: "auto_populate", selector: { boolean: {} } },
         {
             name: "layout",
+            required: true,
             selector: {
                 select: {
                     mode: "dropdown",
-                    options: [
-                        { value: "auto", label: text("editor.layout_auto") },
-                        { value: "list", label: text("editor.layout_list") },
-                        { value: "player", label: text("editor.layout_player") },
-                    ],
+                    options: ["auto", "list", "player", "line"].map((value) => ({ value, label: text(`editor.layout_${value}`) })),
                 },
             },
         },
-        { name: "title", selector: { text: {} } },
+        ...(listed
+            ? [
+                  { name: "title", selector: { text: {} } },
+                  { name: "icon", selector: { icon: {} } },
+              ]
+            : []),
+        ...(kind === "list"
+            ? [
+                  {
+                      name: "folded_groups",
+                      selector: {
+                          select: {
+                              multiple: true,
+                              mode: "list",
+                              options: STATUSES.map((status) => ({ value: status, label: text(`statuses.${status}`) })),
+                          },
+                      },
+                  },
+                  { name: "hide_offline", selector: { boolean: {} } },
+                  ...(held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]),
+              ]
+            : []),
         { name: "game_background", selector: { boolean: {} } },
-        ...rowStepSchema(config, text),
-        ...scrollIndicatorSchema(text),
         {
             name: "name_overrides",
             selector: {
@@ -73,16 +88,21 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
                 },
             },
         },
-        {
-            type: "expandable",
-            name: "interactions",
-            flatten: true,
-            schema: [
-                { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
-                { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
-                { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } },
-            ],
-        },
+        // The list's line opens no player, so it has nothing to tap.
+        ...(kind === "list-line"
+            ? []
+            : [
+                  {
+                      type: "expandable",
+                      name: "interactions",
+                      flatten: true,
+                      schema: [
+                          { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
+                          { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+                          { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } },
+                      ],
+                  },
+              ]),
     ];
 }
 
@@ -104,7 +124,7 @@ export class SteamCardCompactEditor extends LitElement {
         return html`
             <ha-form
                 .hass=${this.hass}
-                .data=${scrollIndicatorData(rowStepData({ ...DEFAULTS, ...this.config, entity }), DEFAULT_SCROLL_INDICATOR)}
+                .data=${{ ...DEFAULTS, list_rows: DEFAULT_LIST_ROWS, ...this.config, entity }}
                 .schema=${schema(this.hass, this.config, (key) => this.text(key))}
                 .computeLabel=${(entry: SchemaEntry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry: SchemaEntry) => this.helper(entry.name)}
@@ -114,10 +134,10 @@ export class SteamCardCompactEditor extends LitElement {
     }
 
     private valueChanged(event: CustomEvent<{ value: SteamCardCompactConfig }>): void {
-        const config: SteamCardCompactConfig = tidyScrollIndicator(tidyRowStep(event.detail.value), DEFAULT_SCROLL_INDICATOR);
+        const config: SteamCardCompactConfig = { ...event.detail.value };
 
-        // One player is kept as a string, as it always was, for the big card. A configuration that was a list stays
-        // one, so a list of one player isn't turned into the big card by an edit of something else.
+        // One player is kept as a string, for their own card. A configuration that was a list stays
+        // one, so a list of one player isn't turned into a player's card by an edit of something else.
         if (Array.isArray(config.entity)) {
             if (config.entity.length === 0) {
                 delete config.entity;
@@ -128,11 +148,19 @@ export class SteamCardCompactEditor extends LitElement {
         if (config.auto_populate) {
             delete config.entity;
         }
-        if (!config.title) {
-            delete config.title;
+        // An empty title brings the default back, as a space is the way to have none. An emptied number means the default.
+        for (const key of ["title", "icon", "list_rows"] as const) {
+            if (config[key] === "" || config[key] === undefined || config[key] === null) {
+                delete config[key];
+            }
         }
-        if (Array.isArray(config.name_overrides) && config.name_overrides.length === 0) {
-            delete config.name_overrides;
+        if (config.list_rows === DEFAULT_LIST_ROWS) {
+            delete config.list_rows;
+        }
+        for (const key of ["name_overrides", "folded_groups"] as const) {
+            if (Array.isArray(config[key]) && config[key].length === 0) {
+                delete config[key];
+            }
         }
         // The defaults are shown in the form but left out of the configuration, so it stays short.
         for (const [key, value] of Object.entries(DEFAULTS)) {

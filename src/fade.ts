@@ -69,27 +69,46 @@ export const fadeStyles = css`
     }
 
     .fade-top {
-        mask-image: linear-gradient(
-            to bottom,
-            #000 var(--fade-top-offset, 0px),
-            transparent var(--fade-top-offset, 0px),
-            #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px))
-        );
+        mask-image:
+            linear-gradient(
+                to bottom,
+                #000 var(--fade-top-offset, 0px),
+                transparent var(--fade-top-offset, 0px),
+                #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px))
+            ),
+            linear-gradient(#000, #000);
     }
 
     .fade-bottom {
-        mask-image: linear-gradient(to top, transparent, #000 var(--fade-length, 24px));
+        mask-image: linear-gradient(to top, transparent, #000 var(--fade-length, 24px)), linear-gradient(#000, #000);
     }
 
     .fade-top.fade-bottom {
-        mask-image: linear-gradient(
-            to bottom,
-            #000 var(--fade-top-offset, 0px),
-            transparent var(--fade-top-offset, 0px),
-            #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)),
-            #000 calc(100% - var(--fade-length, 24px)),
-            transparent
-        );
+        mask-image:
+            linear-gradient(
+                to bottom,
+                #000 var(--fade-top-offset, 0px),
+                transparent var(--fade-top-offset, 0px),
+                #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)),
+                #000 calc(100% - var(--fade-length, 24px)),
+                transparent
+            ),
+            linear-gradient(#000, #000);
+    }
+
+    /*
+     * The fade stops short of the part's own scrollbar, which a second layer keeps whole. --look-bar is what the bar
+     * takes, from look.ts, and nothing in a card without it.
+     */
+    .fade-top,
+    .fade-bottom {
+        mask-size:
+            calc(100% - var(--look-bar, 0px)) 100%,
+            var(--look-bar, 0px) 100%;
+        mask-position:
+            0 0,
+            100% 0;
+        mask-repeat: no-repeat;
     }
 
     /* Over the card's own scrollbar style, whatever its selector. */

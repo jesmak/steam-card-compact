@@ -52,19 +52,54 @@ beforeEach(() => {
 });
 
 describe("the visual editor", () => {
-    it("asks for the players, the layout, a title, the game picture, the height's rounding, the scroll indicator, the names and the actions, and not the height mode, which is set in YAML only", async () => {
-        const names = form(await editor()).schema.map((entry) => entry.name);
-        expect(names).toEqual([
+    const names = async (config: Partial<SteamCardCompactConfig>) => form(await editor(config)).schema.map((entry) => entry.name);
+
+    it("asks the list for its title, icon, folded groups, offline players and greatest height", async () => {
+        expect(await names({})).toEqual([
             "entity",
             "auto_populate",
             "layout",
             "title",
+            "icon",
+            "folded_groups",
+            "hide_offline",
+            "list_rows",
             "game_background",
-            "row_step",
-            "scroll_indicator",
             "name_overrides",
             "interactions",
         ]);
+    });
+
+    it("leaves the greatest height out while the list is held to its rows", async () => {
+        expect(await names({ grid_options: { rows: 5 } })).not.toContain("list_rows");
+    });
+
+    it("asks one player's card and line nothing of the list's", async () => {
+        const own = ["entity", "auto_populate", "layout", "game_background", "name_overrides", "interactions"];
+        expect(await names({ entity: "sensor.steam_abc" })).toEqual(own);
+        expect(await names({ entity: "sensor.steam_abc", layout: "line" })).toEqual(own);
+    });
+
+    it("asks the list's line for its title and icon, and no actions, as it has no player to tap", async () => {
+        expect(await names({ layout: "line" })).toEqual([
+            "entity",
+            "auto_populate",
+            "layout",
+            "title",
+            "icon",
+            "game_background",
+            "name_overrides",
+        ]);
+    });
+
+    it("offers the layouts by name and the folded groups by state", async () => {
+        const schema = form(await editor()).schema;
+        const options = (name: string) =>
+            (schema.find((entry) => entry.name === name)?.selector as { select: { options: Array<{ value: string; label: string }> } })
+                .select.options;
+        expect(options("layout").map((option) => option.label)).toEqual(["Automatic", "List", "One player", "Line"]);
+        expect(options("folded_groups")[0]).toEqual({ value: "ingame", label: "In game" });
+        expect(options("folded_groups").at(-1)).toEqual({ value: "unavailable", label: "Unavailable" });
     });
 
     it("asks for each name as a player and the name to show", async () => {
@@ -112,13 +147,13 @@ describe("the visual editor", () => {
     });
 
     it("keeps a list a list when the list layout is chosen", async () => {
-        const element = await editor({ layout: "list" });
+        const element = await editor({ entity: "sensor.steam_abc" });
         const changes = changesOf(element);
         change(element, { type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], layout: "list" });
         expect(changes[0].entity).toEqual(["sensor.steam_abc"]);
     });
 
-    it("keeps the defaults and an empty title out of the configuration", async () => {
+    it("keeps the defaults and the empty fields out of the configuration", async () => {
         const element = await editor();
         const changes = changesOf(element);
         change(element, {
@@ -127,8 +162,11 @@ describe("the visual editor", () => {
             layout: "auto",
             game_background: true,
             auto_populate: false,
-            scroll_indicator: "both",
+            hide_offline: false,
+            list_rows: 8,
             title: "",
+            icon: "",
+            folded_groups: [],
             name_overrides: [],
         });
         expect(changes[0]).toEqual({
@@ -137,11 +175,16 @@ describe("the visual editor", () => {
         });
     });
 
-    it("keeps a chosen scroll indicator in the configuration", async () => {
+    it("keeps chosen folded groups and a greatest height in the configuration", async () => {
         const element = await editor();
         const changes = changesOf(element);
-        change(element, { type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], scroll_indicator: "fade" });
-        expect(changes[0]).toEqual({ type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], scroll_indicator: "fade" });
+        change(element, { type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], folded_groups: ["offline"], list_rows: 4 });
+        expect(changes[0]).toEqual({
+            type: "custom:steam-card-compact",
+            entity: ["sensor.steam_abc"],
+            folded_groups: ["offline"],
+            list_rows: 4,
+        });
     });
 
     it("drops the players when every player is listed by itself", async () => {
