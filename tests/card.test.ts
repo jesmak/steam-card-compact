@@ -93,6 +93,7 @@ type Measured = {
     fitRest(card: HTMLElement): void;
     fitLogo(card: HTMLElement): void;
     fitGames(): void;
+    placeTip(card: HTMLElement): void;
     fitStage: number;
 };
 const inside = (element: SteamCardCompact) => element as unknown as Measured;
@@ -721,6 +722,31 @@ describe("the list's line", () => {
         document.body.click();
         await element.updateComplete;
         expect(tip().hidden).toBe(true);
+    });
+
+    it("keeps its popup inside the window, opening it over the line where there is more room there", async () => {
+        const element = await card(crowd(["Factorio"]), { ...line, avatar_states: ["ingame", "offline"] });
+        rest(shadow(element)).dispatchEvent(new PointerEvent("pointerenter"));
+        await element.updateComplete;
+        const tip = shadow(element).querySelector<HTMLElement>(".tip")!;
+        const players = tip.querySelector<HTMLElement>(".tip-in")!;
+        // A window 800 px high, the line from 600 to 656, and players 1000 px tall in a box of 18 px of padding and border.
+        Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+        haCard(element).getBoundingClientRect = () => ({ top: 600, bottom: 656 }) as DOMRect;
+        Object.defineProperty(tip, "offsetHeight", { value: 218, configurable: true });
+        Object.defineProperty(players, "clientHeight", { value: 200, configurable: true });
+        Object.defineProperty(players, "scrollHeight", { value: 1000, configurable: true });
+        inside(element).placeTip(haCard(element));
+        await element.updateComplete;
+        // Over the line: 600 less the 6 px gap and 8 px from the window's edge, less the box's 18.
+        expect(tip.classList.contains("above")).toBe(true);
+        expect(players.style.maxHeight).toBe("568px");
+        // A line near the top opens it under the line, in the room there: 800 less 156, 6 and 8, less 18.
+        haCard(element).getBoundingClientRect = () => ({ top: 100, bottom: 156 }) as DOMRect;
+        inside(element).placeTip(haCard(element));
+        await element.updateComplete;
+        expect(tip.classList.contains("above")).toBe(false);
+        expect(players.style.maxHeight).toBe("612px");
     });
 
     it("shuts a pinned popup when the card is taken off the page, as moving it in the dashboard does", async () => {
