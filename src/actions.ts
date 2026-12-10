@@ -21,8 +21,8 @@ export function isTappable(config: SteamCardCompactConfig): boolean {
 }
 
 /**
- * Turns pointer and key events into gestures. A hold or double tap is only waited for when the card has an
- * action for it, so a plain tap answers at once.
+ * Turns a button's pointer events and clicks into gestures, a key on the button being a click. A hold or double tap is
+ * only waited for when the card has an action for it, so a plain tap answers at once.
  */
 export class GestureDetector {
     private holdTimer?: ReturnType<typeof setTimeout>;
@@ -69,13 +69,6 @@ export class GestureDetector {
             this.tapTimer = undefined;
             this.fire("tap");
         }, DOUBLE_TAP_MS);
-    }
-
-    public key(event: KeyboardEvent): void {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            this.fire("tap");
-        }
     }
 
     public dispose(): void {

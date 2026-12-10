@@ -7,7 +7,6 @@ import {
     groupByStatus,
     inGame,
     isSteamPlayer,
-    pairs,
     playTime,
     readPlayer,
     sortByName,
@@ -94,12 +93,6 @@ describe("grouping players", () => {
 
     it("treats a state the card does not know as unavailable", () => {
         expect(groupByStatus([player({ state: "confused" })])).toHaveProperty("unavailable");
-    });
-
-    it("lists two players per row", () => {
-        const list = [player(), player(), player()];
-        expect(pairs(list).map((row) => row.length)).toEqual([2, 1]);
-        expect(pairs([])).toEqual([]);
     });
 });
 

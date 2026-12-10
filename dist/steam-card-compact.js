@@ -1,10 +1,10 @@
-/*! steam-card-compact 2.3.1 | MIT License */
+/*! steam-card-compact 3.0.0 | MIT License */
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __decorateClass = (decorators, target, key, kind) => {
   var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key) : target;
-  for (var i6 = decorators.length - 1, decorator; i6 >= 0; i6--)
-    if (decorator = decorators[i6])
+  for (var i5 = decorators.length - 1, decorator; i5 >= 0; i5--)
+    if (decorator = decorators[i5])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp(target, key, result);
   return result;
@@ -16,44 +16,44 @@ var e = t.ShadowRoot && (void 0 === t.ShadyCSS || t.ShadyCSS.nativeShadow) && "a
 var s = /* @__PURE__ */ Symbol();
 var o = /* @__PURE__ */ new WeakMap();
 var n = class {
-  constructor(t5, e7, o6) {
+  constructor(t4, e5, o6) {
     if (this._$cssResult$ = true, o6 !== s) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = t5, this.t = e7;
+    this.cssText = t4, this.t = e5;
   }
   get styleSheet() {
-    let t5 = this.o;
+    let t4 = this.o;
     const s4 = this.t;
-    if (e && void 0 === t5) {
-      const e7 = void 0 !== s4 && 1 === s4.length;
-      e7 && (t5 = o.get(s4)), void 0 === t5 && ((this.o = t5 = new CSSStyleSheet()).replaceSync(this.cssText), e7 && o.set(s4, t5));
+    if (e && void 0 === t4) {
+      const e5 = void 0 !== s4 && 1 === s4.length;
+      e5 && (t4 = o.get(s4)), void 0 === t4 && ((this.o = t4 = new CSSStyleSheet()).replaceSync(this.cssText), e5 && o.set(s4, t4));
     }
-    return t5;
+    return t4;
   }
   toString() {
     return this.cssText;
   }
 };
-var r = (t5) => new n("string" == typeof t5 ? t5 : t5 + "", void 0, s);
-var i = (t5, ...e7) => {
-  const o6 = 1 === t5.length ? t5[0] : e7.reduce((e8, s4, o7) => e8 + ((t6) => {
-    if (true === t6._$cssResult$) return t6.cssText;
-    if ("number" == typeof t6) return t6;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + t6 + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s4) + t5[o7 + 1], t5[0]);
-  return new n(o6, t5, s);
+var r = (t4) => new n("string" == typeof t4 ? t4 : t4 + "", void 0, s);
+var i = (t4, ...e5) => {
+  const o6 = 1 === t4.length ? t4[0] : e5.reduce((e6, s4, o7) => e6 + ((t5) => {
+    if (true === t5._$cssResult$) return t5.cssText;
+    if ("number" == typeof t5) return t5;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + t5 + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(s4) + t4[o7 + 1], t4[0]);
+  return new n(o6, t4, s);
 };
 var S = (s4, o6) => {
-  if (e) s4.adoptedStyleSheets = o6.map((t5) => t5 instanceof CSSStyleSheet ? t5 : t5.styleSheet);
-  else for (const e7 of o6) {
+  if (e) s4.adoptedStyleSheets = o6.map((t4) => t4 instanceof CSSStyleSheet ? t4 : t4.styleSheet);
+  else for (const e5 of o6) {
     const o7 = document.createElement("style"), n5 = t.litNonce;
-    void 0 !== n5 && o7.setAttribute("nonce", n5), o7.textContent = e7.cssText, s4.appendChild(o7);
+    void 0 !== n5 && o7.setAttribute("nonce", n5), o7.textContent = e5.cssText, s4.appendChild(o7);
   }
 };
-var c = e ? (t5) => t5 : (t5) => t5 instanceof CSSStyleSheet ? ((t6) => {
-  let e7 = "";
-  for (const s4 of t6.cssRules) e7 += s4.cssText;
-  return r(e7);
-})(t5) : t5;
+var c = e ? (t4) => t4 : (t4) => t4 instanceof CSSStyleSheet ? ((t5) => {
+  let e5 = "";
+  for (const s4 of t5.cssRules) e5 += s4.cssText;
+  return r(e5);
+})(t4) : t4;
 
 // node_modules/@lit/reactive-element/reactive-element.js
 var { is: i2, defineProperty: e2, getOwnPropertyDescriptor: h, getOwnPropertyNames: r2, getOwnPropertySymbols: o2, getPrototypeOf: n2 } = Object;
@@ -61,169 +61,169 @@ var a = globalThis;
 var c2 = a.trustedTypes;
 var l = c2 ? c2.emptyScript : "";
 var p = a.reactiveElementPolyfillSupport;
-var d = (t5, s4) => t5;
-var u = { toAttribute(t5, s4) {
+var d = (t4, s4) => t4;
+var u = { toAttribute(t4, s4) {
   switch (s4) {
     case Boolean:
-      t5 = t5 ? l : null;
+      t4 = t4 ? l : null;
       break;
     case Object:
     case Array:
-      t5 = null == t5 ? t5 : JSON.stringify(t5);
+      t4 = null == t4 ? t4 : JSON.stringify(t4);
   }
-  return t5;
-}, fromAttribute(t5, s4) {
-  let i6 = t5;
+  return t4;
+}, fromAttribute(t4, s4) {
+  let i5 = t4;
   switch (s4) {
     case Boolean:
-      i6 = null !== t5;
+      i5 = null !== t4;
       break;
     case Number:
-      i6 = null === t5 ? null : Number(t5);
+      i5 = null === t4 ? null : Number(t4);
       break;
     case Object:
     case Array:
       try {
-        i6 = JSON.parse(t5);
-      } catch (t6) {
-        i6 = null;
+        i5 = JSON.parse(t4);
+      } catch (t5) {
+        i5 = null;
       }
   }
-  return i6;
+  return i5;
 } };
-var f = (t5, s4) => !i2(t5, s4);
+var f = (t4, s4) => !i2(t4, s4);
 var b = { attribute: true, type: String, converter: u, reflect: false, useDefault: false, hasChanged: f };
 Symbol.metadata ?? (Symbol.metadata = /* @__PURE__ */ Symbol("metadata")), a.litPropertyMetadata ?? (a.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 var y = class extends HTMLElement {
-  static addInitializer(t5) {
-    this._$Ei(), (this.l ?? (this.l = [])).push(t5);
+  static addInitializer(t4) {
+    this._$Ei(), (this.l ?? (this.l = [])).push(t4);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t5, s4 = b) {
-    if (s4.state && (s4.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t5) && ((s4 = Object.create(s4)).wrapped = true), this.elementProperties.set(t5, s4), !s4.noAccessor) {
-      const i6 = /* @__PURE__ */ Symbol(), h3 = this.getPropertyDescriptor(t5, i6, s4);
-      void 0 !== h3 && e2(this.prototype, t5, h3);
+  static createProperty(t4, s4 = b) {
+    if (s4.state && (s4.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t4) && ((s4 = Object.create(s4)).wrapped = true), this.elementProperties.set(t4, s4), !s4.noAccessor) {
+      const i5 = /* @__PURE__ */ Symbol(), h3 = this.getPropertyDescriptor(t4, i5, s4);
+      void 0 !== h3 && e2(this.prototype, t4, h3);
     }
   }
-  static getPropertyDescriptor(t5, s4, i6) {
-    const { get: e7, set: r6 } = h(this.prototype, t5) ?? { get() {
+  static getPropertyDescriptor(t4, s4, i5) {
+    const { get: e5, set: r6 } = h(this.prototype, t4) ?? { get() {
       return this[s4];
-    }, set(t6) {
-      this[s4] = t6;
+    }, set(t5) {
+      this[s4] = t5;
     } };
-    return { get: e7, set(s5) {
-      const h3 = e7?.call(this);
-      r6?.call(this, s5), this.requestUpdate(t5, h3, i6);
+    return { get: e5, set(s5) {
+      const h3 = e5?.call(this);
+      r6?.call(this, s5), this.requestUpdate(t4, h3, i5);
     }, configurable: true, enumerable: true };
   }
-  static getPropertyOptions(t5) {
-    return this.elementProperties.get(t5) ?? b;
+  static getPropertyOptions(t4) {
+    return this.elementProperties.get(t4) ?? b;
   }
   static _$Ei() {
     if (this.hasOwnProperty(d("elementProperties"))) return;
-    const t5 = n2(this);
-    t5.finalize(), void 0 !== t5.l && (this.l = [...t5.l]), this.elementProperties = new Map(t5.elementProperties);
+    const t4 = n2(this);
+    t4.finalize(), void 0 !== t4.l && (this.l = [...t4.l]), this.elementProperties = new Map(t4.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(d("finalized"))) return;
     if (this.finalized = true, this._$Ei(), this.hasOwnProperty(d("properties"))) {
-      const t6 = this.properties, s4 = [...r2(t6), ...o2(t6)];
-      for (const i6 of s4) this.createProperty(i6, t6[i6]);
+      const t5 = this.properties, s4 = [...r2(t5), ...o2(t5)];
+      for (const i5 of s4) this.createProperty(i5, t5[i5]);
     }
-    const t5 = this[Symbol.metadata];
-    if (null !== t5) {
-      const s4 = litPropertyMetadata.get(t5);
-      if (void 0 !== s4) for (const [t6, i6] of s4) this.elementProperties.set(t6, i6);
+    const t4 = this[Symbol.metadata];
+    if (null !== t4) {
+      const s4 = litPropertyMetadata.get(t4);
+      if (void 0 !== s4) for (const [t5, i5] of s4) this.elementProperties.set(t5, i5);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [t6, s4] of this.elementProperties) {
-      const i6 = this._$Eu(t6, s4);
-      void 0 !== i6 && this._$Eh.set(i6, t6);
+    for (const [t5, s4] of this.elementProperties) {
+      const i5 = this._$Eu(t5, s4);
+      void 0 !== i5 && this._$Eh.set(i5, t5);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(s4) {
-    const i6 = [];
+    const i5 = [];
     if (Array.isArray(s4)) {
-      const e7 = new Set(s4.flat(1 / 0).reverse());
-      for (const s5 of e7) i6.unshift(c(s5));
-    } else void 0 !== s4 && i6.push(c(s4));
-    return i6;
+      const e5 = new Set(s4.flat(1 / 0).reverse());
+      for (const s5 of e5) i5.unshift(c(s5));
+    } else void 0 !== s4 && i5.push(c(s4));
+    return i5;
   }
-  static _$Eu(t5, s4) {
-    const i6 = s4.attribute;
-    return false === i6 ? void 0 : "string" == typeof i6 ? i6 : "string" == typeof t5 ? t5.toLowerCase() : void 0;
+  static _$Eu(t4, s4) {
+    const i5 = s4.attribute;
+    return false === i5 ? void 0 : "string" == typeof i5 ? i5 : "string" == typeof t4 ? t4.toLowerCase() : void 0;
   }
   constructor() {
     super(), this._$Ep = void 0, this.isUpdatePending = false, this.hasUpdated = false, this._$Em = null, this._$Ev();
   }
   _$Ev() {
-    this._$ES = new Promise((t5) => this.enableUpdating = t5), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((t5) => t5(this));
+    this._$ES = new Promise((t4) => this.enableUpdating = t4), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((t4) => t4(this));
   }
-  addController(t5) {
-    (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(t5), void 0 !== this.renderRoot && this.isConnected && t5.hostConnected?.();
+  addController(t4) {
+    (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(t4), void 0 !== this.renderRoot && this.isConnected && t4.hostConnected?.();
   }
-  removeController(t5) {
-    this._$EO?.delete(t5);
+  removeController(t4) {
+    this._$EO?.delete(t4);
   }
   _$E_() {
-    const t5 = /* @__PURE__ */ new Map(), s4 = this.constructor.elementProperties;
-    for (const i6 of s4.keys()) this.hasOwnProperty(i6) && (t5.set(i6, this[i6]), delete this[i6]);
-    t5.size > 0 && (this._$Ep = t5);
+    const t4 = /* @__PURE__ */ new Map(), s4 = this.constructor.elementProperties;
+    for (const i5 of s4.keys()) this.hasOwnProperty(i5) && (t4.set(i5, this[i5]), delete this[i5]);
+    t4.size > 0 && (this._$Ep = t4);
   }
   createRenderRoot() {
-    const t5 = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return S(t5, this.constructor.elementStyles), t5;
+    const t4 = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+    return S(t4, this.constructor.elementStyles), t4;
   }
   connectedCallback() {
-    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(true), this._$EO?.forEach((t5) => t5.hostConnected?.());
+    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(true), this._$EO?.forEach((t4) => t4.hostConnected?.());
   }
-  enableUpdating(t5) {
+  enableUpdating(t4) {
   }
   disconnectedCallback() {
-    this._$EO?.forEach((t5) => t5.hostDisconnected?.());
+    this._$EO?.forEach((t4) => t4.hostDisconnected?.());
   }
-  attributeChangedCallback(t5, s4, i6) {
-    this._$AK(t5, i6);
+  attributeChangedCallback(t4, s4, i5) {
+    this._$AK(t4, i5);
   }
-  _$ET(t5, s4) {
-    const i6 = this.constructor.elementProperties.get(t5), e7 = this.constructor._$Eu(t5, i6);
-    if (void 0 !== e7 && true === i6.reflect) {
-      const h3 = (void 0 !== i6.converter?.toAttribute ? i6.converter : u).toAttribute(s4, i6.type);
-      this._$Em = t5, null == h3 ? this.removeAttribute(e7) : this.setAttribute(e7, h3), this._$Em = null;
+  _$ET(t4, s4) {
+    const i5 = this.constructor.elementProperties.get(t4), e5 = this.constructor._$Eu(t4, i5);
+    if (void 0 !== e5 && true === i5.reflect) {
+      const h3 = (void 0 !== i5.converter?.toAttribute ? i5.converter : u).toAttribute(s4, i5.type);
+      this._$Em = t4, null == h3 ? this.removeAttribute(e5) : this.setAttribute(e5, h3), this._$Em = null;
     }
   }
-  _$AK(t5, s4) {
-    const i6 = this.constructor, e7 = i6._$Eh.get(t5);
-    if (void 0 !== e7 && this._$Em !== e7) {
-      const t6 = i6.getPropertyOptions(e7), h3 = "function" == typeof t6.converter ? { fromAttribute: t6.converter } : void 0 !== t6.converter?.fromAttribute ? t6.converter : u;
-      this._$Em = e7;
-      const r6 = h3.fromAttribute(s4, t6.type);
-      this[e7] = r6 ?? this._$Ej?.get(e7) ?? r6, this._$Em = null;
+  _$AK(t4, s4) {
+    const i5 = this.constructor, e5 = i5._$Eh.get(t4);
+    if (void 0 !== e5 && this._$Em !== e5) {
+      const t5 = i5.getPropertyOptions(e5), h3 = "function" == typeof t5.converter ? { fromAttribute: t5.converter } : void 0 !== t5.converter?.fromAttribute ? t5.converter : u;
+      this._$Em = e5;
+      const r6 = h3.fromAttribute(s4, t5.type);
+      this[e5] = r6 ?? this._$Ej?.get(e5) ?? r6, this._$Em = null;
     }
   }
-  requestUpdate(t5, s4, i6, e7 = false, h3) {
-    if (void 0 !== t5) {
+  requestUpdate(t4, s4, i5, e5 = false, h3) {
+    if (void 0 !== t4) {
       const r6 = this.constructor;
-      if (false === e7 && (h3 = this[t5]), i6 ?? (i6 = r6.getPropertyOptions(t5)), !((i6.hasChanged ?? f)(h3, s4) || i6.useDefault && i6.reflect && h3 === this._$Ej?.get(t5) && !this.hasAttribute(r6._$Eu(t5, i6)))) return;
-      this.C(t5, s4, i6);
+      if (false === e5 && (h3 = this[t4]), i5 ?? (i5 = r6.getPropertyOptions(t4)), !((i5.hasChanged ?? f)(h3, s4) || i5.useDefault && i5.reflect && h3 === this._$Ej?.get(t4) && !this.hasAttribute(r6._$Eu(t4, i5)))) return;
+      this.C(t4, s4, i5);
     }
     false === this.isUpdatePending && (this._$ES = this._$EP());
   }
-  C(t5, s4, { useDefault: i6, reflect: e7, wrapped: h3 }, r6) {
-    i6 && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t5) && (this._$Ej.set(t5, r6 ?? s4 ?? this[t5]), true !== h3 || void 0 !== r6) || (this._$AL.has(t5) || (this.hasUpdated || i6 || (s4 = void 0), this._$AL.set(t5, s4)), true === e7 && this._$Em !== t5 && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t5));
+  C(t4, s4, { useDefault: i5, reflect: e5, wrapped: h3 }, r6) {
+    i5 && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t4) && (this._$Ej.set(t4, r6 ?? s4 ?? this[t4]), true !== h3 || void 0 !== r6) || (this._$AL.has(t4) || (this.hasUpdated || i5 || (s4 = void 0), this._$AL.set(t4, s4)), true === e5 && this._$Em !== t4 && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t4));
   }
   async _$EP() {
     this.isUpdatePending = true;
     try {
       await this._$ES;
-    } catch (t6) {
-      Promise.reject(t6);
+    } catch (t5) {
+      Promise.reject(t5);
     }
-    const t5 = this.scheduleUpdate();
-    return null != t5 && await t5, !this.isUpdatePending;
+    const t4 = this.scheduleUpdate();
+    return null != t4 && await t4, !this.isUpdatePending;
   }
   scheduleUpdate() {
     return this.performUpdate();
@@ -232,28 +232,28 @@ var y = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
-        for (const [t7, s5] of this._$Ep) this[t7] = s5;
+        for (const [t6, s5] of this._$Ep) this[t6] = s5;
         this._$Ep = void 0;
       }
-      const t6 = this.constructor.elementProperties;
-      if (t6.size > 0) for (const [s5, i6] of t6) {
-        const { wrapped: t7 } = i6, e7 = this[s5];
-        true !== t7 || this._$AL.has(s5) || void 0 === e7 || this.C(s5, void 0, i6, e7);
+      const t5 = this.constructor.elementProperties;
+      if (t5.size > 0) for (const [s5, i5] of t5) {
+        const { wrapped: t6 } = i5, e5 = this[s5];
+        true !== t6 || this._$AL.has(s5) || void 0 === e5 || this.C(s5, void 0, i5, e5);
       }
     }
-    let t5 = false;
+    let t4 = false;
     const s4 = this._$AL;
     try {
-      t5 = this.shouldUpdate(s4), t5 ? (this.willUpdate(s4), this._$EO?.forEach((t6) => t6.hostUpdate?.()), this.update(s4)) : this._$EM();
+      t4 = this.shouldUpdate(s4), t4 ? (this.willUpdate(s4), this._$EO?.forEach((t5) => t5.hostUpdate?.()), this.update(s4)) : this._$EM();
     } catch (s5) {
-      throw t5 = false, this._$EM(), s5;
+      throw t4 = false, this._$EM(), s5;
     }
-    t5 && this._$AE(s4);
+    t4 && this._$AE(s4);
   }
-  willUpdate(t5) {
+  willUpdate(t4) {
   }
-  _$AE(t5) {
-    this._$EO?.forEach((t6) => t6.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = true, this.firstUpdated(t5)), this.updated(t5);
+  _$AE(t4) {
+    this._$EO?.forEach((t5) => t5.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = true, this.firstUpdated(t4)), this.updated(t4);
   }
   _$EM() {
     this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = false;
@@ -264,33 +264,33 @@ var y = class extends HTMLElement {
   getUpdateComplete() {
     return this._$ES;
   }
-  shouldUpdate(t5) {
+  shouldUpdate(t4) {
     return true;
   }
-  update(t5) {
-    this._$Eq && (this._$Eq = this._$Eq.forEach((t6) => this._$ET(t6, this[t6]))), this._$EM();
+  update(t4) {
+    this._$Eq && (this._$Eq = this._$Eq.forEach((t5) => this._$ET(t5, this[t5]))), this._$EM();
   }
-  updated(t5) {
+  updated(t4) {
   }
-  firstUpdated(t5) {
+  firstUpdated(t4) {
   }
 };
 y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[d("elementProperties")] = /* @__PURE__ */ new Map(), y[d("finalized")] = /* @__PURE__ */ new Map(), p?.({ ReactiveElement: y }), (a.reactiveElementVersions ?? (a.reactiveElementVersions = [])).push("2.1.2");
 
 // node_modules/lit-html/lit-html.js
 var t2 = globalThis;
-var i3 = (t5) => t5;
+var i3 = (t4) => t4;
 var s2 = t2.trustedTypes;
-var e3 = s2 ? s2.createPolicy("lit-html", { createHTML: (t5) => t5 }) : void 0;
+var e3 = s2 ? s2.createPolicy("lit-html", { createHTML: (t4) => t4 }) : void 0;
 var h2 = "$lit$";
 var o3 = `lit$${Math.random().toFixed(9).slice(2)}$`;
 var n3 = "?" + o3;
 var r3 = `<${n3}>`;
 var l2 = document;
 var c3 = () => l2.createComment("");
-var a2 = (t5) => null === t5 || "object" != typeof t5 && "function" != typeof t5;
+var a2 = (t4) => null === t4 || "object" != typeof t4 && "function" != typeof t4;
 var u2 = Array.isArray;
-var d2 = (t5) => u2(t5) || "function" == typeof t5?.[Symbol.iterator];
+var d2 = (t4) => u2(t4) || "function" == typeof t4?.[Symbol.iterator];
 var f2 = "[ 	\n\f\r]";
 var v = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g;
 var _ = /-->/g;
@@ -300,7 +300,7 @@ var p2 = RegExp(`>|${f2}(?:([^\\s"'>=/]+)(${f2}*=${f2}*(?:[^
 var g = /'/g;
 var $ = /"/g;
 var y2 = /^(?:script|style|textarea|title)$/i;
-var x = (t5) => (i6, ...s4) => ({ _$litType$: t5, strings: i6, values: s4 });
+var x = (t4) => (i5, ...s4) => ({ _$litType$: t4, strings: i5, values: s4 });
 var b2 = x(1);
 var w = x(2);
 var T = x(3);
@@ -308,68 +308,68 @@ var E = /* @__PURE__ */ Symbol.for("lit-noChange");
 var A = /* @__PURE__ */ Symbol.for("lit-nothing");
 var C = /* @__PURE__ */ new WeakMap();
 var P = l2.createTreeWalker(l2, 129);
-function V(t5, i6) {
-  if (!u2(t5) || !t5.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return void 0 !== e3 ? e3.createHTML(i6) : i6;
+function V(t4, i5) {
+  if (!u2(t4) || !t4.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return void 0 !== e3 ? e3.createHTML(i5) : i5;
 }
-var N = (t5, i6) => {
-  const s4 = t5.length - 1, e7 = [];
-  let n5, l3 = 2 === i6 ? "<svg>" : 3 === i6 ? "<math>" : "", c4 = v;
-  for (let i7 = 0; i7 < s4; i7++) {
-    const s5 = t5[i7];
+var N = (t4, i5) => {
+  const s4 = t4.length - 1, e5 = [];
+  let n5, l3 = 2 === i5 ? "<svg>" : 3 === i5 ? "<math>" : "", c4 = v;
+  for (let i6 = 0; i6 < s4; i6++) {
+    const s5 = t4[i6];
     let a3, u3, d3 = -1, f3 = 0;
     for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3); ) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n5 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n5 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n5 = void 0);
-    const x2 = c4 === p2 && t5[i7 + 1].startsWith("/>") ? " " : "";
-    l3 += c4 === v ? s5 + r3 : d3 >= 0 ? (e7.push(a3), s5.slice(0, d3) + h2 + s5.slice(d3) + o3 + x2) : s5 + o3 + (-2 === d3 ? i7 : x2);
+    const x2 = c4 === p2 && t4[i6 + 1].startsWith("/>") ? " " : "";
+    l3 += c4 === v ? s5 + r3 : d3 >= 0 ? (e5.push(a3), s5.slice(0, d3) + h2 + s5.slice(d3) + o3 + x2) : s5 + o3 + (-2 === d3 ? i6 : x2);
   }
-  return [V(t5, l3 + (t5[s4] || "<?>") + (2 === i6 ? "</svg>" : 3 === i6 ? "</math>" : "")), e7];
+  return [V(t4, l3 + (t4[s4] || "<?>") + (2 === i5 ? "</svg>" : 3 === i5 ? "</math>" : "")), e5];
 };
 var S2 = class _S {
-  constructor({ strings: t5, _$litType$: i6 }, e7) {
+  constructor({ strings: t4, _$litType$: i5 }, e5) {
     let r6;
     this.parts = [];
     let l3 = 0, a3 = 0;
-    const u3 = t5.length - 1, d3 = this.parts, [f3, v2] = N(t5, i6);
-    if (this.el = _S.createElement(f3, e7), P.currentNode = this.el.content, 2 === i6 || 3 === i6) {
-      const t6 = this.el.content.firstChild;
-      t6.replaceWith(...t6.childNodes);
+    const u3 = t4.length - 1, d3 = this.parts, [f3, v2] = N(t4, i5);
+    if (this.el = _S.createElement(f3, e5), P.currentNode = this.el.content, 2 === i5 || 3 === i5) {
+      const t5 = this.el.content.firstChild;
+      t5.replaceWith(...t5.childNodes);
     }
     for (; null !== (r6 = P.nextNode()) && d3.length < u3; ) {
       if (1 === r6.nodeType) {
-        if (r6.hasAttributes()) for (const t6 of r6.getAttributeNames()) if (t6.endsWith(h2)) {
-          const i7 = v2[a3++], s4 = r6.getAttribute(t6).split(o3), e8 = /([.?@])?(.*)/.exec(i7);
-          d3.push({ type: 1, index: l3, name: e8[2], strings: s4, ctor: "." === e8[1] ? I : "?" === e8[1] ? L : "@" === e8[1] ? z : H }), r6.removeAttribute(t6);
-        } else t6.startsWith(o3) && (d3.push({ type: 6, index: l3 }), r6.removeAttribute(t6));
+        if (r6.hasAttributes()) for (const t5 of r6.getAttributeNames()) if (t5.endsWith(h2)) {
+          const i6 = v2[a3++], s4 = r6.getAttribute(t5).split(o3), e6 = /([.?@])?(.*)/.exec(i6);
+          d3.push({ type: 1, index: l3, name: e6[2], strings: s4, ctor: "." === e6[1] ? I : "?" === e6[1] ? L : "@" === e6[1] ? z : H }), r6.removeAttribute(t5);
+        } else t5.startsWith(o3) && (d3.push({ type: 6, index: l3 }), r6.removeAttribute(t5));
         if (y2.test(r6.tagName)) {
-          const t6 = r6.textContent.split(o3), i7 = t6.length - 1;
-          if (i7 > 0) {
+          const t5 = r6.textContent.split(o3), i6 = t5.length - 1;
+          if (i6 > 0) {
             r6.textContent = s2 ? s2.emptyScript : "";
-            for (let s4 = 0; s4 < i7; s4++) r6.append(t6[s4], c3()), P.nextNode(), d3.push({ type: 2, index: ++l3 });
-            r6.append(t6[i7], c3());
+            for (let s4 = 0; s4 < i6; s4++) r6.append(t5[s4], c3()), P.nextNode(), d3.push({ type: 2, index: ++l3 });
+            r6.append(t5[i6], c3());
           }
         }
       } else if (8 === r6.nodeType) if (r6.data === n3) d3.push({ type: 2, index: l3 });
       else {
-        let t6 = -1;
-        for (; -1 !== (t6 = r6.data.indexOf(o3, t6 + 1)); ) d3.push({ type: 7, index: l3 }), t6 += o3.length - 1;
+        let t5 = -1;
+        for (; -1 !== (t5 = r6.data.indexOf(o3, t5 + 1)); ) d3.push({ type: 7, index: l3 }), t5 += o3.length - 1;
       }
       l3++;
     }
   }
-  static createElement(t5, i6) {
+  static createElement(t4, i5) {
     const s4 = l2.createElement("template");
-    return s4.innerHTML = t5, s4;
+    return s4.innerHTML = t4, s4;
   }
 };
-function M(t5, i6, s4 = t5, e7) {
-  if (i6 === E) return i6;
-  let h3 = void 0 !== e7 ? s4._$Co?.[e7] : s4._$Cl;
-  const o6 = a2(i6) ? void 0 : i6._$litDirective$;
-  return h3?.constructor !== o6 && (h3?._$AO?.(false), void 0 === o6 ? h3 = void 0 : (h3 = new o6(t5), h3._$AT(t5, s4, e7)), void 0 !== e7 ? (s4._$Co ?? (s4._$Co = []))[e7] = h3 : s4._$Cl = h3), void 0 !== h3 && (i6 = M(t5, h3._$AS(t5, i6.values), h3, e7)), i6;
+function M(t4, i5, s4 = t4, e5) {
+  if (i5 === E) return i5;
+  let h3 = void 0 !== e5 ? s4._$Co?.[e5] : s4._$Cl;
+  const o6 = a2(i5) ? void 0 : i5._$litDirective$;
+  return h3?.constructor !== o6 && (h3?._$AO?.(false), void 0 === o6 ? h3 = void 0 : (h3 = new o6(t4), h3._$AT(t4, s4, e5)), void 0 !== e5 ? (s4._$Co ?? (s4._$Co = []))[e5] = h3 : s4._$Cl = h3), void 0 !== h3 && (i5 = M(t4, h3._$AS(t4, i5.values), h3, e5)), i5;
 }
 var R = class {
-  constructor(t5, i6) {
-    this._$AV = [], this._$AN = void 0, this._$AD = t5, this._$AM = i6;
+  constructor(t4, i5) {
+    this._$AV = [], this._$AN = void 0, this._$AD = t4, this._$AM = i5;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -377,35 +377,35 @@ var R = class {
   get _$AU() {
     return this._$AM._$AU;
   }
-  u(t5) {
-    const { el: { content: i6 }, parts: s4 } = this._$AD, e7 = (t5?.creationScope ?? l2).importNode(i6, true);
-    P.currentNode = e7;
+  u(t4) {
+    const { el: { content: i5 }, parts: s4 } = this._$AD, e5 = (t4?.creationScope ?? l2).importNode(i5, true);
+    P.currentNode = e5;
     let h3 = P.nextNode(), o6 = 0, n5 = 0, r6 = s4[0];
     for (; void 0 !== r6; ) {
       if (o6 === r6.index) {
-        let i7;
-        2 === r6.type ? i7 = new k(h3, h3.nextSibling, this, t5) : 1 === r6.type ? i7 = new r6.ctor(h3, r6.name, r6.strings, this, t5) : 6 === r6.type && (i7 = new Z(h3, this, t5)), this._$AV.push(i7), r6 = s4[++n5];
+        let i6;
+        2 === r6.type ? i6 = new k(h3, h3.nextSibling, this, t4) : 1 === r6.type ? i6 = new r6.ctor(h3, r6.name, r6.strings, this, t4) : 6 === r6.type && (i6 = new Z(h3, this, t4)), this._$AV.push(i6), r6 = s4[++n5];
       }
       o6 !== r6?.index && (h3 = P.nextNode(), o6++);
     }
-    return P.currentNode = l2, e7;
+    return P.currentNode = l2, e5;
   }
-  p(t5) {
-    let i6 = 0;
-    for (const s4 of this._$AV) void 0 !== s4 && (void 0 !== s4.strings ? (s4._$AI(t5, s4, i6), i6 += s4.strings.length - 2) : s4._$AI(t5[i6])), i6++;
+  p(t4) {
+    let i5 = 0;
+    for (const s4 of this._$AV) void 0 !== s4 && (void 0 !== s4.strings ? (s4._$AI(t4, s4, i5), i5 += s4.strings.length - 2) : s4._$AI(t4[i5])), i5++;
   }
 };
 var k = class _k {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(t5, i6, s4, e7) {
-    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t5, this._$AB = i6, this._$AM = s4, this.options = e7, this._$Cv = e7?.isConnected ?? true;
+  constructor(t4, i5, s4, e5) {
+    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t4, this._$AB = i5, this._$AM = s4, this.options = e5, this._$Cv = e5?.isConnected ?? true;
   }
   get parentNode() {
-    let t5 = this._$AA.parentNode;
-    const i6 = this._$AM;
-    return void 0 !== i6 && 11 === t5?.nodeType && (t5 = i6.parentNode), t5;
+    let t4 = this._$AA.parentNode;
+    const i5 = this._$AM;
+    return void 0 !== i5 && 11 === t4?.nodeType && (t4 = i5.parentNode), t4;
   }
   get startNode() {
     return this._$AA;
@@ -413,45 +413,45 @@ var k = class _k {
   get endNode() {
     return this._$AB;
   }
-  _$AI(t5, i6 = this) {
-    t5 = M(this, t5, i6), a2(t5) ? t5 === A || null == t5 || "" === t5 ? (this._$AH !== A && this._$AR(), this._$AH = A) : t5 !== this._$AH && t5 !== E && this._(t5) : void 0 !== t5._$litType$ ? this.$(t5) : void 0 !== t5.nodeType ? this.T(t5) : d2(t5) ? this.k(t5) : this._(t5);
+  _$AI(t4, i5 = this) {
+    t4 = M(this, t4, i5), a2(t4) ? t4 === A || null == t4 || "" === t4 ? (this._$AH !== A && this._$AR(), this._$AH = A) : t4 !== this._$AH && t4 !== E && this._(t4) : void 0 !== t4._$litType$ ? this.$(t4) : void 0 !== t4.nodeType ? this.T(t4) : d2(t4) ? this.k(t4) : this._(t4);
   }
-  O(t5) {
-    return this._$AA.parentNode.insertBefore(t5, this._$AB);
+  O(t4) {
+    return this._$AA.parentNode.insertBefore(t4, this._$AB);
   }
-  T(t5) {
-    this._$AH !== t5 && (this._$AR(), this._$AH = this.O(t5));
+  T(t4) {
+    this._$AH !== t4 && (this._$AR(), this._$AH = this.O(t4));
   }
-  _(t5) {
-    this._$AH !== A && a2(this._$AH) ? this._$AA.nextSibling.data = t5 : this.T(l2.createTextNode(t5)), this._$AH = t5;
+  _(t4) {
+    this._$AH !== A && a2(this._$AH) ? this._$AA.nextSibling.data = t4 : this.T(l2.createTextNode(t4)), this._$AH = t4;
   }
-  $(t5) {
-    const { values: i6, _$litType$: s4 } = t5, e7 = "number" == typeof s4 ? this._$AC(t5) : (void 0 === s4.el && (s4.el = S2.createElement(V(s4.h, s4.h[0]), this.options)), s4);
-    if (this._$AH?._$AD === e7) this._$AH.p(i6);
+  $(t4) {
+    const { values: i5, _$litType$: s4 } = t4, e5 = "number" == typeof s4 ? this._$AC(t4) : (void 0 === s4.el && (s4.el = S2.createElement(V(s4.h, s4.h[0]), this.options)), s4);
+    if (this._$AH?._$AD === e5) this._$AH.p(i5);
     else {
-      const t6 = new R(e7, this), s5 = t6.u(this.options);
-      t6.p(i6), this.T(s5), this._$AH = t6;
+      const t5 = new R(e5, this), s5 = t5.u(this.options);
+      t5.p(i5), this.T(s5), this._$AH = t5;
     }
   }
-  _$AC(t5) {
-    let i6 = C.get(t5.strings);
-    return void 0 === i6 && C.set(t5.strings, i6 = new S2(t5)), i6;
+  _$AC(t4) {
+    let i5 = C.get(t4.strings);
+    return void 0 === i5 && C.set(t4.strings, i5 = new S2(t4)), i5;
   }
-  k(t5) {
+  k(t4) {
     u2(this._$AH) || (this._$AH = [], this._$AR());
-    const i6 = this._$AH;
-    let s4, e7 = 0;
-    for (const h3 of t5) e7 === i6.length ? i6.push(s4 = new _k(this.O(c3()), this.O(c3()), this, this.options)) : s4 = i6[e7], s4._$AI(h3), e7++;
-    e7 < i6.length && (this._$AR(s4 && s4._$AB.nextSibling, e7), i6.length = e7);
+    const i5 = this._$AH;
+    let s4, e5 = 0;
+    for (const h3 of t4) e5 === i5.length ? i5.push(s4 = new _k(this.O(c3()), this.O(c3()), this, this.options)) : s4 = i5[e5], s4._$AI(h3), e5++;
+    e5 < i5.length && (this._$AR(s4 && s4._$AB.nextSibling, e5), i5.length = e5);
   }
-  _$AR(t5 = this._$AA.nextSibling, s4) {
-    for (this._$AP?.(false, true, s4); t5 !== this._$AB; ) {
-      const s5 = i3(t5).nextSibling;
-      i3(t5).remove(), t5 = s5;
+  _$AR(t4 = this._$AA.nextSibling, s4) {
+    for (this._$AP?.(false, true, s4); t4 !== this._$AB; ) {
+      const s5 = i3(t4).nextSibling;
+      i3(t4).remove(), t4 = s5;
     }
   }
-  setConnected(t5) {
-    void 0 === this._$AM && (this._$Cv = t5, this._$AP?.(t5));
+  setConnected(t4) {
+    void 0 === this._$AM && (this._$Cv = t4, this._$AP?.(t4));
   }
 };
 var H = class {
@@ -461,74 +461,74 @@ var H = class {
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(t5, i6, s4, e7, h3) {
-    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t5, this.name = i6, this._$AM = e7, this.options = h3, s4.length > 2 || "" !== s4[0] || "" !== s4[1] ? (this._$AH = Array(s4.length - 1).fill(new String()), this.strings = s4) : this._$AH = A;
+  constructor(t4, i5, s4, e5, h3) {
+    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t4, this.name = i5, this._$AM = e5, this.options = h3, s4.length > 2 || "" !== s4[0] || "" !== s4[1] ? (this._$AH = Array(s4.length - 1).fill(new String()), this.strings = s4) : this._$AH = A;
   }
-  _$AI(t5, i6 = this, s4, e7) {
+  _$AI(t4, i5 = this, s4, e5) {
     const h3 = this.strings;
     let o6 = false;
-    if (void 0 === h3) t5 = M(this, t5, i6, 0), o6 = !a2(t5) || t5 !== this._$AH && t5 !== E, o6 && (this._$AH = t5);
+    if (void 0 === h3) t4 = M(this, t4, i5, 0), o6 = !a2(t4) || t4 !== this._$AH && t4 !== E, o6 && (this._$AH = t4);
     else {
-      const e8 = t5;
+      const e6 = t4;
       let n5, r6;
-      for (t5 = h3[0], n5 = 0; n5 < h3.length - 1; n5++) r6 = M(this, e8[s4 + n5], i6, n5), r6 === E && (r6 = this._$AH[n5]), o6 || (o6 = !a2(r6) || r6 !== this._$AH[n5]), r6 === A ? t5 = A : t5 !== A && (t5 += (r6 ?? "") + h3[n5 + 1]), this._$AH[n5] = r6;
+      for (t4 = h3[0], n5 = 0; n5 < h3.length - 1; n5++) r6 = M(this, e6[s4 + n5], i5, n5), r6 === E && (r6 = this._$AH[n5]), o6 || (o6 = !a2(r6) || r6 !== this._$AH[n5]), r6 === A ? t4 = A : t4 !== A && (t4 += (r6 ?? "") + h3[n5 + 1]), this._$AH[n5] = r6;
     }
-    o6 && !e7 && this.j(t5);
+    o6 && !e5 && this.j(t4);
   }
-  j(t5) {
-    t5 === A ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t5 ?? "");
+  j(t4) {
+    t4 === A ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t4 ?? "");
   }
 };
 var I = class extends H {
   constructor() {
     super(...arguments), this.type = 3;
   }
-  j(t5) {
-    this.element[this.name] = t5 === A ? void 0 : t5;
+  j(t4) {
+    this.element[this.name] = t4 === A ? void 0 : t4;
   }
 };
 var L = class extends H {
   constructor() {
     super(...arguments), this.type = 4;
   }
-  j(t5) {
-    this.element.toggleAttribute(this.name, !!t5 && t5 !== A);
+  j(t4) {
+    this.element.toggleAttribute(this.name, !!t4 && t4 !== A);
   }
 };
 var z = class extends H {
-  constructor(t5, i6, s4, e7, h3) {
-    super(t5, i6, s4, e7, h3), this.type = 5;
+  constructor(t4, i5, s4, e5, h3) {
+    super(t4, i5, s4, e5, h3), this.type = 5;
   }
-  _$AI(t5, i6 = this) {
-    if ((t5 = M(this, t5, i6, 0) ?? A) === E) return;
-    const s4 = this._$AH, e7 = t5 === A && s4 !== A || t5.capture !== s4.capture || t5.once !== s4.once || t5.passive !== s4.passive, h3 = t5 !== A && (s4 === A || e7);
-    e7 && this.element.removeEventListener(this.name, this, s4), h3 && this.element.addEventListener(this.name, this, t5), this._$AH = t5;
+  _$AI(t4, i5 = this) {
+    if ((t4 = M(this, t4, i5, 0) ?? A) === E) return;
+    const s4 = this._$AH, e5 = t4 === A && s4 !== A || t4.capture !== s4.capture || t4.once !== s4.once || t4.passive !== s4.passive, h3 = t4 !== A && (s4 === A || e5);
+    e5 && this.element.removeEventListener(this.name, this, s4), h3 && this.element.addEventListener(this.name, this, t4), this._$AH = t4;
   }
-  handleEvent(t5) {
-    "function" == typeof this._$AH ? this._$AH.call(this.options?.host ?? this.element, t5) : this._$AH.handleEvent(t5);
+  handleEvent(t4) {
+    "function" == typeof this._$AH ? this._$AH.call(this.options?.host ?? this.element, t4) : this._$AH.handleEvent(t4);
   }
 };
 var Z = class {
-  constructor(t5, i6, s4) {
-    this.element = t5, this.type = 6, this._$AN = void 0, this._$AM = i6, this.options = s4;
+  constructor(t4, i5, s4) {
+    this.element = t4, this.type = 6, this._$AN = void 0, this._$AM = i5, this.options = s4;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  _$AI(t5) {
-    M(this, t5);
+  _$AI(t4) {
+    M(this, t4);
   }
 };
 var B = t2.litHtmlPolyfillSupport;
 B?.(S2, k), (t2.litHtmlVersions ?? (t2.litHtmlVersions = [])).push("3.3.3");
-var D = (t5, i6, s4) => {
-  const e7 = s4?.renderBefore ?? i6;
-  let h3 = e7._$litPart$;
+var D = (t4, i5, s4) => {
+  const e5 = s4?.renderBefore ?? i5;
+  let h3 = e5._$litPart$;
   if (void 0 === h3) {
-    const t6 = s4?.renderBefore ?? null;
-    e7._$litPart$ = h3 = new k(i6.insertBefore(c3(), t6), t6, void 0, s4 ?? {});
+    const t5 = s4?.renderBefore ?? null;
+    e5._$litPart$ = h3 = new k(i5.insertBefore(c3(), t5), t5, void 0, s4 ?? {});
   }
-  return h3._$AI(t5), h3;
+  return h3._$AI(t4), h3;
 };
 
 // node_modules/lit-element/lit-element.js
@@ -539,12 +539,12 @@ var i4 = class extends y {
   }
   createRenderRoot() {
     var _a;
-    const t5 = super.createRenderRoot();
-    return (_a = this.renderOptions).renderBefore ?? (_a.renderBefore = t5.firstChild), t5;
+    const t4 = super.createRenderRoot();
+    return (_a = this.renderOptions).renderBefore ?? (_a.renderBefore = t4.firstChild), t4;
   }
-  update(t5) {
+  update(t4) {
     const r6 = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t5), this._$Do = D(r6, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t4), this._$Do = D(r6, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(true);
@@ -562,90 +562,46 @@ o4?.({ LitElement: i4 });
 (s3.litElementVersions ?? (s3.litElementVersions = [])).push("4.2.2");
 
 // node_modules/@lit/reactive-element/decorators/custom-element.js
-var t3 = (t5) => (e7, o6) => {
+var t3 = (t4) => (e5, o6) => {
   void 0 !== o6 ? o6.addInitializer(() => {
-    customElements.define(t5, e7);
-  }) : customElements.define(t5, e7);
+    customElements.define(t4, e5);
+  }) : customElements.define(t4, e5);
 };
 
 // node_modules/@lit/reactive-element/decorators/property.js
 var o5 = { attribute: true, type: String, converter: u, reflect: false, hasChanged: f };
-var r4 = (t5 = o5, e7, r6) => {
-  const { kind: n5, metadata: i6 } = r6;
-  let s4 = globalThis.litPropertyMetadata.get(i6);
-  if (void 0 === s4 && globalThis.litPropertyMetadata.set(i6, s4 = /* @__PURE__ */ new Map()), "setter" === n5 && ((t5 = Object.create(t5)).wrapped = true), s4.set(r6.name, t5), "accessor" === n5) {
+var r4 = (t4 = o5, e5, r6) => {
+  const { kind: n5, metadata: i5 } = r6;
+  let s4 = globalThis.litPropertyMetadata.get(i5);
+  if (void 0 === s4 && globalThis.litPropertyMetadata.set(i5, s4 = /* @__PURE__ */ new Map()), "setter" === n5 && ((t4 = Object.create(t4)).wrapped = true), s4.set(r6.name, t4), "accessor" === n5) {
     const { name: o6 } = r6;
     return { set(r7) {
-      const n6 = e7.get.call(this);
-      e7.set.call(this, r7), this.requestUpdate(o6, n6, t5, true, r7);
-    }, init(e8) {
-      return void 0 !== e8 && this.C(o6, void 0, t5, e8), e8;
+      const n6 = e5.get.call(this);
+      e5.set.call(this, r7), this.requestUpdate(o6, n6, t4, true, r7);
+    }, init(e6) {
+      return void 0 !== e6 && this.C(o6, void 0, t4, e6), e6;
     } };
   }
   if ("setter" === n5) {
     const { name: o6 } = r6;
     return function(r7) {
       const n6 = this[o6];
-      e7.call(this, r7), this.requestUpdate(o6, n6, t5, true, r7);
+      e5.call(this, r7), this.requestUpdate(o6, n6, t4, true, r7);
     };
   }
   throw Error("Unsupported decorator location: " + n5);
 };
-function n4(t5) {
-  return (e7, o6) => "object" == typeof o6 ? r4(t5, e7, o6) : ((t6, e8, o7) => {
-    const r6 = e8.hasOwnProperty(o7);
-    return e8.constructor.createProperty(o7, t6), r6 ? Object.getOwnPropertyDescriptor(e8, o7) : void 0;
-  })(t5, e7, o6);
+function n4(t4) {
+  return (e5, o6) => "object" == typeof o6 ? r4(t4, e5, o6) : ((t5, e6, o7) => {
+    const r6 = e6.hasOwnProperty(o7);
+    return e6.constructor.createProperty(o7, t5), r6 ? Object.getOwnPropertyDescriptor(e6, o7) : void 0;
+  })(t4, e5, o6);
 }
 
 // node_modules/@lit/reactive-element/decorators/state.js
 function r5(r6) {
   return n4({ ...r6, state: true, attribute: false });
 }
-
-// node_modules/lit-html/directive.js
-var t4 = { ATTRIBUTE: 1, CHILD: 2, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4, EVENT: 5, ELEMENT: 6 };
-var e5 = (t5) => (...e7) => ({ _$litDirective$: t5, values: e7 });
-var i5 = class {
-  constructor(t5) {
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  _$AT(t5, e7, i6) {
-    this._$Ct = t5, this._$AM = e7, this._$Ci = i6;
-  }
-  _$AS(t5, e7) {
-    return this.update(t5, e7);
-  }
-  update(t5, e7) {
-    return this.render(...e7);
-  }
-};
-
-// node_modules/lit-html/directives/class-map.js
-var e6 = e5(class extends i5 {
-  constructor(t5) {
-    if (super(t5), t5.type !== t4.ATTRIBUTE || "class" !== t5.name || t5.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
-  }
-  render(t5) {
-    return " " + Object.keys(t5).filter((s4) => t5[s4]).join(" ") + " ";
-  }
-  update(s4, [i6]) {
-    if (void 0 === this.st) {
-      this.st = /* @__PURE__ */ new Set(), void 0 !== s4.strings && (this.nt = new Set(s4.strings.join(" ").split(/\s/).filter((t5) => "" !== t5)));
-      for (const t5 in i6) i6[t5] && !this.nt?.has(t5) && this.st.add(t5);
-      return this.render(i6);
-    }
-    const r6 = s4.element.classList;
-    for (const t5 of this.st) t5 in i6 || (r6.remove(t5), this.st.delete(t5));
-    for (const t5 in i6) {
-      const s5 = !!i6[t5];
-      s5 === this.st.has(t5) || this.nt?.has(t5) || (s5 ? (r6.add(t5), this.st.add(t5)) : (r6.remove(t5), this.st.delete(t5)));
-    }
-    return E;
-  }
-});
 
 // src/actions.ts
 var HOLD_MS = 500;
@@ -695,12 +651,6 @@ var GestureDetector = class {
       this.fire("tap");
     }, DOUBLE_TAP_MS);
   }
-  key(event) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      this.fire("tap");
-    }
-  }
   dispose() {
     clearTimeout(this.holdTimer);
     clearTimeout(this.tapTimer);
@@ -709,8 +659,7 @@ var GestureDetector = class {
 };
 
 // src/const.ts
-var CARD_VERSION = "2.3.1";
-var DEFAULT_SCROLL_INDICATOR = "both";
+var CARD_VERSION = "3.0.0";
 var STATUSES = [
   "ingame",
   "online",
@@ -722,250 +671,23 @@ var STATUSES = [
   "offline",
   "unavailable"
 ];
+var LAYOUTS = ["auto", "list", "player", "line"];
 var STEAM_PREFIX = "sensor.steam_";
 var STORE_URL = "https://store.steampowered.com/app/";
-
-// src/fade.ts
-var SCROLL_INDICATORS = ["both", "fade", "scrollbar"];
-function validScrollIndicator(config) {
-  return config.scroll_indicator === void 0 || config.scroll_indicator === null || SCROLL_INDICATORS.includes(config.scroll_indicator);
+var DEFAULT_LIST_ROWS = 8;
+var LIST_MIN_ROWS = 3;
+function single(config) {
+  return !config.auto_populate && typeof config.entity === "string";
 }
-function scrollIndicator(config, fallback) {
-  return config.scroll_indicator ?? fallback;
-}
-function scrollIndicatorSchema(text) {
-  return [
-    {
-      name: "scroll_indicator",
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: SCROLL_INDICATORS.map((value) => ({ value, label: text(`editor.scroll_indicator_${value}`) }))
-        }
-      }
-    }
-  ];
-}
-function scrollIndicatorData(config, fallback) {
-  return { ...config, scroll_indicator: scrollIndicator(config, fallback) };
-}
-function tidyScrollIndicator(config, fallback) {
-  const tidied = { ...config };
-  if (scrollIndicator(tidied, fallback) === fallback) {
-    delete tidied.scroll_indicator;
+function kindOf(config) {
+  const layout = config.layout ?? "auto";
+  if (layout === "line") {
+    return single(config) ? "player-line" : "list-line";
   }
-  return tidied;
-}
-var fadeStyles = i`
-    .fades {
-        --fade-length: min(24px, 25%);
-        scroll-padding-block: calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)) var(--fade-length, 24px);
-    }
-
-    .fade-top {
-        mask-image: linear-gradient(
-            to bottom,
-            #000 var(--fade-top-offset, 0px),
-            transparent var(--fade-top-offset, 0px),
-            #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px))
-        );
-    }
-
-    .fade-bottom {
-        mask-image: linear-gradient(to top, transparent, #000 var(--fade-length, 24px));
-    }
-
-    .fade-top.fade-bottom {
-        mask-image: linear-gradient(
-            to bottom,
-            #000 var(--fade-top-offset, 0px),
-            transparent var(--fade-top-offset, 0px),
-            #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)),
-            #000 calc(100% - var(--fade-length, 24px)),
-            transparent
-        );
-    }
-
-    /* Over the card's own scrollbar style, whatever its selector. */
-    .scroll-hidden {
-        scrollbar-width: none !important;
-    }
-
-    .scroll-hidden::-webkit-scrollbar {
-        display: none;
-    }
-`;
-function markFade(part) {
-  const hidden = part.scrollHeight - part.clientHeight;
-  part.classList.toggle("fade-top", hidden > 1 && part.scrollTop > 1);
-  part.classList.toggle("fade-bottom", hidden > 1 && hidden - part.scrollTop > 1);
-}
-var onScroll = (event) => markFade(event.currentTarget);
-var ScrollFade = class {
-  constructor(host, parts, indicator) {
-    this.host = host;
-    this.parts = parts;
-    this.indicator = indicator;
-    /** Each followed part with the children whose size it watches. */
-    this.followed = /* @__PURE__ */ new Map();
-    this.resized = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver((entries) => {
-      for (const { target } of entries) {
-        const part = this.followed.has(target) ? target : target.parentElement;
-        if (part && this.followed.has(part)) {
-          markFade(part);
-        }
-      }
-    });
-    host.addController(this);
+  if (layout === "auto") {
+    return single(config) ? "player" : "list";
   }
-  hostConnected() {
-    if (this.host.hasUpdated) {
-      this.follow();
-    }
-  }
-  hostUpdated() {
-    if (this.host.isConnected) {
-      this.follow();
-    }
-  }
-  hostDisconnected() {
-    for (const part of [...this.followed.keys()]) {
-      this.forget(part);
-    }
-  }
-  follow() {
-    const indicator = this.indicator();
-    const now = new Set(indicator === "scrollbar" ? [] : this.parts());
-    for (const part of [...this.followed.keys()]) {
-      if (!now.has(part)) {
-        this.forget(part);
-      }
-    }
-    for (const part of now) {
-      if (!this.followed.has(part)) {
-        part.addEventListener("scroll", onScroll, { passive: true });
-        this.resized?.observe(part);
-      }
-      part.classList.add("fades");
-      part.classList.toggle("scroll-hidden", indicator === "fade");
-      const before = this.followed.get(part) ?? [];
-      const children = [...part.children];
-      before.filter((child) => !children.includes(child)).forEach((child) => this.resized?.unobserve(child));
-      children.filter((child) => !before.includes(child)).forEach((child) => this.resized?.observe(child));
-      this.followed.set(part, children);
-      markFade(part);
-    }
-  }
-  forget(part) {
-    this.followed.get(part)?.forEach((child) => this.resized?.unobserve(child));
-    this.followed.delete(part);
-    part.removeEventListener("scroll", onScroll);
-    this.resized?.unobserve(part);
-    part.classList.remove("fades", "fade-top", "fade-bottom", "scroll-hidden");
-  }
-};
-
-// src/height.ts
-var HEIGHT_MODES = ["auto", "fixed", "max"];
-var pixels = (value) => value == null || typeof value === "number" && Number.isFinite(value) && value > 0;
-function validHeight(config) {
-  return (config.height_mode == null || HEIGHT_MODES.includes(config.height_mode)) && pixels(config.height) && pixels(config.max_height);
-}
-function heightMode(config) {
-  return config.height_mode ?? (config.height ? "fixed" : config.max_height ? "max" : "auto");
-}
-var ROW_HEIGHT = 56;
-var ROW_GAP = 8;
-function heightStyle(config, layout, minimum = 0) {
-  const rows = config.grid_options ? config.grid_options.rows : config.layout_options?.grid_rows;
-  if (layout === "grid" && typeof rows === "number") {
-    return "height: 100%";
-  }
-  const mode = heightMode(config);
-  if (mode === "fixed" && config.height) {
-    return `height: ${Math.max(config.height, minimum)}px`;
-  }
-  return mode === "max" && config.max_height ? `max-height: ${Math.max(config.max_height, minimum)}px` : "";
-}
-function gridMinRows(minimum) {
-  return Math.max(1, Math.ceil((minimum + ROW_GAP) / (ROW_HEIGHT + ROW_GAP)));
-}
-function heightCardSize(config, content, minimum = 0) {
-  const mode = heightMode(config);
-  if (mode === "fixed" && config.height) {
-    return Math.max(1, Math.round(Math.max(config.height, minimum) / 50));
-  }
-  return mode === "max" && config.max_height ? Math.max(1, Math.min(content, Math.round(Math.max(config.max_height, minimum) / 50))) : content;
-}
-
-// src/rows.ts
-var ROW_STEPS = ["full", "half"];
-var ROW_PX = 64;
-var ROW_GAP_PX = 8;
-function validRowStep(config) {
-  return config.row_step === void 0 || config.row_step === null || ROW_STEPS.includes(config.row_step);
-}
-var step = (config) => config.row_step === "half" ? ROW_PX / 2 : ROW_PX;
-var SLACK_PX = 0.01;
-function drawnScale(card) {
-  const layout = Number.parseFloat(getComputedStyle(card).width) || 0;
-  const drawn = card.getBoundingClientRect().width;
-  return layout > 0 && drawn > 0 ? drawn / layout : 1;
-}
-function filledHeight(content, config, limit = Infinity) {
-  return Math.min(Math.max(1, Math.ceil((content - SLACK_PX + ROW_GAP_PX) / step(config))) * step(config) - ROW_GAP_PX, limit);
-}
-function spareRoom(filled, content) {
-  return Math.max(0, Math.floor(filled - content + SLACK_PX));
-}
-function heldSpare(held, content) {
-  const spare = spareRoom(held, content);
-  return spare < ROW_PX ? spare : 0;
-}
-function fillLimit(config, layout, minimum = 0) {
-  const rows = config.grid_options ? config.grid_options.rows : config.layout_options?.grid_rows;
-  if (layout !== "grid" || typeof rows === "number") {
-    return 0;
-  }
-  const mode = heightMode(config);
-  if (mode === "fixed" && config.height) {
-    return 0;
-  }
-  if (mode !== "max" || !config.max_height) {
-    return Infinity;
-  }
-  const down = Math.floor((config.max_height + ROW_GAP_PX) / step(config)) * step(config) - ROW_GAP_PX;
-  return Math.max(down, filledHeight(minimum, config));
-}
-function filledStyle(config, layout, minimum, filled) {
-  const limit = fillLimit(config, layout, minimum);
-  if (!limit) {
-    return heightStyle(config, layout, minimum);
-  }
-  return [limit < Infinity && `max-height: ${limit}px`, filled && `min-height: ${filled}px`].filter(Boolean).join("; ");
-}
-function rowStepSchema(config, text) {
-  if (heightMode(config) === "fixed" && config.height) {
-    return [];
-  }
-  return [
-    {
-      name: "row_step",
-      selector: {
-        select: { mode: "dropdown", options: ROW_STEPS.map((value) => ({ value, label: text(`editor.row_step_${value}`) })) }
-      }
-    }
-  ];
-}
-function rowStepData(config) {
-  return { ...config, row_step: config.row_step ?? "full" };
-}
-function tidyRowStep(config) {
-  const tidied = { ...config };
-  if (tidied.row_step !== "half" || heightMode(tidied) === "fixed" && tidied.height) {
-    delete tidied.row_step;
-  }
-  return tidied;
+  return layout;
 }
 
 // src/friends.ts
@@ -1058,7 +780,8 @@ function readPlayer(hass, entity) {
     header: image("header_capsule", "game_image_header"),
     main: image("main_capsule", "game_image_main"),
     hero: image("library_hero"),
-    logo: image("library_logo")
+    logo: image("library_logo"),
+    capsule: image("library_capsule")
   };
 }
 function displayName(hass, entity, overrides) {
@@ -1083,13 +806,6 @@ function groupByStatus(players) {
     (groups[_a = inGame(player) ? "ingame" : statusOf(player)] ?? (groups[_a] = [])).push(player);
   }
   return groups;
-}
-function pairs(items) {
-  const rows = [];
-  for (let index = 0; index < items.length; index += 2) {
-    rows.push(items.slice(index, index + 2));
-  }
-  return rows;
 }
 function moment(time) {
   const value = time ? Date.parse(time) : NaN;
@@ -1128,19 +844,87 @@ function avatarUrl(entity) {
   return typeof picture === "string" ? picture.replace("_medium", "_full") : void 0;
 }
 
+// src/list-size.ts
+var ROW_PX = 56;
+var ROW_GAP_PX = 8;
+var DEFAULT_LIST_ROWS2 = 4;
+var REMOVED_OPTIONS = ["height_mode", "max_height", "row_step", "scroll_indicator"];
+function removedOptions(config) {
+  return REMOVED_OPTIONS.filter((name) => name in config);
+}
+function rowsHeight(rows) {
+  return rows * (ROW_PX + ROW_GAP_PX) - ROW_GAP_PX;
+}
+function rowsOf(height) {
+  return Math.max(1, Math.ceil((height + ROW_GAP_PX) / (ROW_PX + ROW_GAP_PX)));
+}
+function validRows(config, minRows) {
+  const rows = config.rows;
+  return rows === void 0 || rows === null || Number.isInteger(rows) && rows >= minRows;
+}
+function validHeight(config, minRows) {
+  const height = config.height;
+  return height === void 0 || height === null || typeof height === "number" && height >= rowsHeight(minRows);
+}
+function validListRows(config) {
+  const rows = config.list_rows;
+  return rows === void 0 || rows === null || Number.isInteger(rows) && rows >= 1;
+}
+function layoutRows(config) {
+  return config.grid_options ? config.grid_options.rows : config.layout_options?.grid_rows;
+}
+function wholeRows(height) {
+  return rowsHeight(rowsOf(height));
+}
+function listHeight(config) {
+  return (config.list_rows ?? DEFAULT_LIST_ROWS2) * (ROW_PX + ROW_GAP_PX);
+}
+function ownHeight(config) {
+  if (typeof config.rows === "number") {
+    return rowsHeight(config.rows);
+  }
+  return typeof config.height === "number" ? config.height : void 0;
+}
+function gridRows(config) {
+  const height = ownHeight(config);
+  return height === void 0 ? void 0 : rowsOf(height);
+}
+function heightStyle(config, layout) {
+  if (layout === "grid" && typeof layoutRows(config) === "number") {
+    return "height: 100%";
+  }
+  const height = ownHeight(config);
+  return height === void 0 ? "" : `height: ${height}px`;
+}
+function cardSize(config, rest = 2) {
+  const set = layoutRows(config);
+  const held = typeof set === "number" ? rowsHeight(set) : ownHeight(config);
+  return Math.ceil((held ?? wholeRows(listHeight(config) + rest * (ROW_PX + ROW_GAP_PX))) / 50);
+}
+function filledHeights(rest, list, most) {
+  const content = rest + Math.min(list, most);
+  const card = wholeRows(content - 0.01);
+  return list > most ? { card, list: most + card - content } : { card };
+}
+
 // src/localize/languages/en.json
 var en_default = {
   common: {
     invalid_configuration: "Invalid configuration",
-    invalid_height: "Invalid height. height and max_height must be positive numbers of pixels, and height_mode auto, fixed or max.",
-    invalid_row_step: "Invalid rounding. row_step must be full or half.",
-    invalid_scroll_indicator: "Invalid scroll_indicator. It must be both, fade or scrollbar.",
+    removed_options: "These options are no longer in use, {options}. Remove them. The README's section on upgrading tells more.",
+    invalid_rows: "Invalid rows. It must be a whole number of at least {min}.",
+    invalid_height: "Invalid height. It must be a number of pixels, at least {min}.",
+    invalid_list_rows: "Invalid list_rows. It must be a whole number of at least 1.",
     description: "A compact card to show Steam integrations",
     name: "Steam card compact",
     last_seen: "Last seen {amount} {unit} ago",
     entity_not_found: "Entity {entity} was not found.",
     level: "Steam level {level}",
     title: "Steam friends",
+    playing: "{count} in game",
+    online: "{online}/{total} online",
+    no_players: "No Steam players",
+    nobody_online: "Nobody is online",
     minutes: "{minutes} min",
     hours: "{hours} h",
     hours_minutes: "{hours} h {minutes} min"
@@ -1170,15 +954,23 @@ var en_default = {
   },
   editor: {
     entity: "Players",
-    entity_helper: "The players to show. One player with the player layout shows the big card.",
+    entity_helper: "The players to show. One player shows their own card or line.",
     auto_populate: "Every player",
     auto_populate_helper: "Lists every Steam player there is without picking them one by one.",
     title: "Title",
+    title_helper: "A space leaves the title out. With no title and no icon the card has no header.",
+    icon: "Icon",
     layout: "Layout",
-    layout_helper: "Automatic draws the big card when only one player is chosen.",
+    layout_helper: "Automatic shows a player's own card when only one player is chosen, and the list otherwise. A line is one row of either.",
     layout_auto: "Automatic",
     layout_list: "List",
     layout_player: "One player",
+    layout_line: "Line",
+    folded_groups: "Folded groups",
+    folded_groups_helper: "The groups that start folded. Tapping a group's name opens and folds it.",
+    hide_offline: "Hide offline players",
+    list_rows: "Greatest height of the list, in rows",
+    list_rows_helper: "The rows are those of a sections view. Meant for a card whose height adjusts by itself. With this you can limit how tall the card gets.",
     game_background: "Game picture",
     game_background_helper: "Draws the game's picture behind the player.",
     name_overrides: "Names",
@@ -1188,16 +980,7 @@ var en_default = {
     interactions: "Interactions",
     tap_action: "Tap",
     hold_action: "Hold",
-    double_tap_action: "Double tap",
-    row_step: "Rounding in a sections view",
-    row_step_helper: "With automatic row height, the card's height is rounded up to whole rows, or to half rows to save space.",
-    row_step_full: "Whole rows",
-    row_step_half: "Half rows",
-    scroll_indicator: "Scrolling",
-    scroll_indicator_helper: "Shown when the card's height is limited and its content doesn't all fit",
-    scroll_indicator_both: "Faded edge and scrollbar",
-    scroll_indicator_fade: "Faded edge",
-    scroll_indicator_scrollbar: "Scrollbar"
+    double_tap_action: "Double tap"
   }
 };
 
@@ -1205,15 +988,20 @@ var en_default = {
 var fi_default = {
   common: {
     invalid_configuration: "Virheellinen konfiguraatio",
-    invalid_height: "Virheellinen korkeus. Korkeuksien (height ja max_height) on oltava positiivisia lukuja pikselein\xE4, ja korkeustilan (height_mode) auto, fixed tai max.",
-    invalid_row_step: "Virheellinen py\xF6ristys. Py\xF6ristyksen (row_step) on oltava full tai half.",
-    invalid_scroll_indicator: "Virheellinen scroll_indicator. Sen on oltava both, fade tai scrollbar.",
+    removed_options: "N\xE4m\xE4 asetukset eiv\xE4t ole en\xE4\xE4 k\xE4yt\xF6ss\xE4, {options}. Poista ne. Lis\xE4tietoja README:n p\xE4ivitysosiosta.",
+    invalid_rows: "Virheellinen rows. Sen on oltava kokonaisluku, v\xE4hint\xE4\xE4n {min}.",
+    invalid_height: "Virheellinen height. Sen on oltava luku pikselein\xE4, v\xE4hint\xE4\xE4n {min}.",
+    invalid_list_rows: "Virheellinen list_rows. Sen on oltava kokonaisluku, v\xE4hint\xE4\xE4n 1.",
     description: "Kompakti kortti Steam-integraation tietojen n\xE4ytt\xE4miseksi",
     name: "Steam card compact",
     last_seen: "N\xE4hty {amount} {unit} sitten",
     entity_not_found: "Entiteetti\xE4 {entity} ei l\xF6ydetty.",
     level: "Steam-taso {level}",
     title: "Steam-kaverit",
+    playing: "{count} peliss\xE4",
+    online: "{online}/{total} paikalla",
+    no_players: "Ei Steam-pelaajia",
+    nobody_online: "Kukaan ei ole paikalla",
     minutes: "{minutes} min",
     hours: "{hours} h",
     hours_minutes: "{hours} h {minutes} min"
@@ -1243,15 +1031,23 @@ var fi_default = {
   },
   editor: {
     entity: "Pelaajat",
-    entity_helper: "N\xE4ytett\xE4v\xE4t pelaajat. Yksi pelaaja yhden pelaajan asettelulla n\xE4ytt\xE4\xE4 ison kortin.",
+    entity_helper: "N\xE4ytett\xE4v\xE4t pelaajat. Yksi pelaaja n\xE4ytet\xE4\xE4n omana korttinaan tai rivin\xE4\xE4n.",
     auto_populate: "Kaikki pelaajat",
     auto_populate_helper: "Listaa kaikki Steam-pelaajat ilman ett\xE4 ne erikseen valitaan.",
     title: "Otsikko",
+    title_helper: "V\xE4lily\xF6nti j\xE4tt\xE4\xE4 otsikon pois. Ilman otsikkoa ja kuvaketta kortissa ei ole yl\xE4rivi\xE4.",
+    icon: "Kuvake",
     layout: "Asettelu",
-    layout_helper: "Automaattinen piirt\xE4\xE4 ison kortin, kun vain yksi pelaaja on valittu.",
+    layout_helper: "Automaattinen n\xE4ytt\xE4\xE4 pelaajan oman kortin, kun vain yksi pelaaja on valittu, ja muuten listan. Rivi on kumpi tahansa yhten\xE4 rivin\xE4.",
     layout_auto: "Automaattinen",
     layout_list: "Lista",
     layout_player: "Yksi pelaaja",
+    layout_line: "Rivi",
+    folded_groups: "Taitetut ryhm\xE4t",
+    folded_groups_helper: "Ryhm\xE4t, jotka ovat aluksi taitettuina. Ryhm\xE4n nimen napautus avaa ja taittaa sen.",
+    hide_offline: "Piilota offline-pelaajat",
+    list_rows: "Listan suurin korkeus rivein\xE4",
+    list_rows_helper: "Riveill\xE4 tarkoitetaan osiot-n\xE4kym\xE4n rivik\xE4sitett\xE4. Tarkoitettu k\xE4ytett\xE4v\xE4ksi, kun kortin korkeus s\xE4\xE4tyy automaattisesti. T\xE4ll\xE4 asetuksella voit rajoittaa kortin enimm\xE4iskorkeutta.",
     game_background: "Pelin kuva",
     game_background_helper: "Piirt\xE4\xE4 pelin kuvan pelaajan taakse.",
     name_overrides: "Nimet",
@@ -1261,16 +1057,7 @@ var fi_default = {
     interactions: "Toiminnot",
     tap_action: "Napautus",
     hold_action: "Pitk\xE4 painallus",
-    double_tap_action: "Kaksoisnapautus",
-    row_step: "Py\xF6ristys osioihin jaetussa n\xE4kym\xE4ss\xE4",
-    row_step_helper: "Automaattisella rivikorkeudella kortin korkeus py\xF6ristet\xE4\xE4n yl\xF6sp\xE4in kokonaisiin riveihin, tai tilan s\xE4\xE4st\xE4miseksi puolikkaisiin riveihin.",
-    row_step_full: "Kokonaisiin riveihin",
-    row_step_half: "Puolikkaisiin riveihin",
-    scroll_indicator: "Vieritys",
-    scroll_indicator_helper: "N\xE4kyy, kun kortin korkeus on rajattu eik\xE4 koko sis\xE4lt\xF6 mahdu siihen",
-    scroll_indicator_both: "H\xE4ivytetty reuna ja vierityspalkki",
-    scroll_indicator_fade: "H\xE4ivytetty reuna",
-    scroll_indicator_scrollbar: "Vierityspalkki"
+    double_tap_action: "Kaksoisnapautus"
   }
 };
 
@@ -1312,37 +1099,50 @@ function languageOf(hass) {
 }
 
 // src/editor.ts
-var DEFAULTS = { layout: "auto", game_background: true, auto_populate: false };
+var DEFAULTS = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false };
 function schema(hass, config, text) {
   const players = steamPlayers(hass);
+  const kind = kindOf(config);
+  const listed = kind === "list" || kind === "list-line";
+  const held = heightStyle(config, "grid") !== "";
   return [
     ...config.auto_populate === true ? [] : [
       {
         name: "entity",
         required: true,
-        selector: {
-          entity: { multiple: true, domain: "sensor", include_entities: players }
-        }
+        selector: { entity: { multiple: true, domain: "sensor", include_entities: players } }
       }
     ],
     { name: "auto_populate", selector: { boolean: {} } },
     {
       name: "layout",
+      required: true,
       selector: {
         select: {
           mode: "dropdown",
-          options: [
-            { value: "auto", label: text("editor.layout_auto") },
-            { value: "list", label: text("editor.layout_list") },
-            { value: "player", label: text("editor.layout_player") }
-          ]
+          options: ["auto", "list", "player", "line"].map((value) => ({ value, label: text(`editor.layout_${value}`) }))
         }
       }
     },
-    { name: "title", selector: { text: {} } },
+    ...listed ? [
+      { name: "title", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } }
+    ] : [],
+    ...kind === "list" ? [
+      {
+        name: "folded_groups",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "list",
+            options: STATUSES.map((status) => ({ value: status, label: text(`statuses.${status}`) }))
+          }
+        }
+      },
+      { name: "hide_offline", selector: { boolean: {} } },
+      ...held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]
+    ] : [],
     { name: "game_background", selector: { boolean: {} } },
-    ...rowStepSchema(config, text),
-    ...scrollIndicatorSchema(text),
     {
       name: "name_overrides",
       selector: {
@@ -1361,16 +1161,19 @@ function schema(hass, config, text) {
         }
       }
     },
-    {
-      type: "expandable",
-      name: "interactions",
-      flatten: true,
-      schema: [
-        { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
-        { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
-        { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } }
-      ]
-    }
+    // The list's line opens no player, so it has nothing to tap.
+    ...kind === "list-line" ? [] : [
+      {
+        type: "expandable",
+        name: "interactions",
+        flatten: true,
+        schema: [
+          { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
+          { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+          { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } }
+        ]
+      }
+    ]
   ];
 }
 var SteamCardCompactEditor = class extends i4 {
@@ -1389,7 +1192,7 @@ var SteamCardCompactEditor = class extends i4 {
     return b2`
             <ha-form
                 .hass=${this.hass}
-                .data=${scrollIndicatorData(rowStepData({ ...DEFAULTS, ...this.config, entity }), DEFAULT_SCROLL_INDICATOR)}
+                .data=${{ ...DEFAULTS, list_rows: DEFAULT_LIST_ROWS, ...this.config, entity }}
                 .schema=${schema(this.hass, this.config, (key) => this.text(key))}
                 .computeLabel=${(entry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry) => this.helper(entry.name)}
@@ -1398,7 +1201,7 @@ var SteamCardCompactEditor = class extends i4 {
         `;
   }
   valueChanged(event) {
-    const config = tidyScrollIndicator(tidyRowStep(event.detail.value), DEFAULT_SCROLL_INDICATOR);
+    const config = { ...event.detail.value };
     if (Array.isArray(config.entity)) {
       if (config.entity.length === 0) {
         delete config.entity;
@@ -1409,11 +1212,18 @@ var SteamCardCompactEditor = class extends i4 {
     if (config.auto_populate) {
       delete config.entity;
     }
-    if (!config.title) {
-      delete config.title;
+    for (const key of ["title", "icon", "list_rows"]) {
+      if (config[key] === "" || config[key] === void 0 || config[key] === null) {
+        delete config[key];
+      }
     }
-    if (Array.isArray(config.name_overrides) && config.name_overrides.length === 0) {
-      delete config.name_overrides;
+    if (config.list_rows === DEFAULT_LIST_ROWS) {
+      delete config.list_rows;
+    }
+    for (const key of ["name_overrides", "folded_groups"]) {
+      if (Array.isArray(config[key]) && config[key].length === 0) {
+        delete config[key];
+      }
     }
     for (const [key, value] of Object.entries(DEFAULTS)) {
       if (config[key] === value) {
@@ -1444,59 +1254,1223 @@ SteamCardCompactEditor = __decorateClass([
   t3("steam-card-compact-editor")
 ], SteamCardCompactEditor);
 
+// src/fade.ts
+var fadeStyles = i`
+    .fades {
+        --fade-length: min(24px, 25%);
+        scroll-padding-block: calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)) var(--fade-length, 24px);
+    }
+
+    .fade-top {
+        mask-image:
+            linear-gradient(
+                to bottom,
+                #000 var(--fade-top-offset, 0px),
+                transparent var(--fade-top-offset, 0px),
+                #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px))
+            ),
+            linear-gradient(#000, #000);
+    }
+
+    .fade-bottom {
+        mask-image: linear-gradient(to top, transparent, #000 var(--fade-length, 24px)), linear-gradient(#000, #000);
+    }
+
+    .fade-top.fade-bottom {
+        mask-image:
+            linear-gradient(
+                to bottom,
+                #000 var(--fade-top-offset, 0px),
+                transparent var(--fade-top-offset, 0px),
+                #000 calc(var(--fade-top-offset, 0px) + var(--fade-length, 24px)),
+                #000 calc(100% - var(--fade-length, 24px)),
+                transparent
+            ),
+            linear-gradient(#000, #000);
+    }
+
+    /*
+     * The fade stops short of the part's own scrollbar, which a second layer keeps whole. --look-bar is what the bar
+     * takes, from look.ts, and nothing in a card without it.
+     */
+    .fade-top,
+    .fade-bottom {
+        mask-size:
+            calc(100% - var(--look-bar, 0px)) 100%,
+            var(--look-bar, 0px) 100%;
+        mask-position:
+            0 0,
+            100% 0;
+        mask-repeat: no-repeat;
+    }
+
+    /* Over the card's own scrollbar style, whatever its selector. */
+    .scroll-hidden {
+        scrollbar-width: none !important;
+    }
+
+    .scroll-hidden::-webkit-scrollbar {
+        display: none;
+    }
+`;
+function markFade(part) {
+  const hidden = part.scrollHeight - part.clientHeight;
+  part.classList.toggle("fade-top", hidden > 1 && part.scrollTop > 1);
+  part.classList.toggle("fade-bottom", hidden > 1 && hidden - part.scrollTop > 1);
+}
+var onScroll = (event) => markFade(event.currentTarget);
+var ScrollFade = class {
+  constructor(host, parts, indicator) {
+    this.host = host;
+    this.parts = parts;
+    this.indicator = indicator;
+    /** Each followed part with the children whose size it watches. */
+    this.followed = /* @__PURE__ */ new Map();
+    this.resized = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        const part = this.followed.has(target) ? target : target.parentElement;
+        if (part && this.followed.has(part)) {
+          markFade(part);
+        }
+      }
+    });
+    host.addController(this);
+  }
+  hostConnected() {
+    if (this.host.hasUpdated) {
+      this.follow();
+    }
+  }
+  hostUpdated() {
+    if (this.host.isConnected) {
+      this.follow();
+    }
+  }
+  hostDisconnected() {
+    for (const part of [...this.followed.keys()]) {
+      this.forget(part);
+    }
+  }
+  follow() {
+    const indicator = this.indicator();
+    const now = new Set(indicator === "scrollbar" ? [] : this.parts());
+    for (const part of [...this.followed.keys()]) {
+      if (!now.has(part)) {
+        this.forget(part);
+      }
+    }
+    for (const part of now) {
+      if (!this.followed.has(part)) {
+        part.addEventListener("scroll", onScroll, { passive: true });
+        this.resized?.observe(part);
+      }
+      part.classList.add("fades");
+      part.classList.toggle("scroll-hidden", indicator === "fade");
+      const before = this.followed.get(part) ?? [];
+      const children = [...part.children];
+      before.filter((child) => !children.includes(child)).forEach((child) => this.resized?.unobserve(child));
+      children.filter((child) => !before.includes(child)).forEach((child) => this.resized?.observe(child));
+      this.followed.set(part, children);
+      markFade(part);
+    }
+  }
+  forget(part) {
+    this.followed.get(part)?.forEach((child) => this.resized?.unobserve(child));
+    this.followed.delete(part);
+    part.removeEventListener("scroll", onScroll);
+    this.resized?.unobserve(part);
+    part.classList.remove("fades", "fade-top", "fade-bottom", "scroll-hidden");
+  }
+};
+
+// src/look.ts
+var lookHeader = /* @__PURE__ */ (() => i`
+    .look-header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        min-width: 0;
+    }
+
+    .look-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 20px;
+        line-height: 24px;
+        font-weight: 400;
+        color: var(--primary-text-color);
+    }
+
+    /* Flex boxes without a line height: an inline icon's line box sits it below the disc's centre. */
+    .look-disc {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--look-state, var(--secondary-text-color)) 16%, transparent);
+        color: var(--look-state, var(--state-icon-color, var(--secondary-text-color)));
+        --mdc-icon-size: 20px;
+    }
+
+    .look-disc ha-icon {
+        display: flex;
+    }
+
+    /* The title's 24 px line ends 4 px above the row's end, so this line starts 2 px under it. */
+    .look-sub {
+        flex: none;
+        min-width: 0;
+        margin-top: -2px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--secondary-text-color);
+    }
+
+    /* Indented to the title: the disc and the gap. */
+    .look-header:has(.look-disc) + .look-sub {
+        padding-inline-start: 40px;
+    }
+`)();
+var lookScroll = /* @__PURE__ */ (() => i`
+    .look-scroll {
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-color: auto;
+        margin-inline-end: calc((var(--look-pad, 16px) + var(--look-bar, 0px)) / -2);
+        padding-inline-end: max(0px, (var(--look-pad, 16px) - var(--look-bar, 0px)) / 2);
+    }
+
+    .look-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .look-scroll::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent);
+    }
+
+    .look-scroll::-webkit-scrollbar-thumb:hover {
+        background: var(--secondary-text-color);
+    }
+
+    /* While a fold slides, set by the card on an ancestor, the thumb would change size on every frame. */
+    .look-sliding .look-scroll::-webkit-scrollbar-thumb {
+        background: transparent;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        .look-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in srgb, var(--secondary-text-color) 45%, transparent) transparent;
+        }
+    }
+`)();
+function markBar(host, scroller) {
+  host.style.setProperty("--look-bar", `${scroller ? scroller.offsetWidth - scroller.clientWidth : 0}px`);
+}
+var lookLine = /* @__PURE__ */ (() => i`
+    .look-line {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        height: 56px;
+        padding: 12px;
+    }
+
+    .look-line-main {
+        flex: 0 1 auto;
+        min-width: 0;
+        font-size: 16px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Its basis is 0, so the main text has the first claim on the room. The words and the icons lie in one cell, the
+       hidden one keeping its width, so each can be measured whichever is shown. */
+    .look-line-rest {
+        flex: 1 1 0;
+        min-width: 0;
+        display: grid;
+        justify-items: end;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--secondary-text-color);
+    }
+
+    .look-rest-long,
+    .look-rest-short {
+        grid-area: 1 / 1;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .look-rest-short {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        visibility: hidden;
+    }
+
+    .look-fit-icons .look-rest-long,
+    .look-fit-none .look-rest-long {
+        visibility: hidden;
+    }
+
+    .look-fit-icons .look-rest-short {
+        visibility: visible;
+    }
+
+    .look-rest-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        --mdc-icon-size: 16px;
+    }
+
+    .look-rest-item ha-icon {
+        display: flex;
+    }
+
+    /* A part that is only an icon, in the words before the rest. */
+    .look-rest-icon {
+        display: inline-flex;
+        vertical-align: -3px;
+        margin-inline-end: 6px;
+        --mdc-icon-size: 16px;
+    }
+
+    .look-rest-short .look-rest-icon {
+        margin-inline-end: 0;
+    }
+
+    /* Hidden but still laid out, out of the flow at the row's end, so measureLine() can read the room it needs. */
+    .look-line-iconic .look-line-label {
+        position: absolute;
+        inset-inline-end: 0;
+        visibility: hidden;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+`)();
+
 // src/logo.ts
 var STEAM_LOGO = b2`
-    <div class="steam-game-default-bg">
-        <svg class="steam-logo" version="1.0" viewBox="0 0 467 143" preserveAspectRatio="xMidYMid meet">
-            <g id="g6" transform="translate(-66.97417,-43.726937)">
-                <path
-                    class="st0"
-                    d="m 137.9,45.1 c -36.7,0 -66.8,28.3 -69.7,64.3 l 37.5,15.5 c 3.2,-2.2 7,-3.4 11.1,-3.4 0.4,0 0.7,0 1.1,0 l 16.7,-24.2 c 0,-0.1 0,-0.2 0,-0.3 0,-14.5 11.8,-26.4 26.4,-26.4 14.5,0 26.4,11.8 26.4,26.4 0,14.6 -11.8,26.4 -26.4,26.4 -0.2,0 -0.4,0 -0.6,0 l -23.8,17 c 0,0.3 0,0.6 0,0.9 0,10.9 -8.9,19.8 -19.8,19.8 -9.6,0 -17.6,-6.8 -19.4,-15.9 L 70.6,134.1 c 8.3,29.4 35.3,50.9 67.3,50.9 38.6,0 69.9,-31.3 69.9,-69.9 0,-38.7 -31.3,-70 -69.9,-70"
-                    id="path1"
-                />
-                <path
-                    class="st0"
-                    d="m 112,151.2 -8.6,-3.5 c 1.5,3.2 4.2,5.8 7.7,7.3 7.6,3.1 16.3,-0.4 19.4,-8 1.5,-3.7 1.5,-7.7 0,-11.4 -1.5,-3.7 -4.4,-6.5 -8,-8.1 -3.6,-1.5 -7.5,-1.5 -10.9,-0.2 l 8.9,3.7 c 5.6,2.3 8.2,8.7 5.9,14.3 -2.4,5.6 -8.8,8.3 -14.4,5.9"
-                    id="path2"
-                />
-                <path
-                    class="st0"
-                    d="m 178.5,97 c 0,-9.7 -7.9,-17.6 -17.6,-17.6 -9.7,0 -17.6,7.9 -17.6,17.6 0,9.7 7.9,17.6 17.6,17.6 9.7,0 17.6,-7.9 17.6,-17.6 m -30.7,0 c 0,-7.3 5.9,-13.2 13.2,-13.2 7.3,0 13.2,5.9 13.2,13.2 0,7.3 -5.9,13.2 -13.2,13.2 -7.3,0 -13.2,-5.9 -13.2,-13.2"
-                    id="path3"
-                />
-                <path
-                    class="st0"
-                    d="m 282.5,93 -4.7,8.2 c -3.6,-2.5 -8.5,-4 -12.8,-4 -4.9,0 -7.9,2 -7.9,5.6 0,4.4 5.4,5.4 13.3,8.3 8.6,3 13.5,6.6 13.5,14.4 0,10.7 -8.4,16.8 -20.6,16.8 -5.9,0 -13.1,-1.5 -18.5,-4.9 l 3.4,-9.1 c 4.5,2.4 9.8,3.7 14.5,3.7 6.4,0 9.5,-2.4 9.5,-5.9 0,-4 -4.6,-5.2 -12.1,-7.7 -8.5,-2.9 -14.5,-6.6 -14.5,-15.3 0,-9.8 7.8,-15.4 19.1,-15.4 7.9,0.1 14.3,2.6 17.8,5.3"
-                    id="path4"
-                />
-                <polygon
-                    class="st0"
-                    points="335.1,98.2 319.1,98.2 319.1,141.4 308.1,141.4 308.1,98.2 292.1,98.2 292.1,88.7 335.1,88.7 "
-                    id="polygon4"
-                />
-                <polygon
-                    class="st0"
-                    points="382.8,141.4 347.3,141.4 347.3,88.7 382.8,88.7 382.8,98.2 358.3,98.2 358.3,110 379.4,110 379.4,119.5 358.3,119.5 358.3,131.9 382.8,131.9 "
-                    id="polygon5"
-                />
-                <path
-                    class="st0"
-                    d="m 407.4,131.2 -3.5,10.2 h -11.6 l 19.8,-52.7 h 11.1 l 20.3,52.7 h -12 l -3.6,-10.2 z m 10.2,-29.9 -7.2,21.1 H 425 Z"
-                    id="path5"
-                />
-                <polygon
-                    class="st0"
-                    points="485.8,139.9 479.5,139.9 465.4,109.4 465.4,141.4 454.8,141.4 454.8,88.7 465.3,88.7 483,126.8 500.1,88.7 510.8,88.7 510.8,141.4 500.2,141.4 500.2,109.1 "
-                    id="polygon6"
-                />
-                <path
-                    class="st0"
-                    d="m 532.1,95.4 c 0,4.5 -3.4,7.3 -7.3,7.3 -3.9,0 -7.3,-2.8 -7.3,-7.3 0,-4.5 3.4,-7.3 7.3,-7.3 3.9,-0.1 7.3,2.7 7.3,7.3 m -13.4,0 c 0,3.8 2.7,6.2 6.1,6.2 3.3,0 6.1,-2.4 6.1,-6.2 0,-3.8 -2.7,-6.1 -6.1,-6.1 -3.3,-0.1 -6.1,2.3 -6.1,6.1 m 6.2,-3.8 c 1.9,0 2.5,1 2.5,2.1 0,1 -0.6,1.7 -1.3,2 l 1.7,3.2 h -1.4 L 525,96.1 h -1.5 v 2.8 h -1.2 v -7.2 h 2.6 z m -1.4,3.4 h 1.3 c 0.8,0 1.3,-0.5 1.3,-1.2 0,-0.7 -0.4,-1.1 -1.3,-1.1 h -1.3 z"
-                    id="path6"
-                />
-            </g>
-        </svg>
-    </div>
+    <svg class="steam-svg" version="1.0" viewBox="0 0 467 143" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+        <g id="g6" transform="translate(-66.97417,-43.726937)">
+            <path
+                class="st0"
+                d="m 137.9,45.1 c -36.7,0 -66.8,28.3 -69.7,64.3 l 37.5,15.5 c 3.2,-2.2 7,-3.4 11.1,-3.4 0.4,0 0.7,0 1.1,0 l 16.7,-24.2 c 0,-0.1 0,-0.2 0,-0.3 0,-14.5 11.8,-26.4 26.4,-26.4 14.5,0 26.4,11.8 26.4,26.4 0,14.6 -11.8,26.4 -26.4,26.4 -0.2,0 -0.4,0 -0.6,0 l -23.8,17 c 0,0.3 0,0.6 0,0.9 0,10.9 -8.9,19.8 -19.8,19.8 -9.6,0 -17.6,-6.8 -19.4,-15.9 L 70.6,134.1 c 8.3,29.4 35.3,50.9 67.3,50.9 38.6,0 69.9,-31.3 69.9,-69.9 0,-38.7 -31.3,-70 -69.9,-70"
+                id="path1"
+            />
+            <path
+                class="st0"
+                d="m 112,151.2 -8.6,-3.5 c 1.5,3.2 4.2,5.8 7.7,7.3 7.6,3.1 16.3,-0.4 19.4,-8 1.5,-3.7 1.5,-7.7 0,-11.4 -1.5,-3.7 -4.4,-6.5 -8,-8.1 -3.6,-1.5 -7.5,-1.5 -10.9,-0.2 l 8.9,3.7 c 5.6,2.3 8.2,8.7 5.9,14.3 -2.4,5.6 -8.8,8.3 -14.4,5.9"
+                id="path2"
+            />
+            <path
+                class="st0"
+                d="m 178.5,97 c 0,-9.7 -7.9,-17.6 -17.6,-17.6 -9.7,0 -17.6,7.9 -17.6,17.6 0,9.7 7.9,17.6 17.6,17.6 9.7,0 17.6,-7.9 17.6,-17.6 m -30.7,0 c 0,-7.3 5.9,-13.2 13.2,-13.2 7.3,0 13.2,5.9 13.2,13.2 0,7.3 -5.9,13.2 -13.2,13.2 -7.3,0 -13.2,-5.9 -13.2,-13.2"
+                id="path3"
+            />
+            <path
+                class="st0"
+                d="m 282.5,93 -4.7,8.2 c -3.6,-2.5 -8.5,-4 -12.8,-4 -4.9,0 -7.9,2 -7.9,5.6 0,4.4 5.4,5.4 13.3,8.3 8.6,3 13.5,6.6 13.5,14.4 0,10.7 -8.4,16.8 -20.6,16.8 -5.9,0 -13.1,-1.5 -18.5,-4.9 l 3.4,-9.1 c 4.5,2.4 9.8,3.7 14.5,3.7 6.4,0 9.5,-2.4 9.5,-5.9 0,-4 -4.6,-5.2 -12.1,-7.7 -8.5,-2.9 -14.5,-6.6 -14.5,-15.3 0,-9.8 7.8,-15.4 19.1,-15.4 7.9,0.1 14.3,2.6 17.8,5.3"
+                id="path4"
+            />
+            <polygon
+                class="st0"
+                points="335.1,98.2 319.1,98.2 319.1,141.4 308.1,141.4 308.1,98.2 292.1,98.2 292.1,88.7 335.1,88.7 "
+                id="polygon4"
+            />
+            <polygon
+                class="st0"
+                points="382.8,141.4 347.3,141.4 347.3,88.7 382.8,88.7 382.8,98.2 358.3,98.2 358.3,110 379.4,110 379.4,119.5 358.3,119.5 358.3,131.9 382.8,131.9 "
+                id="polygon5"
+            />
+            <path
+                class="st0"
+                d="m 407.4,131.2 -3.5,10.2 h -11.6 l 19.8,-52.7 h 11.1 l 20.3,52.7 h -12 l -3.6,-10.2 z m 10.2,-29.9 -7.2,21.1 H 425 Z"
+                id="path5"
+            />
+            <polygon
+                class="st0"
+                points="485.8,139.9 479.5,139.9 465.4,109.4 465.4,141.4 454.8,141.4 454.8,88.7 465.3,88.7 483,126.8 500.1,88.7 510.8,88.7 510.8,141.4 500.2,141.4 500.2,109.1 "
+                id="polygon6"
+            />
+            <path
+                class="st0"
+                d="m 532.1,95.4 c 0,4.5 -3.4,7.3 -7.3,7.3 -3.9,0 -7.3,-2.8 -7.3,-7.3 0,-4.5 3.4,-7.3 7.3,-7.3 3.9,-0.1 7.3,2.7 7.3,7.3 m -13.4,0 c 0,3.8 2.7,6.2 6.1,6.2 3.3,0 6.1,-2.4 6.1,-6.2 0,-3.8 -2.7,-6.1 -6.1,-6.1 -3.3,-0.1 -6.1,2.3 -6.1,6.1 m 6.2,-3.8 c 1.9,0 2.5,1 2.5,2.1 0,1 -0.6,1.7 -1.3,2 l 1.7,3.2 h -1.4 L 525,96.1 h -1.5 v 2.8 h -1.2 v -7.2 h 2.6 z m -1.4,3.4 h 1.3 c 0.8,0 1.3,-0.5 1.3,-1.2 0,-0.7 -0.4,-1.1 -1.3,-1.1 h -1.3 z"
+                id="path6"
+            />
+        </g>
+    </svg>
+`;
+var STEAM_MARK = b2`
+    <svg class="steam-svg" version="1.0" viewBox="0 0 143 143" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+        <g id="g6" transform="translate(-66.97417,-43.726937)">
+            <path
+                class="st0"
+                d="m 137.9,45.1 c -36.7,0 -66.8,28.3 -69.7,64.3 l 37.5,15.5 c 3.2,-2.2 7,-3.4 11.1,-3.4 0.4,0 0.7,0 1.1,0 l 16.7,-24.2 c 0,-0.1 0,-0.2 0,-0.3 0,-14.5 11.8,-26.4 26.4,-26.4 14.5,0 26.4,11.8 26.4,26.4 0,14.6 -11.8,26.4 -26.4,26.4 -0.2,0 -0.4,0 -0.6,0 l -23.8,17 c 0,0.3 0,0.6 0,0.9 0,10.9 -8.9,19.8 -19.8,19.8 -9.6,0 -17.6,-6.8 -19.4,-15.9 L 70.6,134.1 c 8.3,29.4 35.3,50.9 67.3,50.9 38.6,0 69.9,-31.3 69.9,-69.9 0,-38.7 -31.3,-70 -69.9,-70"
+                id="path1"
+            />
+            <path
+                class="st0"
+                d="m 112,151.2 -8.6,-3.5 c 1.5,3.2 4.2,5.8 7.7,7.3 7.6,3.1 16.3,-0.4 19.4,-8 1.5,-3.7 1.5,-7.7 0,-11.4 -1.5,-3.7 -4.4,-6.5 -8,-8.1 -3.6,-1.5 -7.5,-1.5 -10.9,-0.2 l 8.9,3.7 c 5.6,2.3 8.2,8.7 5.9,14.3 -2.4,5.6 -8.8,8.3 -14.4,5.9"
+                id="path2"
+            />
+            <path
+                class="st0"
+                d="m 178.5,97 c 0,-9.7 -7.9,-17.6 -17.6,-17.6 -9.7,0 -17.6,7.9 -17.6,17.6 0,9.7 7.9,17.6 17.6,17.6 9.7,0 17.6,-7.9 17.6,-17.6 m -30.7,0 c 0,-7.3 5.9,-13.2 13.2,-13.2 7.3,0 13.2,5.9 13.2,13.2 0,7.3 -5.9,13.2 -13.2,13.2 -7.3,0 -13.2,-5.9 -13.2,-13.2"
+                id="path3"
+            />
+            <path
+                class="st0"
+                d="m 282.5,93 -4.7,8.2 c -3.6,-2.5 -8.5,-4 -12.8,-4 -4.9,0 -7.9,2 -7.9,5.6 0,4.4 5.4,5.4 13.3,8.3 8.6,3 13.5,6.6 13.5,14.4 0,10.7 -8.4,16.8 -20.6,16.8 -5.9,0 -13.1,-1.5 -18.5,-4.9 l 3.4,-9.1 c 4.5,2.4 9.8,3.7 14.5,3.7 6.4,0 9.5,-2.4 9.5,-5.9 0,-4 -4.6,-5.2 -12.1,-7.7 -8.5,-2.9 -14.5,-6.6 -14.5,-15.3 0,-9.8 7.8,-15.4 19.1,-15.4 7.9,0.1 14.3,2.6 17.8,5.3"
+                id="path4"
+            />
+            <polygon
+                class="st0"
+                points="335.1,98.2 319.1,98.2 319.1,141.4 308.1,141.4 308.1,98.2 292.1,98.2 292.1,88.7 335.1,88.7 "
+                id="polygon4"
+            />
+            <polygon
+                class="st0"
+                points="382.8,141.4 347.3,141.4 347.3,88.7 382.8,88.7 382.8,98.2 358.3,98.2 358.3,110 379.4,110 379.4,119.5 358.3,119.5 358.3,131.9 382.8,131.9 "
+                id="polygon5"
+            />
+            <path
+                class="st0"
+                d="m 407.4,131.2 -3.5,10.2 h -11.6 l 19.8,-52.7 h 11.1 l 20.3,52.7 h -12 l -3.6,-10.2 z m 10.2,-29.9 -7.2,21.1 H 425 Z"
+                id="path5"
+            />
+            <polygon
+                class="st0"
+                points="485.8,139.9 479.5,139.9 465.4,109.4 465.4,141.4 454.8,141.4 454.8,88.7 465.3,88.7 483,126.8 500.1,88.7 510.8,88.7 510.8,141.4 500.2,141.4 500.2,109.1 "
+                id="polygon6"
+            />
+            <path
+                class="st0"
+                d="m 532.1,95.4 c 0,4.5 -3.4,7.3 -7.3,7.3 -3.9,0 -7.3,-2.8 -7.3,-7.3 0,-4.5 3.4,-7.3 7.3,-7.3 3.9,-0.1 7.3,2.7 7.3,7.3 m -13.4,0 c 0,3.8 2.7,6.2 6.1,6.2 3.3,0 6.1,-2.4 6.1,-6.2 0,-3.8 -2.7,-6.1 -6.1,-6.1 -3.3,-0.1 -6.1,2.3 -6.1,6.1 m 6.2,-3.8 c 1.9,0 2.5,1 2.5,2.1 0,1 -0.6,1.7 -1.3,2 l 1.7,3.2 h -1.4 L 525,96.1 h -1.5 v 2.8 h -1.2 v -7.2 h 2.6 z m -1.4,3.4 h 1.3 c 0.8,0 1.3,-0.5 1.3,-1.2 0,-0.7 -0.4,-1.1 -1.3,-1.1 h -1.3 z"
+                id="path6"
+            />
+        </g>
+    </svg>
+`;
+
+// src/styles.ts
+var cardStyles = i`
+    /* The colour of each state, used for the ring around an avatar, its level, and the pills and disc in its colour. */
+    :host {
+        --steam-online: #57cbde;
+        --steam-ingame: #90ba3c;
+        --steam-busy: #d9544e;
+        --steam-away: #d6ca1c;
+        --steam-snooze: #4081e4;
+        --steam-looking: #c58ade;
+        --steam-offline: #8f98a0;
+    }
+
+    /* A column, so that held to a height the header stays put and the list scrolls. */
+    ha-card {
+        /* ha-card's own transition covers every property, so a change in the rows filled would animate. */
+        transition: none;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        overflow: hidden;
+        container-type: inline-size;
+    }
+
+    ha-card.narrow {
+        padding: 12px;
+        --look-pad: 12px;
+    }
+
+    /* The card slides to its new height with the group that changes it. */
+    ha-card.look-sliding {
+        transition: min-height var(--ha-animation-duration-normal, 250ms) ease;
+    }
+
+    .ingame {
+        --ring: var(--steam-ingame);
+    }
+    .online {
+        --ring: var(--steam-online);
+    }
+    .busy {
+        --ring: var(--steam-busy);
+    }
+    .away {
+        --ring: var(--steam-away);
+    }
+    .snooze {
+        --ring: var(--steam-snooze);
+    }
+    .looking_to_play,
+    .looking_to_trade {
+        --ring: var(--steam-looking);
+    }
+    .offline,
+    .unavailable {
+        --ring: var(--steam-offline);
+    }
+
+    /* The header's pills show a count, or who plays or is online, in their state's colour. */
+    .pill {
+        flex: none;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 0 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        color: var(--secondary-text-color);
+        background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
+    }
+
+    .pill.ingame,
+    .more {
+        color: var(--steam-ingame);
+        background: color-mix(in srgb, var(--steam-ingame) 15%, transparent);
+    }
+
+    .pill.online {
+        color: var(--steam-online);
+        background: color-mix(in srgb, var(--steam-online) 15%, transparent);
+    }
+
+    .message {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--secondary-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    /* ---- The list ---- */
+
+    /*
+     * The list's rhythm: a row of players is 56 px and the grid's 8, and a group's own parts are 56 px less the 8 its last
+     * row has no gap for, and the 16 to the next, so each adds 64 px, a sections view's row and its gap. The room under the header is what then ends the card on a
+     * row's edge: 16 + 32 + 6, the list less its last 16, and 16 + 2 come to 56 more than whole rows, 64k - 8. Under
+     * 400 px the padding is 12 on each side, so this room is 8 px more.
+     */
+    .look-header + .list {
+        margin-top: 6px;
+    }
+
+    ha-card.narrow .look-header + .list {
+        margin-top: 14px;
+    }
+
+    .list {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* Following its content, the list scrolls past list_rows. Held, it has what the card leaves it. */
+    ha-card.follows .list {
+        max-height: var(--steam-list);
+    }
+
+    /* A group: 8 px of padding on every side, its players on a grid 8 px apart, each avatar starting where the name does. */
+    .panel {
+        flex: none;
+        padding: 8px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--secondary-text-color) 6%, transparent);
+    }
+
+    /* The name's 20 px line is in the middle of 32, so it has 14 px above it with the padding, and 14 under it to the
+       first player with the grid's own 8, or to the panel's edge while folded. */
+    .group-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        height: 32px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        font: inherit;
+        color: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .group-head:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+    }
+
+    .group-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    /* A folded group shows the first few of its players beside its name. */
+    .folded {
+        display: flex;
+        min-width: 0;
+        overflow: hidden;
+        margin-inline-start: 2px;
+    }
+
+    .mini {
+        flex: none;
+        display: block;
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        object-fit: cover;
+        box-shadow: 0 0 0 2px var(--card-background-color, var(--ha-card-background, #fff));
+    }
+
+    .mini + .mini {
+        margin-inline-start: -4px;
+    }
+
+    /* The chevron's arrow is narrower than its icon, so it stands in a 15 px box that clips. */
+    .chev-end {
+        flex: none;
+        width: 15px;
+        height: 20px;
+        overflow: hidden;
+        margin-inline-start: auto;
+    }
+
+    .chev-end > .chev {
+        display: flex;
+        width: 20px;
+    }
+
+    .chev {
+        --mdc-icon-size: 20px;
+        color: var(--secondary-text-color);
+        transition: transform var(--ha-animation-duration-normal, 250ms) ease;
+    }
+
+    .group-head[aria-expanded="true"] .chev {
+        transform: rotate(90deg);
+    }
+
+    .fold {
+        display: grid;
+        grid-template-rows: 0fr;
+        min-width: 0;
+        transition: grid-template-rows var(--ha-animation-duration-normal, 250ms) ease;
+    }
+
+    .fold.open {
+        grid-template-rows: 1fr;
+    }
+
+    .fold-in {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .players {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding-top: 8px;
+    }
+
+    /* A player: the avatar 8 px inside on every side, 56 px in all, and the content in the middle of it. */
+    .player {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* ---- A player's parts ---- */
+
+    /* A button over the whole player takes its tap, under the game's link and above its pictures. */
+    .cover {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        cursor: pointer;
+    }
+
+    .cover:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+    }
+
+    .avatar-wrap,
+    .details {
+        position: relative;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .avatar-wrap {
+        flex: none;
+        line-height: 0;
+    }
+
+    .avatar {
+        display: block;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        object-fit: cover;
+        box-shadow: 0 0 0 2px var(--ring, var(--steam-offline));
+    }
+
+    .blank {
+        display: block;
+        background: var(--secondary-background-color);
+    }
+
+    .avatar.offline,
+    .avatar.unavailable,
+    .mini.offline,
+    .mini.unavailable {
+        filter: grayscale(1);
+        opacity: 0.65;
+    }
+
+    /* The level sits in the corner of the avatar and grows with the number, its digits centred on their own height. */
+    .level {
+        position: absolute;
+        right: -4px;
+        bottom: -6px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid var(--ring, var(--steam-offline));
+        background: var(--card-background-color, var(--ha-card-background, #fff));
+        color: var(--primary-text-color);
+        font-size: 11px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        text-box: trim-both cap alphabetic;
+        padding-top: calc(11px - 1cap);
+    }
+
+    .details {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Nothing wraps: every text is one line, cut short with its whole text as its tooltip. */
+    .name,
+    .seen,
+    .state,
+    .says {
+        display: block;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .name {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+    }
+
+    .offline .name,
+    .unavailable .name {
+        font-weight: 500;
+        color: var(--secondary-text-color);
+    }
+
+    .seen {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--secondary-text-color);
+    }
+
+    /* A game and its play time on one line: the time goes first where it doesn't fit, then the name is cut short. */
+    .game {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        white-space: nowrap;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .game-icon {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        object-fit: cover;
+        margin-inline-end: 4px;
+    }
+
+    .game-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    /* The store's link takes its own clicks, over the player's cover. */
+    a.game-name {
+        pointer-events: auto;
+    }
+
+    a.game-name:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 1px;
+    }
+
+    .play-time {
+        flex: none;
+        margin-inline-start: 4px;
+        color: var(--secondary-text-color);
+    }
+
+    .game.no-time .play-time {
+        display: none;
+    }
+
+    /* The game's picture lies behind the player, fading out towards the name. */
+    .row-picture {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 60%;
+        object-fit: cover;
+        opacity: 0.35;
+        mask-image: linear-gradient(to right, transparent, black 85%);
+    }
+
+    /* A glow in the card's colour keeps the text readable over the picture's own lettering. */
+    .row-picture ~ .details,
+    .line-picture ~ .line-rest {
+        --halo: var(--card-background-color, var(--ha-card-background, #fff));
+        text-shadow:
+            0 0 2px var(--halo),
+            0 0 4px var(--halo),
+            0 0 8px var(--halo);
+    }
+
+    /* ---- One player's own card ---- */
+
+    ha-card.player-card {
+        padding: 0;
+    }
+
+    /* The avatar as far from the left edge as from the top and bottom, and the logo as far from the right. */
+    .big {
+        position: relative;
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 0 11px;
+        border-radius: inherit;
+        overflow: hidden;
+    }
+
+    .big .avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 10px;
+    }
+
+    .big .level {
+        height: 18px;
+        min-width: 18px;
+        border-radius: 9px;
+        padding-top: calc(12px - 1cap);
+    }
+
+    .big .name {
+        font-size: 20px;
+        line-height: 24px;
+        font-weight: 500;
+    }
+
+    .state {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--secondary-text-color);
+    }
+
+    .big .game {
+        font-size: 14px;
+        line-height: 20px;
+        margin-top: 2px;
+    }
+
+    .big .game-icon {
+        width: 20px;
+        height: 20px;
+        margin-inline-end: 6px;
+    }
+
+    .hero,
+    .big-picture {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .hero {
+        object-position: 70% 40%;
+    }
+
+    /* A game without a hero picture: its own picture, dimmed and faded from the right. */
+    .big-picture {
+        opacity: 0.28;
+        mask-image: linear-gradient(to right, transparent, black 60%);
+    }
+
+    /* The shade goes by pixels, not percent, so the text is always on the card's own colour. */
+    .shade {
+        --shade-colour: var(--card-background-color, var(--ha-card-background, #fff));
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to right,
+            var(--shade-colour) 0,
+            var(--shade-colour) 200px,
+            color-mix(in srgb, var(--shade-colour) 70%, transparent) 290px,
+            transparent 400px
+        );
+    }
+
+    .logo {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 72%;
+        max-width: 38%;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
+        pointer-events: none;
+    }
+
+    /* The text keeps clear of the logo, which may take up to 38 % of the card, but for the game's name. */
+    .big.with-logo .details {
+        padding-right: calc(38cqw + 8px);
+    }
+
+    .big.with-logo .game {
+        margin-right: calc(-38cqw - 8px);
+    }
+
+    /* Under 360 px of card the logo would sit on the name, which says the same. */
+    @container (max-width: 358px) {
+        .logo {
+            display: none;
+        }
+        .big.with-logo .details {
+            padding-right: 0;
+        }
+        .big.with-logo .game {
+            margin-right: 0;
+        }
+    }
+
+    /* The Steam logo behind a player in no game, as tall as the avatar: its word mark, or the mark alone. */
+    .steam-logo {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: calc(64px * 467 / 143);
+        height: 64px;
+        opacity: 0.15;
+        pointer-events: none;
+    }
+
+    .steam-logo.mark {
+        width: 64px;
+    }
+
+    .steam-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        fill: var(--primary-text-color);
+    }
+
+    /* Every wording of the state line, laid out unseen so the logo can be chosen by the longest. */
+    .wordings {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+        font-size: 13px;
+        line-height: 18px;
+        white-space: nowrap;
+    }
+
+    .wordings > span {
+        display: block;
+        width: max-content;
+    }
+
+    /* ---- The lines ---- */
+
+    /* One player's line has the list's 40 px avatar with 8 px around it, tighter than the shared line's. */
+    ha-card.player-line {
+        padding: 7px;
+        overflow: hidden;
+    }
+
+    .player-line .name {
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 500;
+        flex: 0 1 auto;
+    }
+
+    .line-rest {
+        position: relative;
+        z-index: 2;
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--secondary-text-color);
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .line-rest .game {
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--primary-text-color);
+    }
+
+    .line-picture {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 70%;
+        object-fit: cover;
+        opacity: 0.3;
+        mask-image: linear-gradient(to right, transparent, black 80%);
+    }
+
+    /* The list's line opens its popup below the card. */
+    ha-card.list-line {
+        overflow: visible;
+    }
+
+    .list-line .look-line-main {
+        color: var(--primary-text-color);
+    }
+
+    button.line-rest {
+        align-self: stretch;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: var(--secondary-text-color);
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    button.line-rest:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 1px;
+        border-radius: 8px;
+    }
+
+    /* A strip of the game's portrait, from the line's top to its bottom, with the player's avatar on it. */
+    .strips {
+        flex: none;
+        display: flex;
+        gap: 4px;
+        align-self: stretch;
+        margin-block: -12px;
+    }
+
+    .strip {
+        position: relative;
+        width: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .capsule {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.7;
+        mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+    }
+
+    .face {
+        position: relative;
+        display: block;
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        object-fit: cover;
+        box-shadow:
+            0 0 0 2px var(--steam-ingame),
+            0 2px 6px rgb(0 0 0 / 0.5);
+    }
+
+    .more {
+        flex: none;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 0 6px;
+        border-radius: 999px;
+    }
+
+    /* The tooltip's box, with a block for each player in a game: avatar and name, then the game and its time. */
+    .tip {
+        position: absolute;
+        z-index: 3;
+        right: 6px;
+        top: calc(100% + 6px);
+        width: max-content;
+        max-width: min(320px, calc(100% - 12px));
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 11px;
+        line-height: 15px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, #fff);
+        border: 1px solid var(--divider-color);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+    }
+
+    .tip.above {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+
+    .tip[hidden] {
+        display: none;
+    }
+
+    .tip.pinned {
+        pointer-events: auto;
+    }
+
+    .tip-block + .tip-block {
+        margin-top: 8px;
+    }
+
+    .tip-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 2px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+    }
+
+    .tip-face {
+        flex: none;
+        display: block;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .tip .game {
+        font-size: 11px;
+        line-height: 15px;
+        padding-inline-start: 22px;
+    }
+
+    .tip .game-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* ---- Hover ---- */
+
+    @media (hover: hover) {
+        .cover:hover {
+            background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
+        }
+
+        .group-head:hover .chev,
+        button.line-rest:hover .says {
+            color: var(--primary-text-color);
+        }
+
+        a.game-name:hover {
+            text-decoration: underline;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fold,
+        .chev,
+        ha-card.look-sliding {
+            transition: none;
+        }
+    }
 `;
 
 // src/steam-card-compact.ts
@@ -1515,24 +2489,69 @@ registry.customCards.push({
   documentationURL: "https://github.com/jesmak/steam-card-compact",
   preview: true
 });
-var HEADER_GAP_PX = 8;
-var SLACK_PX2 = 0.01;
-function px(value) {
-  return Number.parseFloat(value ?? "") || 0;
+var NARROW_PX = 400;
+var SLACK_PX = 0.01;
+var PLAYER_PX = 88;
+var LOGO_WORD_PX = 64 * 467 / 143;
+var PLAYER_PAD_PX = (PLAYER_PX - 2 - 64) / 2;
+var TEXT_START_PX = PLAYER_PAD_PX + 64 + 12;
+var LOGO_EDGE_PX = PLAYER_PAD_PX;
+var LOGO_GAP_PX = 12;
+var FOLDED_AVATARS = 5;
+var TIP_GAP_PX = 6;
+var px = (value) => Number.parseFloat(value ?? "") || 0;
+function slideLeft(part) {
+  return [...part.querySelectorAll(".fold")].reduce((sum, fold) => {
+    const full = fold.classList.contains("open") ? fold.firstElementChild?.scrollHeight ?? 0 : 0;
+    return sum + full - fold.getBoundingClientRect().height;
+  }, 0);
 }
 var SteamCardCompact = class extends i4 {
   constructor() {
     super();
     this.failed = /* @__PURE__ */ new Set();
-    this.filled = 0;
-    this.spare = 0;
-    this.oneARow = false;
+    this.narrow = false;
+    this.logoMark = false;
+    this.lineStage = 0;
+    this.folds = /* @__PURE__ */ new Map();
+    this.sliding = false;
+    this.tipAbove = false;
     this.gestures = /* @__PURE__ */ new Map();
-    this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.fillRowsSoon());
+    /** What the list's line was fitted to: the players in a game and the card's width. */
+    this.lineKey = "";
+    this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.measureSoon());
+    /** A group that has slid lets the scrollbar's thumb back, unless another is still sliding. */
+    this.slid = (event) => {
+      const target = event.target;
+      if (event.propertyName !== "grid-template-rows" || !target.classList?.contains("fold")) {
+        return;
+      }
+      const moving = [...this.renderRoot.querySelectorAll(".fold")].some(
+        (fold) => fold !== target && (fold.getAnimations?.().length ?? 0) > 0
+      );
+      if (!moving) {
+        window.clearTimeout(this.slideTimer);
+        this.sliding = false;
+      }
+    };
+    /** A click or a tap on the players pins the popup, or closes it again. */
+    this.tipClick = (event) => {
+      event.stopPropagation();
+      if (this.tip === "pinned") {
+        this.closeTip();
+        return;
+      }
+      this.tip = "pinned";
+      document.addEventListener("click", this.outsideClick, true);
+    };
+    /** A click anywhere else on the page closes a pinned popup. */
+    this.outsideClick = (event) => {
+      if (!event.composedPath().includes(this)) this.closeTip();
+    };
     new ScrollFade(
       this,
-      () => this.heightStyle() ? this.renderRoot.querySelectorAll(".list") : [],
-      () => scrollIndicator(this.config ?? {}, DEFAULT_SCROLL_INDICATOR)
+      () => this.renderRoot.querySelectorAll(".list"),
+      () => this.config?.hide_scrollbar ? "fade" : "both"
     );
   }
   static getConfigElement() {
@@ -1544,185 +2563,81 @@ var SteamCardCompact = class extends i4 {
     return players.length > 0 ? { entity: players } : { auto_populate: true };
   }
   setConfig(config) {
+    const invalid = () => new Error(translate(browserLanguage(), "common.invalid_configuration"));
     if (!config || config.auto_populate === void 0 && config.entity === void 0) {
-      throw new Error(translate(browserLanguage(), "common.invalid_configuration"));
+      throw invalid();
     }
-    if (!validHeight(config)) {
-      throw new Error(translate(browserLanguage(), "common.invalid_height"));
+    const badTypes = config.entity != null && typeof config.entity !== "string" && (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string")) || config.name_overrides != null && !Array.isArray(config.name_overrides) || config.layout != null && !LAYOUTS.includes(config.layout) || config.title != null && typeof config.title !== "string" || config.icon != null && typeof config.icon !== "string" || config.hide_offline != null && typeof config.hide_offline !== "boolean" || config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean" || config.folded_groups != null && (!Array.isArray(config.folded_groups) || config.folded_groups.some((status) => typeof status !== "string"));
+    if (badTypes) {
+      throw invalid();
     }
-    if (!validRowStep(config)) {
-      throw new Error(translate(browserLanguage(), "common.invalid_row_step"));
+    const removed = removedOptions(config);
+    if (removed.length > 0) {
+      throw new Error(translate(browserLanguage(), "common.removed_options").replace("{options}", removed.join(", ")));
     }
-    if (!validScrollIndicator(config)) {
-      throw new Error(translate(browserLanguage(), "common.invalid_scroll_indicator"));
+    if (kindOf(config) === "list") {
+      if (!validRows(config, LIST_MIN_ROWS)) {
+        throw new Error(translate(browserLanguage(), "common.invalid_rows").replace("{min}", String(LIST_MIN_ROWS)));
+      }
+      if (!validHeight(config, LIST_MIN_ROWS)) {
+        throw new Error(translate(browserLanguage(), "common.invalid_height").replace("{min}", String(rowsHeight(LIST_MIN_ROWS))));
+      }
+      if (!validListRows(config)) {
+        throw new Error(translate(browserLanguage(), "common.invalid_list_rows"));
+      }
+    }
+    if (JSON.stringify(config.folded_groups) !== JSON.stringify(this.config?.folded_groups)) {
+      this.folds = /* @__PURE__ */ new Map();
     }
     this.config = { ...config };
   }
-  getCardSize() {
-    const shown = this.wanted().length;
-    return heightCardSize(this.sizing(), this.single() ? 2 : 1 + Math.ceil(shown / 2), this.minimumHeight());
+  kind() {
+    return kindOf(this.config ?? {});
   }
-  getGridOptions() {
-    const rows = gridMinRows(this.minimumHeight());
-    return { columns: 12, rows: "auto", min_columns: 6, min_rows: rows, ...this.single() ? { max_rows: rows } : {} };
+  /** The configuration with the card's own default for the list's greatest height. */
+  sized() {
+    return this.config ? { ...this.config, list_rows: this.config.list_rows ?? DEFAULT_LIST_ROWS } : {};
+  }
+  getCardSize() {
+    const kind = this.kind();
+    return kind === "list" ? cardSize(this.sized()) : kind === "player" ? 2 : 1;
   }
   /**
-   * The config the card sizes itself by. The big card is fixed in size by design, as it is meant to look the same
-   * wherever it is, so a height or rows set for it are left out and it always fits its content. Home Assistant holds
-   * its rows to its own by `max_rows` too.
+   * A whole section by default and never narrower than half of one. One player's own card is a row and a half, which
+   * Home Assistant gives it on automatic rows, and a line is one row. The list follows its content unless held.
    */
-  sizing() {
-    const config = { ...this.config ?? {} };
-    if (this.single()) {
-      delete config.height_mode;
-      delete config.height;
-      delete config.max_height;
-      if (config.grid_options) {
-        config.grid_options = { ...config.grid_options, rows: "auto" };
-      }
-      delete config.layout_options;
+  getGridOptions() {
+    const kind = this.kind();
+    if (kind === "player") {
+      return { columns: 12, min_columns: 6, rows: "auto", min_rows: 2, max_rows: 2 };
     }
-    return config;
+    if (kind !== "list") {
+      return { columns: 12, min_columns: 6, rows: 1, min_rows: 1, max_rows: 1 };
+    }
+    const rows = gridRows(this.config ?? {});
+    return { columns: 12, min_columns: 6, min_rows: LIST_MIN_ROWS, ...rows === void 0 ? {} : { rows } };
   }
-  // The lowest the card goes when held to a height, with every text on one line as a held card has them. The big card:
-  // its border and its player, the 64 px avatar with its padding, one and a half rows, as nothing in it scrolls. The
-  // list: its border and padding, the title, and the first status heading with one row of players under it.
-  minimumHeight() {
-    return this.single() ? 2 + 22 + 64 : 2 + 32 + 37 + 31 + 54;
-  }
-  // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn
-  // again every minute. Measured again when it comes back to the page, as its width may have changed meanwhile.
+  // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn again every
+  // minute. Measured again when it comes back to the page, as its width may have changed meanwhile.
   connectedCallback() {
     super.connectedCallback();
     this.timer = setInterval(() => this.requestUpdate(), 6e4);
     this.requestUpdate();
+    void document.fonts?.ready.then(() => this.measureSoon());
   }
   disconnectedCallback() {
     super.disconnectedCallback();
     clearInterval(this.timer);
+    window.clearTimeout(this.slideTimer);
     this.gestures.forEach((detector) => detector.dispose());
     this.gestures.clear();
     this.resizes?.disconnect();
     this.observed = void 0;
     cancelAnimationFrame(this.frame ?? 0);
-  }
-  updated() {
-    const card = this.renderRoot.querySelector("ha-card") ?? void 0;
-    if (card !== this.observed) {
-      if (this.observed) this.resizes?.unobserve(this.observed);
-      if (card) this.resizes?.observe(card);
-      this.observed = card;
-    }
-    this.fillRowsSoon();
-  }
-  fillRowsSoon() {
-    cancelAnimationFrame(this.frame ?? 0);
-    this.frame = requestAnimationFrame(() => {
-      if (this.measureRows()) {
-        this.fillRows();
-      }
-    });
-  }
-  /**
-   * Puts the list's players one to a row only when two don't fit side by side: when the longest word of a player's
-   * name, game or last seen time is wider than the room half a row leaves it, or the player would be taller there than
-   * on a row of its own. The play time is left out of the heights, as it may go under its game by design. Then every
-   * row, so the list keeps one layout. The list is held to its drawn height meanwhile, its overflow clipped, so nothing
-   * around it moves. Held, the card keeps its container query instead, as its texts are cut short on one line and can't
-   * tell whether they fit. Returns false when the layout changed.
-   */
-  measureRows() {
-    const list = this.renderRoot.querySelector("ha-card > .list");
-    const players = list ? [...list.querySelectorAll(":scope > .user-row > .player")] : [];
-    if (!list?.clientWidth || this.heightStyle() || !players.length) return true;
-    const heights = () => {
-      list.classList.add("timeless");
-      const found = players.map(
-        (player) => Math.max(
-          0,
-          ...[...player.querySelectorAll(":scope > .avatar-wrap, :scope > .details")].map(
-            (part) => px(getComputedStyle(part).height)
-          )
-        )
-      );
-      list.classList.remove("timeless");
-      return found;
-    };
-    const details = players.map((player) => player.querySelector(":scope > .details"));
-    const was = list.classList.contains("one-a-row");
-    list.style.height = `${Math.round(px(getComputedStyle(list).height) * 64) / 64}px`;
-    list.style.overflow = "hidden";
-    list.style.overflowAnchor = "none";
-    list.classList.remove("one-a-row");
-    const paired = heights();
-    const rooms = details.map((part) => part ? px(getComputedStyle(part).width) : 0);
-    list.classList.add("measuring");
-    const words = details.map((part) => part ? px(getComputedStyle(part).width) : 0);
-    list.classList.remove("measuring");
-    list.classList.add("one-a-row");
-    const alone = heights();
-    const oneARow = players.some((_2, i6) => words[i6] > rooms[i6] + SLACK_PX2 || paired[i6] > alone[i6] + SLACK_PX2);
-    list.classList.toggle("one-a-row", was);
-    list.style.height = "";
-    list.style.overflow = "";
-    list.style.overflowAnchor = "";
-    if (oneARow === this.oneARow) return true;
-    this.oneARow = oneARow;
-    return false;
-  }
-  /**
-   * On automatic rows in a sections view, the card takes the whole rows its content needs, or the half rows with
-   * `row_step: half`, so the cards under it stay on the rows, up to the limit of a card that grows up to one. The
-   * content is measured by its own size, never by the
-   * parts that grow to fill the card: the list's last row, and the big card's avatar and texts, which sit in the middle
-   * of a player that grows. What a whole row leaves over goes under the list's title, measured out of the content
-   * again each time, and in the big card to the player, which grows to take it. A list held to a height that leaves
-   * less than a row over its content puts that room under the title too, and more under the list.
-   */
-  fillRows() {
-    const card = this.renderRoot.querySelector("ha-card");
-    const limit = fillLimit(this.sizing(), this.layout, this.minimumHeight());
-    const held = !limit && Boolean(this.heightStyle());
-    if (!card || !card.clientWidth || !limit && !held) {
-      if (this.filled) this.filled = 0;
-      if (this.spare) this.spare = 0;
-      return;
-    }
-    const scale = drawnScale(card);
-    const style = getComputedStyle(card);
-    const borders = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
-    let content;
-    const player = card.querySelector(":scope > .player.big");
-    const header = card.querySelector(":scope > .card-header");
-    if (player) {
-      const own = getComputedStyle(player);
-      const inner = [...player.querySelectorAll(":scope > .avatar-wrap, :scope > .details")].map(
-        (part) => part.getBoundingClientRect().height / scale
-      );
-      content = borders + (parseFloat(own.paddingTop) || 0) + Math.max(0, ...inner) + (parseFloat(own.paddingBottom) || 0);
-    } else {
-      const list = card.querySelector(":scope > .list");
-      const last = list?.lastElementChild ?? list ?? card.lastElementChild;
-      if (!last) return;
-      const shown = header ? Math.max(0, (parseFloat(getComputedStyle(header).paddingBottom) || 0) - HEADER_GAP_PX) : 0;
-      content = (last.getBoundingClientRect()[last === list ? "top" : "bottom"] - card.getBoundingClientRect().top) / scale + (list?.scrollTop ?? 0) + (parseFloat(style.paddingBottom) || 0) + (parseFloat(style.borderBottomWidth) || 0) - shown;
-    }
-    if (held) {
-      const spare2 = header ? heldSpare(card.getBoundingClientRect().height / scale, content) : 0;
-      if (this.filled) this.filled = 0;
-      if (spare2 !== this.spare) this.spare = spare2;
-      return;
-    }
-    const filled = filledHeight(content, this.sizing(), limit);
-    const spare = header ? spareRoom(filled, content) : 0;
-    if (filled !== this.filled) this.filled = filled;
-    if (spare !== this.spare) this.spare = spare;
-  }
-  heightStyle() {
-    return heightStyle(this.sizing(), this.layout, this.minimumHeight());
+    this.closeTip();
   }
   shouldUpdate(changed) {
-    if (!changed.has("hass") || changed.size > 1 || !this.config) {
+    if (!this.config || [...changed.keys()].some((key) => key !== "hass")) {
       return true;
     }
     const previous = changed.get("hass");
@@ -1733,6 +2648,143 @@ var SteamCardCompact = class extends i4 {
       return true;
     }
     return this.watched().some((id) => previous.states[id] !== this.hass?.states[id]);
+  }
+  updated() {
+    const card = this.renderRoot.querySelector("ha-card") ?? void 0;
+    if (card !== this.observed) {
+      if (this.observed) this.resizes?.unobserve(this.observed);
+      if (card) this.resizes?.observe(card);
+      this.observed = card;
+    }
+    this.fitGames();
+    this.measureSoon();
+  }
+  /** Measured after every render and every change in the card's size, on the next frame and once however often it is asked. */
+  measureSoon() {
+    cancelAnimationFrame(this.frame ?? 0);
+    this.frame = requestAnimationFrame(() => {
+      const card = this.renderRoot.querySelector("ha-card");
+      const width = card?.offsetWidth ?? 0;
+      if (!card || width === 0) {
+        return;
+      }
+      if (width < NARROW_PX !== this.narrow) {
+        this.narrow = !this.narrow;
+        return;
+      }
+      this.fitGames();
+      const kind = this.kind();
+      if (kind === "player") {
+        this.fitLogo(card);
+      } else if (kind === "list-line") {
+        this.fitLine(card);
+        this.placeTip(card);
+      } else if (kind === "list") {
+        markBar(this, card.querySelector(".look-scroll"));
+        this.fillRows(card);
+      }
+    });
+  }
+  /**
+   * A game and its play time on one line: the play time goes while the game's name would be cut short, and then the
+   * name is cut. Measured with the time shown, so whether it fits never depends on the last measure.
+   */
+  fitGames() {
+    for (const line of this.renderRoot.querySelectorAll(".game.timed")) {
+      line.classList.remove("no-time");
+      const name = line.querySelector(".game-name");
+      if (name && name.scrollWidth > name.clientWidth + SLACK_PX) {
+        line.classList.add("no-time");
+      }
+    }
+  }
+  /**
+   * The Steam logo is its word mark while that clears the player's name and the longest a state line can say, so a
+   * card doesn't change its logo when its player goes offline, and the mark alone where it doesn't.
+   */
+  fitLogo(card) {
+    const probe = card.querySelector(".wordings");
+    const name = card.querySelector(".big .name");
+    if (!probe || !name) {
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const longest = Math.max(
+      range.getBoundingClientRect().width,
+      ...[...probe.children].map((child) => child.offsetWidth)
+    );
+    const mark = TEXT_START_PX + longest + LOGO_GAP_PX > card.clientWidth - LOGO_EDGE_PX - LOGO_WORD_PX;
+    if (mark !== this.logoMark) {
+      this.logoMark = mark;
+    }
+  }
+  /**
+   * The list's line gives way a step at a time until its rest fits: the game's name goes, then the words, then the last
+   * avatars become "+n". It starts over when the players in a game or the card's width change. The rest is aligned to
+   * its end, so what doesn't fit runs out past its start, which `scrollWidth` doesn't count.
+   */
+  fitLine(card) {
+    const key = `${this.playingIds().join()} ${card.clientWidth}`;
+    if (key !== this.lineKey) {
+      this.lineKey = key;
+      if (this.lineStage !== 0) {
+        this.lineStage = 0;
+        return;
+      }
+    }
+    const rest = card.querySelector(".line-rest");
+    if (!rest) {
+      return;
+    }
+    const start = rest.getBoundingClientRect().left;
+    const says = rest.querySelector(".says");
+    const fits = [...rest.children].every((child) => child.getBoundingClientRect().left >= start - 0.5) && (!says || says.scrollWidth <= says.clientWidth + SLACK_PX);
+    if (!fits && this.lineStage < Math.max(2, this.playingIds().length)) {
+      this.lineStage += 1;
+    }
+  }
+  /** The popup under the line, or over it where the window has no room below. */
+  placeTip(card) {
+    const tip = card.querySelector(".tip");
+    if (!tip || !this.tip) {
+      return;
+    }
+    const box = card.getBoundingClientRect();
+    const above = box.bottom + TIP_GAP_PX + tip.offsetHeight > window.innerHeight && box.top - TIP_GAP_PX - tip.offsetHeight >= 0;
+    if (above !== this.tipAbove) {
+      this.tipAbove = above;
+    }
+  }
+  /**
+   * Following its content in a sections view, the list ends on a whole row, so the cards under it stay on the rows. What
+   * that leaves over goes to a list that scrolls, and otherwise is under the list. The height is the one the card comes
+   * to once its groups have slid, so the card slides there with them rather than a row at a time.
+   */
+  fillRows(card) {
+    const list = card.querySelector(":scope > .list");
+    if (this.layout !== "grid" || heightStyle(this.config ?? {}, this.layout) !== "") {
+      card.style.minHeight = "";
+      list?.style.removeProperty("max-height");
+      return;
+    }
+    const box = card.getBoundingClientRect();
+    const style = getComputedStyle(card);
+    const foot = px(style.paddingBottom) + px(style.borderBottomWidth);
+    if (!list) {
+      const end = card.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
+      card.style.minHeight = `${wholeRows(end - box.top + foot - SLACK_PX)}px`;
+      return;
+    }
+    const listBox = list.getBoundingClientRect();
+    const tall = (list.scrollHeight > list.clientHeight ? list.scrollHeight : listBox.height) + slideLeft(list);
+    const fill = filledHeights(listBox.top - box.top + foot, tall, listHeight(this.sized()));
+    card.style.minHeight = `${fill.card}px`;
+    if (fill.list === void 0) {
+      list.style.removeProperty("max-height");
+    } else {
+      list.style.maxHeight = `${fill.list}px`;
+    }
   }
   /** The entity ids the card is meant to show. */
   wanted() {
@@ -1750,106 +2802,265 @@ var SteamCardCompact = class extends i4 {
     const hass = this.hass;
     return hass ? this.wanted().flatMap((id) => deviceEntityIds(hass, id)) : [];
   }
-  /** Whether one player gets the big card: asked for, or one named player with the automatic layout. */
-  single() {
-    const layout = this.config?.layout ?? "auto";
-    if (layout !== "auto") {
-      return layout === "player";
+  players() {
+    const hass = this.hass;
+    if (!hass) {
+      return [];
     }
-    return !this.config?.auto_populate && typeof this.config?.entity === "string";
+    const found = this.wanted().map((id) => hass.states[id]).filter((entity) => entity !== void 0).map((entity) => readPlayer(hass, entity));
+    return sortByName(hass, found, this.config?.name_overrides);
+  }
+  playingIds() {
+    return this.players().filter(inGame).map((player) => player.entity.entity_id);
   }
   get gameBackground() {
     return this.config?.game_background !== false;
+  }
+  /** The list's title, or none for a title of only spaces. */
+  listTitle() {
+    const title = this.config?.title ?? this.text("common.title");
+    return title.trim();
   }
   render() {
     if (!this.hass || !this.config) {
       return A;
     }
-    const hass = this.hass;
-    const wanted = this.wanted();
-    const players = wanted.map((id) => hass.states[id]).filter((entity) => entity !== void 0).map((entity) => readPlayer(hass, entity));
-    const missing = wanted.filter((id) => hass.states[id] === void 0);
-    const held = this.heightStyle();
-    const filled = filledStyle(this.sizing(), this.layout, this.minimumHeight(), this.filled);
-    const style = this.spare ? [filled, `--steam-spare: ${this.spare}px`].filter(Boolean).join("; ") : filled;
-    if (this.single()) {
-      return b2`<ha-card class="big-card ${held ? "held" : ""}" style=${style}>
-                ${players.length > 0 ? this.bigCard(players[0]) : this.notFound(missing[0])}
-            </ha-card>`;
+    const players = this.players();
+    const missing = this.wanted().filter((id) => this.hass.states[id] === void 0);
+    switch (this.kind()) {
+      case "player":
+        return this.playerCard(players[0], missing[0]);
+      case "player-line":
+        return this.playerLine(players[0], missing[0]);
+      case "list-line":
+        return this.listLine(players);
+      default:
+        return this.list(players, missing);
     }
-    const title = this.config?.title || this.text("common.title");
-    return b2`<ha-card class=${held ? "held" : ""} style=${style}>
-            <div class="card-header" title=${title}>${title}</div>
-            <div class="list ${e6({ "one-a-row": this.oneARow && !held })}">${this.listRows(players, missing)}</div>
+  }
+  // ---- The list ----
+  list(players, missing) {
+    const held = heightStyle(this.config, this.layout) !== "";
+    const classes = [held ? "held" : "follows", this.narrow && "narrow", this.sliding && "look-sliding"].filter(Boolean).join(" ");
+    const groups = this.groups(players);
+    const style = heightStyle(this.config, this.layout) || `--steam-list: ${listHeight(this.sized())}px`;
+    const empty = players.length === 0 ? "common.no_players" : groups.length === 0 ? "common.nobody_online" : void 0;
+    return b2`<ha-card class=${classes} style=${style} @transitionend=${this.slid}>
+            ${this.header(players)}
+            <div class="list look-scroll">
+                ${groups.map(([status, group]) => this.panel(status, group))}
+                ${empty ? b2`<div class="message">${this.text(empty)}</div>` : A} ${missing.map((id) => this.notFound(id))}
+            </div>
         </ha-card>`;
   }
-  listRows(players, missing) {
-    const groups = groupByStatus(sortByName(this.hass, players, this.config?.name_overrides));
-    const rows = [];
-    for (const status of STATUSES) {
-      const group = groups[status];
-      if (!group || group.length === 0) {
-        continue;
-      }
-      rows.push(b2`<div class="status-category">${this.text(`statuses.${status}`)}</div>`);
-      rows.push(...pairs(group).map((pair) => b2`<div class="user-row">${pair.map((player) => this.listPlayer(player))}</div>`));
+  /** The groups the list shows, in their order, without the offline players when they are left out. */
+  groups(players) {
+    const groups = groupByStatus(players);
+    return STATUSES.filter((status) => groups[status]?.length && !(status === "offline" && this.config?.hide_offline)).map((status) => [
+      status,
+      groups[status]
+    ]);
+  }
+  /** The header, with no title and no icon left out altogether, its pill with it. */
+  header(players) {
+    const title = this.listTitle();
+    const icon = this.config?.icon;
+    if (!title && !icon) {
+      return A;
     }
-    rows.push(...missing.map((id) => this.notFound(id)));
-    return rows;
+    const summary = this.summary(players);
+    return b2`<div class="look-header">
+            ${icon ? b2`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : A}
+            <div class="look-title" title=${title}>${title}</div>
+            <span class="pill ${summary.tone}">${summary.text}</span>
+        </div>`;
+  }
+  summary(players) {
+    const playing = players.filter(inGame).length;
+    if (playing > 0) {
+      return { text: this.text("common.playing", { count: String(playing) }), tone: "ingame" };
+    }
+    const online = players.filter((player) => !["offline", "unavailable"].includes(statusOf(player))).length;
+    return {
+      text: this.text("common.online", { online: String(online), total: String(players.length) }),
+      tone: online > 0 ? "online" : ""
+    };
+  }
+  isOpen(status) {
+    return this.folds.get(status) ?? !this.config?.folded_groups?.includes(status);
+  }
+  /** A group with its name, its count and a fold of its players, which its name opens and shuts. */
+  panel(status, group) {
+    const open = this.isOpen(status);
+    return b2`<div class="panel">
+            <button class="group-head" aria-expanded=${open ? "true" : "false"} @click=${() => this.toggle(status)}>
+                <span class="group-name">${this.text(`statuses.${status}`)}</span>
+                <span class="pill">${group.length}</span>
+                ${open ? A : b2`<span class="folded">
+                              ${group.slice(0, FOLDED_AVATARS).map((player) => this.avatarImage(player, "mini"))}
+                          </span>`}
+                <span class="chev-end"><ha-icon class="chev" icon="mdi:chevron-right"></ha-icon></span>
+            </button>
+            <div class="fold ${open ? "open" : ""}" ?inert=${!open}>
+                <div class="fold-in"><div class="players">${group.map((player) => this.listPlayer(player))}</div></div>
+            </div>
+        </div>`;
+  }
+  toggle(status) {
+    this.folds = new Map(this.folds).set(status, !this.isOpen(status));
+    this.sliding = true;
+    window.clearTimeout(this.slideTimer);
+    this.slideTimer = window.setTimeout(() => this.sliding = false, 1e3);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      void this.updateComplete.then(() => {
+        window.clearTimeout(this.slideTimer);
+        this.sliding = false;
+      });
+    }
   }
   listPlayer(player) {
     const playing = inGame(player);
-    const header = player.header;
-    return this.target(
-      player,
-      "",
-      b2`
-                ${playing && this.gameBackground && header && !this.failed.has(header) ? b2`<img src=${header} class="row-picture" alt="" @error=${() => this.fail(header)} />` : A}
+    const art = this.backdrop(player);
+    return b2`<div class="player ${this.mood(player)}">
+            ${this.cover(player)}
+            ${playing && this.gameBackground && art ? b2`<img src=${art} class="row-picture" alt="" @error=${() => this.fail(art)} />` : A}
+            ${this.avatar(player)}
+            <div class="details">
+                ${this.nameLine(player)}
+                ${playing ? this.gameLine(player, true) : player.entity.state === "offline" ? b2`<div class="seen">${this.lastSeen(player)}</div>` : A}
+            </div>
+        </div>`;
+  }
+  // ---- One player ----
+  playerCard(player, missing) {
+    if (!player) {
+      return b2`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${this.notFound(missing)}</ha-card>`;
+    }
+    const playing = inGame(player);
+    const logo = playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
+    return b2`<ha-card class="player-card ${this.mood(player)}" style="height: ${PLAYER_PX}px">
+            <div class="big ${logo ? "with-logo" : ""}">
+                ${this.cover(player)} ${this.gameBackground ? playing ? this.gameArt(player) : this.steamLogo() : A}
                 ${this.avatar(player)}
                 <div class="details">
-                    ${this.nameLine(player)} ${playing ? this.gameLine(player) : A}
-                    ${player.entity.state === "offline" ? b2`<div class="seen" title=${this.lastSeen(player)}>${this.lastSeen(player)}</div>` : A}
-                </div>
-            `
-    );
-  }
-  bigCard(player) {
-    const playing = inGame(player);
-    const state = playing ? this.inGameFor(player) : player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
-    const logo = playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
-    return this.target(
-      player,
-      logo ? "big with-logo" : "big",
-      b2`
-                ${this.gameBackground ? playing ? this.gameArt(player) : STEAM_LOGO : A} ${this.avatar(player)}
-                <div class="details">
                     ${this.nameLine(player)}
-                    <div class="seen" title=${state}>${state}</div>
+                    <div class="state" title=${this.stateText(player)}>${this.stateText(player)}</div>
                     ${playing ? this.gameLine(player, false) : A}
                 </div>
-            `
-    );
+            </div>
+        </ha-card>`;
   }
+  /** The Steam logo behind a player in no game, with every wording of the state line laid out to measure it by. */
+  steamLogo() {
+    const amounts = [
+      ["59", "minutes"],
+      ["23", "hours"],
+      ["6", "days"],
+      ["99", "weeks"]
+    ];
+    const wordings = [
+      ...STATUSES.filter((status) => status !== "ingame").map((status) => this.text(`statuses.${status}`)),
+      ...amounts.map(([amount, unit]) => this.text("common.last_seen", { amount, unit: this.text(`time_units.${unit}`) }))
+    ];
+    return b2`<div class="steam-logo ${this.logoMark ? "mark" : ""}">${this.logoMark ? STEAM_MARK : STEAM_LOGO}</div>
+            <div class="wordings" aria-hidden="true">${wordings.map((wording) => b2`<span>${wording}</span>`)}</div>`;
+  }
+  playerLine(player, missing) {
+    if (!player) {
+      return b2`<ha-card class="look-line">${this.notFound(missing)}</ha-card>`;
+    }
+    const playing = inGame(player);
+    const art = this.backdrop(player);
+    return b2`<ha-card class="look-line player-line ${this.mood(player)}">
+            ${this.cover(player)}
+            ${playing && this.gameBackground && art ? b2`<img src=${art} class="line-picture" alt="" @error=${() => this.fail(art)} />` : A}
+            ${this.avatar(player, false)} ${this.nameLine(player, "look-line-main")}
+            <span class="line-rest">
+                ${playing ? this.gameLine(player, true) : b2`<span class="says">${this.stateText(player)}</span>`}
+            </span>
+        </ha-card>`;
+  }
+  // ---- The list as a line ----
+  listLine(players) {
+    const playing = players.filter(inGame);
+    const summary = this.summary(players);
+    const stage = this.lineStage;
+    const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
+    let rest;
+    if (playing.length === 0) {
+      rest = b2`<span class="line-rest"><span class="says">${summary.text}</span></span>`;
+    } else {
+      const games = new Set(playing.map((player) => player.game));
+      const words = stage === 0 && games.size === 1 ? `${summary.text} \xB7 ${playing[0].game}` : stage <= 1 ? summary.text : "";
+      const hidden = Math.max(0, stage - 2);
+      const shown = hidden > 0 ? playing.slice(0, playing.length - hidden - 1) : playing;
+      rest = b2`<button
+                class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
+                aria-expanded=${this.tip === "pinned" ? "true" : "false"}
+                aria-label=${summary.text}
+                @pointerenter=${() => !this.tip && (this.tip = "shown")}
+                @pointerleave=${() => this.tip === "shown" && (this.tip = void 0)}
+                @focus=${(event) => event.target.matches(":focus-visible") && !this.tip && (this.tip = "shown")}
+                @blur=${() => this.tip === "shown" && (this.tip = void 0)}
+                @click=${this.tipClick}
+            >
+                ${words ? b2`<span class="says">${words}</span>` : A}
+                <span class="strips">${shown.map((player) => this.strip(player))}</span>
+                ${shown.length < playing.length ? b2`<span class="more">+${playing.length - shown.length}</span>` : A}
+            </button>`;
+    }
+    return b2`<ha-card class="look-line list-line">
+            <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
+            <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
+            ${rest} ${playing.length > 0 ? this.tipBox(playing) : A}
+        </ha-card>`;
+  }
+  /** The game's art behind a player's row: the hero, which has no logo in it to run under the texts, else the header. */
+  backdrop(player) {
+    return [player.hero, player.header].find((url) => url && !this.failed.has(url));
+  }
+  /** A player in a game on the list's line: a strip of their game's portrait, the line's whole height, with their avatar on it. */
+  strip(player) {
+    const art = [player.capsule, player.header].find((url) => url && !this.failed.has(url));
+    return b2`<span class="strip">
+            ${this.gameBackground && art ? b2`<img class="capsule" src=${art} alt="" @error=${() => this.fail(art)} />` : A}
+            ${this.avatarImage(player, "face")}
+        </span>`;
+  }
+  /** The popup of the list's line: a block for each player in a game, with the game and how long it has been played. */
+  tipBox(playing) {
+    return b2`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
+            ${playing.map(
+      (player) => b2`<div class="tip-block">
+                        <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
+                        ${this.gameLine(player, true)}
+                    </div>`
+    )}
+        </div>`;
+  }
+  closeTip() {
+    this.tip = void 0;
+    document.removeEventListener("click", this.outsideClick, true);
+  }
+  // ---- Parts ----
   /**
-   * A player's box, answering a tap, a hold and a double tap through Home Assistant's own action handler with
-   * the player as the entity. A player that does nothing on a tap isn't offered as a button.
+   * What takes a player's tap, hold and double tap: a button over the whole player, under the game's link, through Home
+   * Assistant's own action handler with the player as the entity. A player that does nothing on a tap has none.
    */
-  target(player, kind, body) {
-    const tappable = this.config !== void 0 && isTappable(this.config);
+  cover(player) {
+    if (!this.config || !isTappable(this.config)) {
+      return A;
+    }
     const gestures = this.gesturesFor(player.entity.entity_id);
-    return b2`<div
-            class="player ${kind} ${this.mood(player)}"
-            role=${tappable ? "button" : A}
-            tabindex=${tappable ? "0" : A}
+    return b2`<button
+            class="cover"
+            aria-label=${this.name(player)}
             @pointerdown=${(event) => gestures.pointerDown(event)}
             @pointerup=${() => gestures.pointerUp()}
             @pointercancel=${() => gestures.pointerUp()}
             @pointerleave=${() => gestures.pointerUp()}
             @click=${() => gestures.click()}
-            @keydown=${(event) => gestures.key(event)}
-        >
-            ${body}
-        </div>`;
+        ></button>`;
   }
   gesturesFor(entity) {
     let detector = this.gestures.get(entity);
@@ -1863,8 +3074,8 @@ var SteamCardCompact = class extends i4 {
     return detector;
   }
   /**
-   * The game behind the big card: its wide hero picture, shaded under the text, with its logo at the right.
-   * A game without a hero picture gets its own picture dimmed, as before there were any.
+   * The game behind a player's own card: its wide hero picture, shaded under the text, with its logo at the right. A game
+   * without a hero picture gets its own picture dimmed.
    */
   gameArt(player) {
     const { hero, logo } = player;
@@ -1878,55 +3089,55 @@ var SteamCardCompact = class extends i4 {
     const picture = player.main ?? player.header;
     return picture && !this.failed.has(picture) ? b2`<img src=${picture} class="big-picture" alt="" @error=${() => this.fail(picture)} />` : A;
   }
-  /** "In game · 1 h 20 min" on the big card's state line, which keeps the play time off the game's own line. */
-  inGameFor(player) {
-    const time = playTime(player.gameSince);
-    const label = this.text("statuses.ingame");
-    return time ? `${label} \xB7 ${this.duration(time).replaceAll(" ", "\xA0")}` : label;
+  /** "In game · 1 h 20 min", the state, or when the player was last seen. */
+  stateText(player) {
+    if (inGame(player)) {
+      const time = playTime(player.gameSince);
+      const label = this.text("statuses.ingame");
+      return time ? `${label} \xB7 ${this.duration(time).replaceAll(" ", "\xA0")}` : label;
+    }
+    return player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
   }
   /**
-   * The game with its icon and, unless the big card shows it on its state line, how long it has been played.
-   * Its name opens the game in the Steam store.
+   * The game with its icon and, where `timed`, how long it has been played, on one line: the time goes first where it
+   * doesn't fit, then the name is cut short. The name opens the game in the Steam store.
    */
-  gameLine(player, withTime = true) {
-    const time = withTime ? playTime(player.gameSince) : void 0;
-    const name = player.gameId ? b2`<a
-                  class="game-name"
-                  href="${STORE_URL}${player.gameId}"
-                  target="_blank"
-                  rel="noreferrer"
-                  @click=${(event) => event.stopPropagation()}
-                  @pointerdown=${(event) => event.stopPropagation()}
-                  @keydown=${(event) => event.stopPropagation()}
+  gameLine(player, timed) {
+    const time = timed ? playTime(player.gameSince) : void 0;
+    const played = time ? this.duration(time).replaceAll(" ", "\xA0") : "";
+    const name = player.gameId ? b2`<a class="game-name" href="${STORE_URL}${player.gameId}" target="_blank" rel="noreferrer" title=${player.game ?? ""}
                   >${player.game}</a
-              >` : b2`<span class="game-name">${player.game}</span>`;
-    const played = time ? `\xB7 ${this.duration(time)}` : "";
-    return b2`<div class="game" title=${played ? `${player.game ?? ""} ${played}` : player.game ?? ""}>
+              >` : b2`<span class="game-name" title=${player.game ?? ""}>${player.game}</span>`;
+    return b2`<div class="game ${played ? "timed" : ""}">
             ${player.gameIcon ? b2`<img src=${player.gameIcon} class="game-icon" alt="" />` : A}${name}
-            ${played ? b2`<span class="play-time">${played}</span>` : A}
+            ${played ? b2`<span class="play-time" title=${played}>· ${played}</span>` : A}
         </div>`;
   }
-  /** The player's name, with the whole of it as a tooltip, as a held card cuts it short. */
-  nameLine(player) {
-    const name = displayName(this.hass, player.entity, this.config?.name_overrides);
-    return b2`<div class="name" title=${name}>${name}</div>`;
+  name(player) {
+    return displayName(this.hass, player.entity, this.config?.name_overrides);
+  }
+  /** The player's name, with the whole of it as a tooltip, as it is cut short. */
+  nameLine(player, extra = "") {
+    const name = this.name(player);
+    return b2`<span class="name ${extra}" title=${name}>${name}</span>`;
   }
   /** The avatar, ringed in the colour of the player's state, with their Steam level in the corner. */
-  avatar(player) {
+  avatar(player, level = true) {
+    return b2`<div class="avatar-wrap">
+            ${this.avatarImage(player, "avatar")}
+            ${!level || player.level === void 0 ? A : b2`<span class="level" title=${this.text("common.level", { level: player.level })}>${player.level}</span>`}
+        </div>`;
+  }
+  avatarImage(player, kind) {
     const picture = avatarUrl(player.entity);
-    return b2`
-            <div class="avatar-wrap">
-                ${picture ? b2`<img src=${picture} class="avatar" alt="" />` : b2`<div class="avatar avatar-blank"></div>`}
-                ${player.level === void 0 ? A : b2`<span class="level" title=${this.text("common.level", { level: player.level })}>${player.level}</span>`}
-            </div>
-        `;
+    return picture ? b2`<img src=${picture} class="${kind} ${this.mood(player)}" alt="" />` : b2`<span class="${kind} ${this.mood(player)} blank"></span>`;
   }
   /** The state the card draws a player in: in a game, or whatever Steam says. */
   mood(player) {
-    return inGame(player) ? `${player.entity.state} ingame` : player.entity.state;
+    return inGame(player) ? "ingame" : statusOf(player);
   }
   notFound(entityId) {
-    return b2`<div class="not-found">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
+    return b2`<div class="message">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
   }
   fail(url) {
     this.failed = new Set(this.failed).add(url);
@@ -1966,447 +3177,7 @@ var SteamCardCompact = class extends i4 {
     );
   }
   static get styles() {
-    return [
-      i`
-                /* The colour of each state, used for the ring around an avatar and its level. */
-                :host {
-                    --steam-online: #57cbde;
-                    --steam-ingame: #90ba3c;
-                    --steam-busy: #d9544e;
-                    --steam-away: #d6ca1c;
-                    --steam-snooze: #4081e4;
-                    --steam-looking: #c58ade;
-                    --steam-offline: #8f98a0;
-                }
-
-                /* A column, so that with a height of its own the header stays put and the list scrolls. */
-                ha-card {
-                    /* ha-card's own transition covers every property, so a change in the rows filled would animate. */
-                    transition: none;
-                    box-sizing: border-box;
-                    display: flex;
-                    flex-direction: column;
-                    padding: 16px;
-                    overflow: hidden;
-                    container-type: inline-size;
-                }
-
-                /* The big card is all one player, so its picture reaches the edges. */
-                ha-card.big-card {
-                    padding: 0;
-                }
-
-                /* What a whole row leaves over goes under the title */
-                .card-header {
-                    flex: none;
-                    padding: 0 0 calc(8px + var(--steam-spare, 0px)) 0;
-                    font-size: var(--ha-card-header-font-size, 24px);
-                    line-height: 1.2;
-                    overflow-wrap: anywhere;
-                }
-
-                .list {
-                    flex: 1 1 auto;
-                    min-height: 0;
-                    overflow-y: auto;
-                    scrollbar-width: thin;
-                }
-
-                .status-category {
-                    margin: 10px 0 5px 0;
-                    font-size: 13px;
-                    color: var(--secondary-text-color);
-                }
-
-                .user-row {
-                    display: flex;
-                    gap: 8px;
-                }
-
-                /* A row of the list holds half of it; the big card fills its own. */
-                .player {
-                    position: relative;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    width: calc(50% - 4px);
-                    min-width: 0;
-                    box-sizing: border-box;
-                    /* Room below for the level, which hangs off the corner of the avatar. */
-                    padding: 6px 4px 8px 4px;
-                    border-radius: 8px;
-                    overflow: hidden;
-                }
-
-                .player[role="button"] {
-                    cursor: pointer;
-                }
-
-                .player:focus-visible {
-                    outline: 2px solid var(--primary-color);
-                    outline-offset: -2px;
-                }
-
-                /* One player a row, so a name and a game get the card's width instead of half of it: when a player's
-                   texts would break a word or take more lines two to a row, as measured, and on a held card below 400 px
-                   of content (434 px of card) */
-                .list.one-a-row .user-row {
-                    flex-direction: column;
-                    gap: 0;
-                }
-                .list.one-a-row .user-row .player {
-                    width: 100%;
-                }
-                @container (max-width: 400px) {
-                    ha-card.held .user-row {
-                        flex-direction: column;
-                        gap: 0;
-                    }
-                    ha-card.held .user-row .player {
-                        width: 100%;
-                    }
-                }
-
-                /* Measuring the heights: without the play time, which may go under its game */
-                .list.timeless .play-time {
-                    display: none;
-                }
-
-                /* Measuring: each player's texts at their longest word, never broken inside one */
-                .list.measuring .details {
-                    flex: none;
-                    width: min-content;
-                }
-                .list.measuring .name,
-                .list.measuring .game {
-                    overflow-wrap: normal;
-                }
-
-                /* With a height of its own, the big card's player and picture fill all of it. Its border, padding and avatar
-                   come to one and a half rows of a sections view, which texts that wrap make taller. */
-                .player.big {
-                    flex: 1 1 auto;
-                    width: 100%;
-                    min-height: 86px;
-                    gap: 12px;
-                    padding: 10px 16px 12px 16px;
-                    border-radius: var(--ha-card-border-radius, 12px);
-                }
-
-                /* Everything but the pictures sits above them. */
-                .avatar-wrap,
-                .details {
-                    position: relative;
-                    z-index: 2;
-                }
-
-                .avatar-wrap {
-                    flex: 0 0 auto;
-                    line-height: 0;
-                }
-
-                .avatar {
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 8px;
-                    object-fit: cover;
-                    display: block;
-                    box-shadow: 0 0 0 2px var(--ring, var(--steam-offline));
-                }
-
-                .avatar-blank {
-                    background: var(--secondary-background-color);
-                }
-
-                .big .avatar {
-                    width: 64px;
-                    height: 64px;
-                    border-radius: 10px;
-                }
-
-                /* The level sits in the corner of the avatar and grows with the number. */
-                .level {
-                    position: absolute;
-                    right: -4px;
-                    bottom: -6px;
-                    min-width: 14px;
-                    height: 16px;
-                    padding: 0 4px;
-                    box-sizing: border-box;
-                    border-radius: 8px;
-                    border: 1px solid var(--ring, var(--steam-offline));
-                    background: var(--card-background-color, var(--ha-card-background, #fff));
-                    color: var(--primary-text-color);
-                    font-size: 10px;
-                    text-align: center;
-                    font-variant-numeric: tabular-nums;
-                    /* The digits are centred by their own height, not the line's, with the baseline on a whole pixel */
-                    text-box: trim-both cap alphabetic;
-                    padding-top: calc(11px - 1cap);
-                }
-
-                .big .level {
-                    height: 18px;
-                    min-width: 18px;
-                    border-radius: 9px;
-                    font-size: 11px;
-                    padding-top: calc(12px - 1cap);
-                }
-
-                .details {
-                    min-width: 0;
-                    flex: 1 1 auto;
-                }
-
-                /* Name, state and game fit beside the 64 px avatar, keeping the big card at one and a half rows */
-                .big .details {
-                    line-height: 1.35;
-                }
-
-                /* Names and games wrap rather than end in an ellipsis, unless the card is held to a height */
-                .name {
-                    font-weight: 600;
-                    overflow-wrap: anywhere;
-                }
-
-                .big .name {
-                    font-size: 18px;
-                }
-
-                .seen {
-                    font-size: 12px;
-                    color: var(--secondary-text-color);
-                }
-
-                /* Inline, so the icon stays with the game's name and only the time wraps to a line of its own */
-                .game {
-                    font-size: 12px;
-                    overflow-wrap: anywhere;
-                }
-
-                /* One line on the big card, keeping it at one and a half rows, its whole name in its tooltip */
-                .big .game {
-                    font-size: 14px;
-                    margin-top: 2px;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                /* Held to a height, each text keeps to one line and ends in an ellipsis, its whole text in its tooltip */
-                ha-card.held .card-header,
-                ha-card.held .name,
-                ha-card.held .seen,
-                ha-card.held .game {
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                .game-icon {
-                    width: 16px;
-                    height: 16px;
-                    border-radius: 3px;
-                    margin-inline-end: 4px;
-                    vertical-align: -3px;
-                }
-
-                .big .game-icon {
-                    width: 20px;
-                    height: 20px;
-                    margin-inline-end: 5px;
-                    vertical-align: -5px;
-                }
-
-                a.game-name {
-                    color: inherit;
-                    text-decoration: none;
-                }
-
-                a.game-name:hover,
-                a.game-name:focus-visible {
-                    text-decoration: underline;
-                }
-
-                .play-time {
-                    white-space: nowrap;
-                }
-
-                /* The game's picture lies behind the row, fading out towards the names. */
-                .row-picture {
-                    position: absolute;
-                    top: 0;
-                    right: 0;
-                    height: 100%;
-                    width: 60%;
-                    object-fit: cover;
-                    opacity: 0.35;
-                    z-index: 0;
-                    mask-image: linear-gradient(to right, transparent, black 85%);
-                }
-
-                /* A glow in the card's colour keeps the text readable over the picture's own lettering */
-                .row-picture ~ .details {
-                    --halo: var(--card-background-color, var(--ha-card-background, #fff));
-                    text-shadow:
-                        0 0 2px var(--halo),
-                        0 0 4px var(--halo),
-                        0 0 8px var(--halo);
-                }
-
-                /* A game without a hero picture: its own picture, dimmed and faded from the right */
-                .big-picture {
-                    position: absolute;
-                    inset: 0;
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    opacity: 0.28;
-                    z-index: 0;
-                    mask-image: linear-gradient(to right, transparent, black 60%);
-                }
-
-                /* The hero picture across the card. The shade goes by pixels, not percent, so the text is always on
-               the card's own colour and the picture shows where the text ends */
-                .hero {
-                    position: absolute;
-                    inset: 0;
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    object-position: 70% 40%;
-                    z-index: 0;
-                }
-
-                .shade {
-                    --shade-colour: var(--card-background-color, var(--ha-card-background, #fff));
-                    position: absolute;
-                    inset: 0;
-                    z-index: 1;
-                    background: linear-gradient(
-                        to right,
-                        var(--shade-colour) 0,
-                        var(--shade-colour) 200px,
-                        color-mix(in srgb, var(--shade-colour) 70%, transparent) 290px,
-                        transparent 400px
-                    );
-                }
-
-                .logo {
-                    position: absolute;
-                    z-index: 1;
-                    right: 14px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    height: 72%;
-                    max-width: 38%;
-                    object-fit: contain;
-                    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
-                    pointer-events: none;
-                }
-
-                /* The text keeps clear of the logo, which may take up to 38% of the card */
-                .big.with-logo .details {
-                    padding-right: calc(38cqw + 8px);
-                }
-
-                /* The game's name alone runs over the logo, to the card's own edge */
-                .big.with-logo .game {
-                    margin-right: calc(-38cqw - 8px);
-                }
-
-                /* Narrow: the logo would sit on the name, which says the same */
-                @container (max-width: 360px) {
-                    .logo {
-                        display: none;
-                    }
-                    .big.with-logo .details {
-                        padding-right: 0;
-                    }
-                    .big.with-logo .game {
-                        margin-right: 0;
-                    }
-                }
-
-                /* The Steam logo stands in for the picture when a player is in no game. */
-                /* The box is a div, because an inline svg has no size of its own to position by. */
-                .steam-game-default-bg {
-                    position: absolute;
-                    right: 20px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    /* Wider and taller than the drawing needs, with room at the right, so it never touches the edges. */
-                    height: 50%;
-                    width: min(50%, 190px);
-                    padding-right: 25px;
-                    box-sizing: border-box;
-                    opacity: 0.15;
-                    z-index: 0;
-                    pointer-events: none;
-                }
-
-                .steam-logo {
-                    display: block;
-                    width: 100%;
-                    height: 100%;
-                    fill: var(--primary-text-color);
-                }
-
-                /* Each state colours the ring, and the offline players are greyed out. */
-                .online {
-                    --ring: var(--steam-online);
-                }
-
-                .busy {
-                    --ring: var(--steam-busy);
-                }
-
-                .away {
-                    --ring: var(--steam-away);
-                }
-
-                .snooze {
-                    --ring: var(--steam-snooze);
-                }
-
-                .looking_to_play,
-                .looking_to_trade {
-                    --ring: var(--steam-looking);
-                }
-
-                .offline,
-                .unavailable {
-                    --ring: var(--steam-offline);
-                }
-
-                /* Last, so a player in a game is green whatever else Steam says they are, as in their group */
-                .ingame {
-                    --ring: var(--steam-ingame);
-                }
-
-                .offline .avatar,
-                .unavailable .avatar {
-                    filter: grayscale(1);
-                    opacity: 0.65;
-                }
-
-                .offline .name,
-                .unavailable .name {
-                    font-weight: 500;
-                    color: var(--secondary-text-color);
-                }
-
-                .not-found {
-                    background-color: var(--warning-color, #ffa726);
-                    color: var(--text-primary-color, #fff);
-                    border-radius: 8px;
-                    font-size: 14px;
-                    padding: 8px;
-                    overflow-wrap: anywhere;
-                }
-            `,
-      fadeStyles
-    ];
+    return [lookHeader, lookScroll, lookLine, cardStyles, fadeStyles];
   }
 };
 __decorateClass([
@@ -2423,13 +3194,25 @@ __decorateClass([
 ], SteamCardCompact.prototype, "failed", 2);
 __decorateClass([
   r5()
-], SteamCardCompact.prototype, "filled", 2);
+], SteamCardCompact.prototype, "narrow", 2);
 __decorateClass([
   r5()
-], SteamCardCompact.prototype, "spare", 2);
+], SteamCardCompact.prototype, "logoMark", 2);
 __decorateClass([
   r5()
-], SteamCardCompact.prototype, "oneARow", 2);
+], SteamCardCompact.prototype, "lineStage", 2);
+__decorateClass([
+  r5()
+], SteamCardCompact.prototype, "folds", 2);
+__decorateClass([
+  r5()
+], SteamCardCompact.prototype, "sliding", 2);
+__decorateClass([
+  r5()
+], SteamCardCompact.prototype, "tip", 2);
+__decorateClass([
+  r5()
+], SteamCardCompact.prototype, "tipAbove", 2);
 SteamCardCompact = __decorateClass([
   t3("steam-card-compact")
 ], SteamCardCompact);

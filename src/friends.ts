@@ -16,6 +16,8 @@ export interface Player {
     main?: string;
     hero?: string;
     logo?: string;
+    /** The game's portrait picture, 600 by 900, for a strip behind a player's avatar. */
+    capsule?: string;
     level?: string;
     lastOnline?: string;
 }
@@ -139,6 +141,7 @@ export function readPlayer(hass: HomeAssistant, entity: HassEntity): Player {
         main: image("main_capsule", "game_image_main"),
         hero: image("library_hero"),
         logo: image("library_logo"),
+        capsule: image("library_capsule"),
     };
 }
 
@@ -177,15 +180,6 @@ export function groupByStatus(players: Player[]): Record<string, Player[]> {
         (groups[inGame(player) ? "ingame" : statusOf(player)] ??= []).push(player);
     }
     return groups;
-}
-
-/** The list card shows two players per row when it is wide enough. */
-export function pairs<T>(items: T[]): T[][] {
-    const rows: T[][] = [];
-    for (let index = 0; index < items.length; index += 2) {
-        rows.push(items.slice(index, index + 2));
-    }
-    return rows;
 }
 
 export interface Elapsed {

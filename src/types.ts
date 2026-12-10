@@ -1,19 +1,29 @@
-import type { ScrollIndicatorConfig } from "./fade";
 import type { ActionConfig, LovelaceCardConfig } from "./hass";
-import type { RowStepConfig } from "./rows";
+import type { SizeConfig } from "./list-size";
 
-/** `player` is the big card of one player, `list` the list, `auto` the list unless one player is named. */
-type Layout = "auto" | "list" | "player";
+/**
+ * `list` lists the players, `player` is one player's own card, `line` a single row of either, and `auto` the list unless
+ * one player is named.
+ */
+export type Layout = "auto" | "list" | "player" | "line";
 
-export interface SteamCardCompactConfig extends LovelaceCardConfig, RowStepConfig, ScrollIndicatorConfig {
-    /** One player for the big card, or several for the list. Left out when auto_populate is on. */
+export interface SteamCardCompactConfig extends LovelaceCardConfig, SizeConfig {
+    /** One player for their own card or line, or several for the list. Left out when auto_populate is on. */
     entity?: string | string[];
     layout?: Layout;
     title?: string;
+    /** An icon in a disc before the list's title. */
+    icon?: string;
     /** Draws the game's picture behind the player. */
     game_background?: boolean;
     /** Lists every Steam player there is. */
     auto_populate?: boolean;
+    /** The groups of the list that start folded, by state. */
+    folded_groups?: string[];
+    /** Leaves the offline players out of the list. */
+    hide_offline?: boolean;
+    /** Hides the list's scrollbar, its room still kept. */
+    hide_scrollbar?: boolean;
     name_overrides?: NameOverride[];
     tap_action?: ActionConfig;
     hold_action?: ActionConfig;
