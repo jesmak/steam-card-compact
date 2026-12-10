@@ -61,6 +61,8 @@ describe("the visual editor", () => {
             "layout",
             "title",
             "icon",
+            "pills",
+            "pill_states",
             "folded_groups",
             "hide_offline",
             "list_rows",
@@ -87,6 +89,9 @@ describe("the visual editor", () => {
             "layout",
             "title",
             "icon",
+            "pills",
+            "pill_states",
+            "avatar_states",
             "game_background",
             "name_overrides",
         ]);
@@ -163,6 +168,9 @@ describe("the visual editor", () => {
             game_background: true,
             auto_populate: false,
             hide_offline: false,
+            pills: true,
+            pill_states: ["online", "ingame"],
+            avatar_states: ["ingame"],
             list_rows: 8,
             title: "",
             icon: "",
@@ -173,6 +181,31 @@ describe("the visual editor", () => {
             type: "custom:steam-card-compact",
             entity: ["sensor.steam_abc", "sensor.steam_def"],
         });
+    });
+
+    it("fills the defaults in after the card's own keys, so an option set in the form goes to the end of the YAML", async () => {
+        const keys = Object.keys(form(await editor({ title: "Mine" })).data);
+        expect(keys.slice(0, 3)).toEqual(["type", "entity", "title"]);
+        expect(keys).toContain("pill_states");
+    });
+
+    it("asks for the pills' states only while the pills are on", async () => {
+        expect(await names({ pills: false })).not.toContain("pill_states");
+        expect(await names({})).toContain("pill_states");
+    });
+
+    it("keeps pill states other than the defaults", async () => {
+        const element = await editor();
+        const changes = changesOf(element);
+        change(element, { type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], pill_states: ["ingame"] });
+        expect(changes[0].pill_states).toEqual(["ingame"]);
+    });
+
+    it("keeps a list of no avatar states, as it means no avatars", async () => {
+        const element = await editor({ layout: "line" });
+        const changes = changesOf(element);
+        change(element, { type: "custom:steam-card-compact", entity: ["sensor.steam_abc"], layout: "line", avatar_states: [] });
+        expect(changes[0].avatar_states).toEqual([]);
     });
 
     it("keeps chosen folded groups and a greatest height in the configuration", async () => {

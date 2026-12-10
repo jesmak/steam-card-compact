@@ -22,6 +22,12 @@ export interface SteamCardCompactConfig extends LovelaceCardConfig, SizeConfig {
     folded_groups?: string[];
     /** Leaves the offline players out of the list. */
     hide_offline?: boolean;
+    /** Pills in the list's header and on its line that count the players in some states. */
+    pills?: boolean;
+    /** The states the pills count, in `STATUSES` with `others` for everyone else. */
+    pill_states?: string[];
+    /** The states whose players the list's line shows as avatars. */
+    avatar_states?: string[];
     /** Hides the list's scrollbar, its room still kept. */
     hide_scrollbar?: boolean;
     name_overrides?: NameOverride[];

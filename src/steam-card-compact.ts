@@ -9,7 +9,19 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { GestureDetector, isTappable } from "./actions";
 import type { Gesture } from "./actions";
-import { CARD_VERSION, DEFAULT_LIST_ROWS, LAYOUTS, LIST_MIN_ROWS, STATUSES, STORE_URL, kindOf } from "./const";
+import {
+    CARD_VERSION,
+    DEFAULT_AVATAR_STATES,
+    DEFAULT_LIST_ROWS,
+    DEFAULT_PILL_STATES,
+    LAYOUTS,
+    LIST_MIN_ROWS,
+    OTHERS,
+    STATE_ICONS,
+    STATUSES,
+    STORE_URL,
+    kindOf,
+} from "./const";
 import type { Kind } from "./const";
 import "./editor";
 import { ScrollFade, fadeStyles } from "./fade";
@@ -20,7 +32,9 @@ import {
     elapsed,
     groupByStatus,
     inGame,
+    pillCounts,
     playTime,
+    playersIn,
     readPlayer,
     sortByName,
     statusOf,
@@ -99,6 +113,12 @@ const FOLDED_AVATARS = 5;
 /** How far the popup keeps from the card. */
 const TIP_GAP_PX = 6;
 
+/** A state's colour: the two looking states share one, and a player in no known state, or among the others, is grey. */
+function colourOf(state: string): string {
+    const name = state.startsWith("looking") ? "looking" : state === "unavailable" || state === OTHERS ? "offline" : state;
+    return `var(--steam-${name})`;
+}
+
 const px = (value: string | undefined): number => Number.parseFloat(value ?? "") || 0;
 
 /** How much taller the list gets once its groups have slid open or shut: nothing while none is sliding. */
@@ -109,7 +129,7 @@ function slideLeft(part: HTMLElement): number {
     }, 0);
 }
 
-/** What the list's header pill and line say: who is in a game, or else who is online. */
+/** The list's line's tone, and what a screen reader hears of it: who is in a game, or else who is online. */
 interface Summary {
     text: string;
     tone: "ingame" | "online" | "";
@@ -125,8 +145,11 @@ export class SteamCardCompact extends LitElement {
     @state() private narrow = false;
     /** Whether the Steam logo is the mark alone, as its word wouldn't clear the player's name and longest state. */
     @state() private logoMark = false;
-    /** How far the list's line has given way to fit: 0 every word, 1 without the game, 2 the avatars alone, then "+n". */
-    @state() private lineStage = 0;
+    /**
+     * How far the list's header or line has given way to fit: 0 everything, 1 without the pills that count nobody, 2 the
+     * pills' words gone, then on the line one more avatar into "+n" at each step.
+     */
+    @state() private fitStage = 0;
     /** The groups opened or shut by hand, by state, until the page is loaded again. */
     @state() private folds = new Map<string, boolean>();
     /** Whether a group is sliding open or shut, which hides the scrollbar's thumb, as it would change size on every frame. */
@@ -139,8 +162,8 @@ export class SteamCardCompact extends LitElement {
     private slideTimer?: number;
     private frame?: number;
     private observed?: Element;
-    /** What the list's line was fitted to: the players in a game and the card's width. */
-    private lineKey = "";
+    /** What the header or line was fitted to: the pills' counts, the avatars and the card's width. */
+    private fitKey = "";
     private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.measureSoon());
 
     constructor() {
@@ -178,8 +201,10 @@ export class SteamCardCompact extends LitElement {
             (config.icon != null && typeof config.icon !== "string") ||
             (config.hide_offline != null && typeof config.hide_offline !== "boolean") ||
             (config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean") ||
-            (config.folded_groups != null &&
-                (!Array.isArray(config.folded_groups) || config.folded_groups.some((status) => typeof status !== "string")));
+            (config.pills != null && typeof config.pills !== "boolean") ||
+            [config.folded_groups, config.pill_states, config.avatar_states].some(
+                (states) => states != null && (!Array.isArray(states) || states.some((status) => typeof status !== "string")),
+            );
         if (badTypes) {
             throw invalid();
         }
@@ -301,9 +326,10 @@ export class SteamCardCompact extends LitElement {
             if (kind === "player") {
                 this.fitLogo(card);
             } else if (kind === "list-line") {
-                this.fitLine(card);
+                this.fitRest(card);
                 this.placeTip(card);
             } else if (kind === "list") {
+                this.fitRest(card);
                 markBar(this, card.querySelector<HTMLElement>(".look-scroll"));
                 this.fillRows(card);
             }
@@ -348,31 +374,36 @@ export class SteamCardCompact extends LitElement {
     }
 
     /**
-     * The list's line gives way a step at a time until its rest fits: the game's name goes, then the words, then the last
-     * avatars become "+n". It starts over when the players in a game or the card's width change. The rest is aligned to
-     * its end, so what doesn't fit runs out past its start, which `scrollWidth` doesn't count.
+     * The header or the list's line gives way a step at a time while it doesn't fit: the pills that count nobody go, then
+     * the pills' words, then on the line the last avatars become "+n", and only then is the title cut short. It starts
+     * over when anything it measures changes: the kind, the language, the title, the pills, the avatars or the width.
      */
-    private fitLine(card: HTMLElement): void {
-        const key = `${this.playingIds().join()} ${card.clientWidth}`;
-        if (key !== this.lineKey) {
-            this.lineKey = key;
-            if (this.lineStage !== 0) {
-                this.lineStage = 0;
+    private fitRest(card: HTMLElement): void {
+        const players = this.players();
+        const avatars = this.kind() === "list-line" ? this.avatars(players) : [];
+        const shown = `${JSON.stringify(this.pillCounts(players))} ${avatars.map((player) => player.entity.entity_id).join()}`;
+        const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${shown} ${card.clientWidth}`;
+        if (key !== this.fitKey) {
+            this.fitKey = key;
+            if (this.fitStage !== 0) {
+                this.fitStage = 0;
                 return;
             }
         }
-        const rest = card.querySelector<HTMLElement>(".line-rest");
-        if (!rest) {
-            return;
+        if (!this.restFits(card) && this.fitStage < 2 + avatars.length) {
+            this.fitStage += 1;
         }
-        const start = rest.getBoundingClientRect().left;
-        const says = rest.querySelector<HTMLElement>(".says");
-        const fits =
-            [...rest.children].every((child) => child.getBoundingClientRect().left >= start - 0.5) &&
-            (!says || says.scrollWidth <= says.clientWidth + SLACK_PX);
-        if (!fits && this.lineStage < Math.max(2, this.playingIds().length)) {
-            this.lineStage += 1;
+    }
+
+    /** The header or the line fits while its title isn't cut short, measured by its text, as its box is cut to fit. */
+    private restFits(card: HTMLElement): boolean {
+        const title = card.querySelector<HTMLElement>(".look-title, .list-line .look-line-main");
+        if (!title) {
+            return true;
         }
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return range.getBoundingClientRect().width <= title.getBoundingClientRect().width + SLACK_PX;
     }
 
     /** The popup under the line, or over it where the window has no room below. */
@@ -450,12 +481,6 @@ export class SteamCardCompact extends LitElement {
         return sortByName(hass, found, this.config?.name_overrides);
     }
 
-    private playingIds(): string[] {
-        return this.players()
-            .filter(inGame)
-            .map((player) => player.entity.entity_id);
-    }
-
     private get gameBackground(): boolean {
         return this.config?.game_background !== false;
     }
@@ -510,19 +535,43 @@ export class SteamCardCompact extends LitElement {
         ]);
     }
 
-    /** The header, with no title and no icon left out altogether, its pill with it. */
+    /** The header, with no title and no icon left out altogether, its pills with it. */
     private header(players: Player[]): TemplateResult | typeof nothing {
         const title = this.listTitle();
         const icon = this.config?.icon;
         if (!title && !icon) {
             return nothing;
         }
-        const summary = this.summary(players);
         return html`<div class="look-header">
             ${icon ? html`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : nothing}
             <div class="look-title" title=${title}>${title}</div>
-            <span class="pill ${summary.tone}">${summary.text}</span>
+            ${this.pills(players)}
         </div>`;
+    }
+
+    private pillCounts(players: Player[]): Array<[string, number]> {
+        return this.config?.pills === false ? [] : pillCounts(players, this.config?.pill_states ?? DEFAULT_PILL_STATES);
+    }
+
+    /** The players the list's line shows as avatars, in the order of their states. */
+    private avatars(players: Player[]): Player[] {
+        return playersIn(players, this.config?.avatar_states ?? DEFAULT_AVATAR_STATES);
+    }
+
+    /** A pill for each state asked for, with its icon and count, and its words while they fit. */
+    private pills(players: Player[]): TemplateResult | typeof nothing {
+        const counts = this.pillCounts(players).filter(([, count]) => count > 0 || this.fitStage < 1);
+        if (counts.length === 0) {
+            return nothing;
+        }
+        return html`<span class="pills ${this.fitStage >= 2 ? "short" : ""}">
+            ${counts.map(([state, count]) => {
+                const words = this.text(`pills.${state}`, { count: String(count) });
+                return html`<span class="pill state-pill" style="--pill: ${colourOf(state)}" title=${words}>
+                    <ha-icon icon=${STATE_ICONS[state]}></ha-icon><span class="long">${words}</span><span class="short">${count}</span>
+                </span>`;
+            })}
+        </span>`;
     }
 
     private summary(players: Player[]): Summary {
@@ -677,37 +726,33 @@ export class SteamCardCompact extends LitElement {
     // ---- The list as a line ----
 
     private listLine(players: Player[]): TemplateResult {
-        const playing = players.filter(inGame);
         const summary = this.summary(players);
-        const stage = this.lineStage;
         const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
-        let rest: TemplateResult;
-        if (playing.length === 0) {
-            rest = html`<span class="line-rest"><span class="says">${summary.text}</span></span>`;
-        } else {
-            const games = new Set(playing.map((player) => player.game));
-            const words = stage === 0 && games.size === 1 ? `${summary.text} · ${playing[0].game}` : stage <= 1 ? summary.text : "";
-            const hidden = Math.max(0, stage - 2);
-            const shown = hidden > 0 ? playing.slice(0, playing.length - hidden - 1) : playing;
-            rest = html`<button
-                class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
-                aria-expanded=${this.tip === "pinned" ? "true" : "false"}
-                aria-label=${summary.text}
-                @pointerenter=${() => !this.tip && (this.tip = "shown")}
-                @pointerleave=${() => this.tip === "shown" && (this.tip = undefined)}
-                @focus=${(event: FocusEvent) => (event.target as HTMLElement).matches(":focus-visible") && !this.tip && (this.tip = "shown")}
-                @blur=${() => this.tip === "shown" && (this.tip = undefined)}
-                @click=${this.tipClick}
-            >
-                ${words ? html`<span class="says">${words}</span>` : nothing}
-                <span class="strips">${shown.map((player) => this.strip(player))}</span>
-                ${shown.length < playing.length ? html`<span class="more">+${playing.length - shown.length}</span>` : nothing}
-            </button>`;
-        }
+        const avatars = this.avatars(players);
+        const cut = Math.min(avatars.length, Math.max(0, this.fitStage - 2));
+        const shown = avatars.slice(0, avatars.length - cut);
+        const parts = html`${this.pills(players)}
+        ${shown.length > 0 ? html`<span class="strips">${shown.map((player) => this.strip(player))}</span>` : nothing}
+        ${cut > 0 ? html`<span class="more">+${cut}</span>` : nothing}`;
+        const rest =
+            avatars.length === 0
+                ? html`<span class="line-rest">${parts}</span>`
+                : html`<button
+                      class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
+                      aria-expanded=${this.tip === "pinned" ? "true" : "false"}
+                      aria-label=${summary.text}
+                      @pointerenter=${() => !this.tip && (this.tip = "shown")}
+                      @pointerleave=${() => this.tip === "shown" && (this.tip = undefined)}
+                      @focus=${(event: FocusEvent) => (event.target as HTMLElement).matches(":focus-visible") && !this.tip && (this.tip = "shown")}
+                      @blur=${() => this.tip === "shown" && (this.tip = undefined)}
+                      @click=${this.tipClick}
+                  >
+                      ${parts}
+                  </button>`;
         return html`<ha-card class="look-line list-line">
             <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
             <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
-            ${rest} ${playing.length > 0 ? this.tipBox(playing) : nothing}
+            ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : nothing}
         </ha-card>`;
     }
 
@@ -716,23 +761,31 @@ export class SteamCardCompact extends LitElement {
         return [player.hero, player.header].find((url) => url && !this.failed.has(url));
     }
 
-    /** A player in a game on the list's line: a strip of their game's portrait, the line's whole height, with their avatar on it. */
+    /**
+     * A player on the list's line: their avatar framed in their state's colour, and for a player in a game a strip of
+     * their game's portrait behind it, the line's whole height.
+     */
     private strip(player: Player): TemplateResult {
-        const art = [player.capsule, player.header].find((url) => url && !this.failed.has(url));
-        return html`<span class="strip">
+        const playing = inGame(player);
+        const state = playing ? "ingame" : statusOf(player);
+        const art = playing ? [player.capsule, player.header].find((url) => url && !this.failed.has(url)) : undefined;
+        return html`<span class="strip ${state}" style="--face: ${colourOf(state)}">
             ${this.gameBackground && art ? html`<img class="capsule" src=${art} alt="" @error=${() => this.fail(art)} />` : nothing}
             ${this.avatarImage(player, "face")}
         </span>`;
     }
 
-    /** The popup of the list's line: a block for each player in a game, with the game and how long it has been played. */
-    private tipBox(playing: Player[]): TemplateResult {
+    /**
+     * The popup of the list's line: a block for each player on it, with their game and how long it has been played, or
+     * what Steam says they are doing.
+     */
+    private tipBox(players: Player[]): TemplateResult {
         return html`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
-            ${playing.map(
+            ${players.map(
                 (player) =>
                     html`<div class="tip-block">
                         <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
-                        ${this.gameLine(player, true)}
+                        ${inGame(player) ? this.gameLine(player, true) : html`<div class="tip-state">${this.stateText(player)}</div>`}
                     </div>`,
             )}
         </div>`;
@@ -819,7 +872,7 @@ export class SteamCardCompact extends LitElement {
             const label = this.text("statuses.ingame");
             return time ? `${label} · ${this.duration(time).replaceAll(" ", "\u00a0")}` : label;
         }
-        return player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
+        return (player.entity.state === "offline" && this.lastSeen(player)) || this.text(`statuses.${statusOf(player)}`);
     }
 
     /**

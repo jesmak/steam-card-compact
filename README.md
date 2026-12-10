@@ -49,10 +49,13 @@ the options of the layout chosen. The options can also be written by hand, and t
 | `entity`            | string or list | The player's sensor, or a list of them. Needed unless `auto_populate` is on                                                                                                                                                                         |                                   |
 | `auto_populate`     | boolean        | Show every Steam player there is instead of naming them                                                                                                                                                                                             | `false`                           |
 | `layout`            | string         | `list`, `player` for one player's own card, `line` for either as a single line ([Layouts](#layouts)), or `auto`, which draws one player's own card when one is named as a string and the list otherwise                                             | `auto`                            |
-| `title`             | string         | The list's title. A space leaves it out, and with no `icon` either the list has no header, its pill included                                                                                                                                        | Steam friends, translated         |
+| `title`             | string         | The list's title. A space leaves it out, and with no `icon` either the list has no header, its pills included                                                                                                                                       | Steam friends, translated         |
 | `icon`              | string         | An icon before the list's title, or on the list's line in place of the Steam logo                                                                                                                                                                   | none, or the Steam logo on a line |
 | `folded_groups`     | list           | The groups that start folded, by their states, which are `ingame`, `online`, `busy`, `looking_to_play`, `looking_to_trade`, `away`, `snooze`, `offline` and `unavailable`. A tap on a group's name opens or folds it until the page is loaded again | none                              |
 | `hide_offline`      | boolean        | Leaves the offline players out of the list                                                                                                                                                                                                          | `false`                           |
+| `pills`             | boolean        | Pills in the list's header and on the list's line that count the players in the states of `pill_states`                                                                                                                                             | `true`                            |
+| `pill_states`       | list           | The states the pills count, by the names `folded_groups` takes, and `others` for the players in none of them                                                                                                                                        | `ingame`, `online`                |
+| `avatar_states`     | list           | The states whose players the list's line shows as avatars, those in a game first. An empty list shows none                                                                                                                                          | `ingame`                          |
 | `list_rows`         | number         | The list's greatest height in rows of a sections view, 1 or more, while the card's height follows its content ([Sizes](#sizes)). A longer list scrolls                                                                                              | `8`                               |
 | `game_background`   | boolean        | Draw the game's picture behind a player in a game, and the Steam logo behind one who isn't on their own card                                                                                                                                        | `true`                            |
 | `name_overrides`    | list           | Names to show instead of the players' own, each an `entity` and the `name` to show for it                                                                                                                                                           | none                              |
@@ -88,18 +91,22 @@ the avatar.
 
 ### Layouts
 
-- **The list** has a header with its title and a pill that says how many are in a game, or when nobody is, how many
-  are online. Under it each state is a group of its own, with its name and count. A tap on the name folds the group to
+- **The list** has a header with its title and its pills, each with a state's icon, its count and its name in the
+  state's colour. Under it each state is a group of its own, with its name and count. A tap on the name folds the group to
   a row of the avatars of its first five players, and another opens it. Which groups start folded is up to `folded_groups`.
 - **One player's own card** has the game's wide picture behind them, darkened under the text, and the game's logo at the
   right. A game without such a picture gets its smaller picture, dimmed. When a player is in no game, the Steam logo
   stands in, the whole word where it clears the player's name and state and the mark alone where it doesn't.
 - **A player's line** has their avatar and name, and at its end the game and how long it has been played, or the
   state, or when they were last seen.
-- **The list's line** has its title and, at its end, how many are in a game and the game when they share one. Each
-  player in a game has a narrow strip of the game's picture with their avatar on it. Where the line is short of room,
-  the game goes first, then the words, and then the last strips give way to a count. Hovering or tapping the strips
-  shows who plays what, and for how long. When nobody is in a game, it says how many are online.
+- **The list's line** has its title and, at its end, its pills and the avatars of the players in `avatar_states`,
+  those in a game first, each framed in the colour of their state. A player in a game has a narrow strip of the game's
+  picture behind their avatar. Hovering or tapping the avatars shows each player's game and how long it has been
+  played, or what they are doing.
+
+Where the header or the line is short of room, the pills that count nobody go first, then the pills' names, leaving
+their icons and counts. On the line the last avatars then give way to a count, and only after that is the title cut
+short.
 
 Every text keeps to one line, cut short with an ellipsis where it is longer, with the whole of it in a tooltip. A game's
 play time goes before its name is cut short.
@@ -157,6 +164,21 @@ auto_populate: true
 layout: line
 ```
 
+Everyone on one line with the faces of those in a game or online, and a pill for the rest:
+
+```yaml
+type: custom:steam-card-compact
+auto_populate: true
+layout: line
+pill_states:
+  - ingame
+  - online
+  - others
+avatar_states:
+  - ingame
+  - online
+```
+
 One player's own card, opening Steam's page for them on a tap:
 
 ```yaml
@@ -184,8 +206,8 @@ removed. So does one player's own card, which never used them.
 - **`scroll_indicator: fade`** becomes `hide_scrollbar: true`. The other two values have nothing in their place, as the
   list now always fades its edge and shows its scrollbar.
 
-The list's groups are panels that fold, and its title has a pill beside it. A list without a title and an icon has no
-header at all. Every text keeps to one line rather than wrapping.
+The list's groups are panels that fold. The header and the list's line count players in the pills of `pill_states`
+instead of a text. A list without a title and an icon has no header at all. Every text keeps to one line rather than wrapping.
 
 ## Data
 

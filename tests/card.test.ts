@@ -90,10 +90,10 @@ function shadow(element: SteamCardCompact): ShadowRoot {
 /** The card's private parts that measure, called directly, as happy-dom lays nothing out and draws no frames. */
 type Measured = {
     fillRows(card: HTMLElement): void;
-    fitLine(card: HTMLElement): void;
+    fitRest(card: HTMLElement): void;
     fitLogo(card: HTMLElement): void;
     fitGames(): void;
-    lineStage: number;
+    fitStage: number;
 };
 const inside = (element: SteamCardCompact) => element as unknown as Measured;
 const haCard = (element: SteamCardCompact) => shadow(element).querySelector<HTMLElement>("ha-card")!;
@@ -159,26 +159,52 @@ describe("the list", () => {
         const one = hass(player("sensor.steam_abc"));
         const bare = shadow(await card(one, { entity: ["sensor.steam_abc"], title: " " }));
         expect(bare.querySelector(".look-header")).toBeNull();
-        expect(bare.querySelector(":scope ha-card > .pill")).toBeNull();
+        expect(bare.querySelector(".state-pill")).toBeNull();
 
         const icon = shadow(await card(one, { entity: ["sensor.steam_abc"], title: " ", icon: "mdi:pistol" }));
         expect(icon.querySelector(".look-header .look-disc ha-icon")?.getAttribute("icon")).toBe("mdi:pistol");
-        expect(icon.querySelector(".look-header .pill")).not.toBeNull();
+        expect(icon.querySelector(".look-header .state-pill")).not.toBeNull();
     });
 
-    it("says in its pill how many are in a game, or else how many of them are online", async () => {
-        const pill = async (...players: HassEntity[]) => {
-            const root = shadow(await card(hass(...players), { entity: players.map((one) => one.entity_id) }));
-            const node = root.querySelector(".look-header .pill")!;
-            return [node.textContent?.trim(), node.className.replace("pill", "").trim()];
+    it("counts the players of the states asked for in its pills, in their states' colours, the others last", async () => {
+        const pills = async (config: Partial<SteamCardCompactConfig>, ...players: HassEntity[]) => {
+            const root = shadow(await card(hass(...players), { entity: players.map((one) => one.entity_id), ...config }));
+            return [...root.querySelectorAll(".look-header .state-pill")].map((node) => [
+                node.querySelector(".long")?.textContent,
+                node.getAttribute("style"),
+            ]);
         };
         const gaming = player("sensor.steam_a", { game: "Factorio" });
         const online = player("sensor.steam_b");
         const away = player("sensor.steam_c", { state: "away" });
         const offline = player("sensor.steam_d", { state: "offline" });
-        expect(await pill(gaming, online, offline)).toEqual(["1 in game", "ingame"]);
-        expect(await pill(online, away, offline)).toEqual(["2/3 online", "online"]);
-        expect(await pill(offline)).toEqual(["0/1 online", ""]);
+        expect(await pills({}, gaming, online, away, offline)).toEqual([
+            ["1 in game", "--pill: var(--steam-ingame)"],
+            ["1 online", "--pill: var(--steam-online)"],
+        ]);
+        expect(await pills({ pill_states: ["others", "away"] }, gaming, online, away, offline)).toEqual([
+            ["1 away", "--pill: var(--steam-away)"],
+            ["3 in other states", "--pill: var(--steam-offline)"],
+        ]);
+        expect(await pills({ pills: false }, gaming, online)).toEqual([]);
+    });
+
+    it("gives way in its header while the title is cut short: the empty pills go, then the pills' words", async () => {
+        const element = await card(hass(player("sensor.steam_a", { game: "Factorio" })), { entity: ["sensor.steam_a"] });
+        const text = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ width: 120 } as DOMRect);
+        const step = async () => {
+            const title = shadow(element).querySelector<HTMLElement>(".look-title")!;
+            title.getBoundingClientRect = () => ({ width: 100 }) as DOMRect;
+            inside(element).fitRest(haCard(element));
+            await element.updateComplete;
+            const root = shadow(element);
+            return [root.querySelectorAll(".state-pill").length, root.querySelector(".pills")?.classList.contains("short")];
+        };
+        expect([shadow(element).querySelectorAll(".state-pill").length]).toEqual([2]);
+        expect(await step()).toEqual([1, false]);
+        expect(await step()).toEqual([1, true]);
+        expect(await step()).toEqual([1, true]);
+        text.mockRestore();
     });
 
     it("uses the names the configuration gives", async () => {
@@ -292,7 +318,9 @@ describe("a group of the list", () => {
     it("leaves the offline players out altogether when they are hidden", async () => {
         const root = shadow(await card(state, { ...list, hide_offline: true }));
         expect(groupsOf(root)).toEqual(["In game"]);
-        expect(root.querySelector(".look-header .pill")?.textContent).toBe("1 in game");
+        expect(root.querySelector(".look-header .state-pill .long")?.textContent).toBe("1 in game");
+        const counted = shadow(await card(state, { ...list, hide_offline: true, pill_states: ["offline"] }));
+        expect(counted.querySelector(".look-header .state-pill .long")?.textContent).toBe("2 offline");
     });
 });
 
@@ -528,65 +556,113 @@ describe("the list's line", () => {
     const line = { entity: names.map((name) => `sensor.steam_${name}`), layout: "line", title: "CS" } as Partial<SteamCardCompactConfig>;
     const rest = (root: ShadowRoot) => root.querySelector<HTMLElement>(".line-rest")!;
 
-    it("says how many are online in the state's colour where nobody is in a game", async () => {
+    it("counts the players in its pills, the empty ones too, and has no avatars where nobody is in a game", async () => {
         const root = shadow(await card(crowd([]), line));
         expect(root.querySelector(".look-line-main")?.textContent).toBe("CS");
         expect(rest(root).tagName).toBe("SPAN");
-        expect(rest(root).textContent?.trim()).toBe("0/4 online");
+        expect([...rest(root).querySelectorAll(".state-pill .long")].map((node) => node.textContent)).toEqual(["0 in game", "0 online"]);
+        expect(root.querySelector(".strip")).toBeNull();
         expect(root.querySelector(".look-disc")?.getAttribute("style")).toBe("");
         expect(root.querySelector(".look-disc ha-icon")?.getAttribute("icon")).toBe("mdi:steam");
     });
 
-    it("shows who is in a game as strips of the game's portrait with their avatars, and the game when they share one", async () => {
-        const root = shadow(await card(crowd(["Factorio", "Factorio"]), line));
-        expect(rest(root).querySelector(".says")?.textContent).toBe("2 in game · Factorio");
-        expect([...root.querySelectorAll(".strip img.capsule")].map((img) => img.getAttribute("src"))).toEqual([
-            "/capsule-a",
-            "/capsule-b",
+    it("shows the players of the states asked for as avatars, those in a game first on their game's portrait", async () => {
+        const avatars = async (config: Partial<SteamCardCompactConfig>) =>
+            [
+                ...shadow(await card(crowd([undefined!, "Factorio", undefined!, "Doom"]), { ...line, ...config })).querySelectorAll(
+                    ".strip",
+                ),
+            ].map((strip) => [strip.className, strip.querySelector("img.capsule")?.getAttribute("src"), strip.getAttribute("style")]);
+        expect(await avatars({})).toEqual([
+            ["strip ingame", "/capsule-b", "--face: var(--steam-ingame)"],
+            ["strip ingame", "/capsule-d", "--face: var(--steam-ingame)"],
         ]);
-        expect(root.querySelectorAll(".strip .face")).toHaveLength(2);
-        expect(root.querySelector(".look-disc")?.getAttribute("style")).toBe("--look-state: var(--steam-ingame)");
+        expect((await avatars({ avatar_states: ["offline", "ingame"] })).map(([name]) => name)).toEqual([
+            "strip ingame",
+            "strip ingame",
+            "strip offline",
+            "strip offline",
+        ]);
+        expect(await avatars({ avatar_states: [] })).toEqual([]);
     });
 
-    it("gives way where it doesn't fit: the game first, then the words, then the last avatars become a count", async () => {
+    it("gives way where it doesn't fit: the empty pills, then the pills' words, then the last avatars become a count", async () => {
         const element = await card(crowd(["Factorio", "Factorio", "Factorio"]), line);
         const at = async (stage: number) => {
-            inside(element).lineStage = stage;
+            inside(element).fitStage = stage;
             await element.updateComplete;
             const root = shadow(element);
             return [
-                rest(root).querySelector(".says")?.textContent,
+                root.querySelectorAll(".state-pill").length,
+                root.querySelector(".pills")?.classList.contains("short"),
                 root.querySelectorAll(".strip").length,
                 root.querySelector(".more")?.textContent,
             ];
         };
-        expect(await at(0)).toEqual(["3 in game · Factorio", 3, undefined]);
-        expect(await at(1)).toEqual(["3 in game", 3, undefined]);
-        expect(await at(2)).toEqual([undefined, 3, undefined]);
-        expect(await at(3)).toEqual([undefined, 1, "+2"]);
+        expect(await at(0)).toEqual([2, false, 3, undefined]);
+        expect(await at(1)).toEqual([1, false, 3, undefined]);
+        expect(await at(2)).toEqual([1, true, 3, undefined]);
+        expect(await at(3)).toEqual([1, true, 2, "+1"]);
+        expect(await at(5)).toEqual([1, true, 0, "+3"]);
     });
 
-    it("steps on while its rest runs out past its start, and starts over when the players in a game change", async () => {
+    it("steps on while its title is cut short, and starts over when anything it measures changes", async () => {
         const element = await card(crowd(["Factorio", "Doom"]), line);
         const box = haCard(element);
-        const left = (node: Element, value: number) => (node.getBoundingClientRect = () => ({ left: value }) as DOMRect);
-        const lay = (overflow: boolean) => {
-            const part = rest(shadow(element));
-            left(part, 100);
-            [...part.children].forEach((child, index) => left(child, overflow && index === 0 ? 90 : 120));
+        let width = 300;
+        Object.defineProperty(box, "clientWidth", { configurable: true, get: () => width });
+        const text = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ width: 120 } as DOMRect);
+        const fit = async (room: number) => {
+            shadow(element).querySelector<HTMLElement>(".look-line-main")!.getBoundingClientRect = () => ({ width: room }) as DOMRect;
+            inside(element).fitRest(haCard(element));
+            await element.updateComplete;
+            return inside(element).fitStage;
         };
-        lay(true);
-        inside(element).fitLine(box);
-        await element.updateComplete;
-        expect(inside(element).lineStage).toBe(1);
-        lay(false);
-        inside(element).fitLine(box);
-        expect(inside(element).lineStage).toBe(1);
+        const cramped = async () => {
+            inside(element).fitStage = 2;
+            await fit(100);
+            await fit(100);
+        };
+        expect(await fit(100)).toBe(1);
+        expect(await fit(120)).toBe(1);
 
-        element.hass = crowd(["Factorio"]);
+        await cramped();
+        element.hass = crowd(["Factorio", undefined!, "Doom"]);
         await element.updateComplete;
-        inside(element).fitLine(box);
-        expect(inside(element).lineStage).toBe(0);
+        expect(await fit(120)).toBe(0);
+
+        await cramped();
+        width = 320;
+        expect(await fit(120)).toBe(0);
+
+        await cramped();
+        element.setConfig(configOf({ ...line, title: "Mates" }));
+        await element.updateComplete;
+        Object.defineProperty(haCard(element), "clientWidth", { configurable: true, get: () => width });
+        expect(await fit(120)).toBe(0);
+        text.mockRestore();
+    });
+
+    it("moves every avatar into its count at the most, and steps no further", async () => {
+        const element = await card(crowd(["Factorio", "Doom", "Quake"]), line);
+        const text = vi.spyOn(Range.prototype, "getBoundingClientRect").mockReturnValue({ width: 120 } as DOMRect);
+        for (let step = 0; step < 8; step++) {
+            shadow(element).querySelector<HTMLElement>(".look-line-main")!.getBoundingClientRect = () => ({ width: 50 }) as DOMRect;
+            inside(element).fitRest(haCard(element));
+            await element.updateComplete;
+        }
+        expect(inside(element).fitStage).toBe(5);
+        expect(shadow(element).querySelectorAll(".strip")).toHaveLength(0);
+        expect(shadow(element).querySelector(".more")?.textContent).toBe("+3");
+        text.mockRestore();
+    });
+
+    it("lists in its popup every player it shows, with what Steam says of those in no game", async () => {
+        const element = await card(crowd(["Factorio"]), { ...line, avatar_states: ["ingame", "offline"] });
+        const blocks = [...shadow(element).querySelectorAll(".tip .tip-block")];
+        expect(blocks).toHaveLength(4);
+        expect(blocks[0].querySelector(".game-name")?.textContent).toBe("Factorio");
+        expect(blocks.slice(1).map((block) => block.querySelector(".tip-state")?.textContent)).toEqual(["Offline", "Offline", "Offline"]);
     });
 
     it("lists who plays what in a popup that a hover shows and a click pins, until a click elsewhere", async () => {

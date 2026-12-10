@@ -7,7 +7,7 @@ import { LitElement, html, nothing } from "lit";
 import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { DEFAULT_LIST_ROWS, STATUSES, kindOf } from "./const";
+import { DEFAULT_AVATAR_STATES, DEFAULT_LIST_ROWS, DEFAULT_PILL_STATES, OTHERS, STATUSES, kindOf } from "./const";
 import type { HomeAssistant } from "./hass";
 import { steamPlayers } from "./friends";
 import { heightStyle } from "./list-size";
@@ -18,7 +18,14 @@ interface SchemaEntry {
     name: string;
 }
 
-const DEFAULTS: Record<string, unknown> = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false };
+const DEFAULTS: Record<string, unknown> = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false, pills: true };
+
+/** The lists of states that are left out of the configuration while they are the defaults, whatever their order. */
+const DEFAULT_STATES = { pill_states: DEFAULT_PILL_STATES, avatar_states: DEFAULT_AVATAR_STATES };
+
+function states(values: readonly string[], text: (key: string) => string) {
+    return { select: { multiple: true, mode: "list", options: values.map((value) => ({ value, label: text(`statuses.${value}`) })) } };
+}
 
 function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key: string) => string) {
     // The Steam players there are, so the pickers offer them and nothing else
@@ -51,20 +58,14 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
             ? [
                   { name: "title", selector: { text: {} } },
                   { name: "icon", selector: { icon: {} } },
+                  { name: "pills", selector: { boolean: {} } },
+                  ...(config.pills === false ? [] : [{ name: "pill_states", selector: states([...STATUSES, OTHERS], text) }]),
               ]
             : []),
+        ...(kind === "list-line" ? [{ name: "avatar_states", selector: states(STATUSES, text) }] : []),
         ...(kind === "list"
             ? [
-                  {
-                      name: "folded_groups",
-                      selector: {
-                          select: {
-                              multiple: true,
-                              mode: "list",
-                              options: STATUSES.map((status) => ({ value: status, label: text(`statuses.${status}`) })),
-                          },
-                      },
-                  },
+                  { name: "folded_groups", selector: states(STATUSES, text) },
                   { name: "hide_offline", selector: { boolean: {} } },
                   ...(held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]),
               ]
@@ -124,13 +125,22 @@ export class SteamCardCompactEditor extends LitElement {
         return html`
             <ha-form
                 .hass=${this.hass}
-                .data=${{ ...DEFAULTS, list_rows: DEFAULT_LIST_ROWS, ...this.config, entity }}
+                .data=${this.data(entity)}
                 .schema=${schema(this.hass, this.config, (key) => this.text(key))}
                 .computeLabel=${(entry: SchemaEntry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry: SchemaEntry) => this.helper(entry.name)}
                 @value-changed=${this.valueChanged}
             ></ha-form>
         `;
+    }
+
+    /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
+    private data(entity: string[] | undefined): Record<string, unknown> {
+        const data: Record<string, unknown> = { ...this.config, entity };
+        for (const [key, value] of Object.entries({ ...DEFAULTS, ...DEFAULT_STATES, list_rows: DEFAULT_LIST_ROWS })) {
+            data[key] ??= value;
+        }
+        return data;
     }
 
     private valueChanged(event: CustomEvent<{ value: SteamCardCompactConfig }>): void {
@@ -162,9 +172,16 @@ export class SteamCardCompactEditor extends LitElement {
                 delete config[key];
             }
         }
-        // The defaults are shown in the form but left out of the configuration, so it stays short.
+        // The defaults are shown in the form but left out of the configuration, so it stays short. A list of no states is
+        // kept, as it means none.
         for (const [key, value] of Object.entries(DEFAULTS)) {
             if (config[key] === value) {
+                delete config[key];
+            }
+        }
+        for (const [key, value] of Object.entries(DEFAULT_STATES)) {
+            const chosen = config[key];
+            if (Array.isArray(chosen) && chosen.length === value.length && value.every((status) => chosen.includes(status))) {
                 delete config[key];
             }
         }

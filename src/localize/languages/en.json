@@ -28,7 +28,20 @@
         "looking_to_play": "Looking to play",
         "looking_to_trade": "Looking to trade",
         "offline": "Offline",
-        "unavailable": "Unavailable"
+        "unavailable": "Unavailable",
+        "others": "Others"
+    },
+    "pills": {
+        "ingame": "{count} in game",
+        "online": "{count} online",
+        "busy": "{count} busy",
+        "away": "{count} away",
+        "snooze": "{count} snoozing",
+        "looking_to_play": "{count} looking to play",
+        "looking_to_trade": "{count} looking to trade",
+        "offline": "{count} offline",
+        "unavailable": "{count} unavailable",
+        "others": "{count} in other states"
     },
     "time_units": {
         "minutes": "min",
@@ -59,6 +72,12 @@
         "folded_groups": "Folded groups",
         "folded_groups_helper": "The groups that start folded. Tapping a group's name opens and folds it.",
         "hide_offline": "Hide offline players",
+        "pills": "State pills",
+        "pills_helper": "Pills that tell how many players are in each state",
+        "pill_states": "States shown as pills",
+        "pill_states_helper": "Others includes every player who isn't in the other chosen states. Where room is short, the pills that count nobody go first, then the pills' words.",
+        "avatar_states": "States shown as avatars",
+        "avatar_states_helper": "The line shows as many of these players as fit, those in a game first",
         "list_rows": "Greatest height of the list, in rows",
         "list_rows_helper": "The rows are those of a sections view. Meant for a card whose height adjusts by itself. With this you can limit how tall the card gets.",
         "game_background": "Game picture",

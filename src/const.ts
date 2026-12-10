@@ -18,6 +18,29 @@ export const STATUSES = [
     "unavailable",
 ] as const;
 
+/** A pill for everyone in none of the states the other pills count. */
+export const OTHERS = "others";
+
+/** What the list's pills count when the configuration doesn't say, which is what its status text said before them. */
+export const DEFAULT_PILL_STATES = ["ingame", "online"];
+
+/** Whose avatars the list's line shows when the configuration doesn't say. */
+export const DEFAULT_AVATAR_STATES = ["ingame"];
+
+/** Each state's icon on its pill. */
+export const STATE_ICONS: Record<string, string> = {
+    ingame: "mdi:gamepad-variant",
+    online: "mdi:account",
+    busy: "mdi:minus-circle",
+    looking_to_play: "mdi:account-search",
+    looking_to_trade: "mdi:swap-horizontal",
+    away: "mdi:clock-outline",
+    snooze: "mdi:sleep",
+    offline: "mdi:account-off",
+    unavailable: "mdi:help-circle-outline",
+    [OTHERS]: "mdi:account-multiple",
+};
+
 export const LAYOUTS: Layout[] = ["auto", "list", "player", "line"];
 
 export const STEAM_PREFIX = "sensor.steam_";
