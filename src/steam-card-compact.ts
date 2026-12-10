@@ -273,6 +273,8 @@ export class SteamCardCompact extends LitElement {
         super.disconnectedCallback();
         clearInterval(this.timer);
         window.clearTimeout(this.slideTimer);
+        // A fold that was sliding ends no slide while the card is off the page.
+        this.sliding = false;
         this.gestures.forEach((detector) => detector.dispose());
         this.gestures.clear();
         this.resizes?.disconnect();
