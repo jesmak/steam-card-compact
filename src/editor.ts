@@ -1,6 +1,6 @@
 /**
- * The card's visual editor: the players and the layout first, then what the layout uses, the names to show instead of
- * the players' own, and what a tap, a hold and a double tap do. Options of another layout stay in the YAML, unread, so
+ * The card's visual editor: the layout first, then the list's title and icon, the players, what the layout shows, the
+ * names to show instead of the players' own, the list's greatest height, and what a tap, a hold and a double tap do. Options of another layout stay in the YAML, unread, so
  * switching back brings them back. Home Assistant provides ha-form and the selectors.
  */
 import { LitElement, html, nothing } from "lit";
@@ -8,6 +8,7 @@ import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { DEFAULT_AVATAR_STATES, DEFAULT_LIST_ROWS, DEFAULT_PILL_STATES, OTHERS, STATUSES, kindOf } from "./const";
+import { editorHelperStyle, helperOf, interactionsSection, layoutField, listRowsField } from "./editor-parts";
 import type { HomeAssistant } from "./hass";
 import { steamPlayers } from "./friends";
 import { heightStyle } from "./list-size";
@@ -27,13 +28,20 @@ function states(values: readonly string[], text: (key: string) => string) {
     return { select: { multiple: true, mode: "list", options: values.map((value) => ({ value, label: text(`statuses.${value}`) })) } };
 }
 
-function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key: string) => string) {
+function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key: string) => string): Record<string, unknown>[] {
     // The Steam players there are, so the pickers offer them and nothing else
     const players = steamPlayers(hass);
     const kind = kindOf(config);
     const listed = kind === "list" || kind === "list-line";
     const held = heightStyle(config, "grid") !== "";
     return [
+        layoutField(["auto", "list", "player", "line"], text),
+        ...(listed
+            ? [
+                  { name: "title", selector: { text: {} } },
+                  { name: "icon", selector: { icon: {} } },
+              ]
+            : []),
         ...(config.auto_populate === true
             ? []
             : [
@@ -44,20 +52,8 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
                   },
               ]),
         { name: "auto_populate", selector: { boolean: {} } },
-        {
-            name: "layout",
-            required: true,
-            selector: {
-                select: {
-                    mode: "dropdown",
-                    options: ["auto", "list", "player", "line"].map((value) => ({ value, label: text(`editor.layout_${value}`) })),
-                },
-            },
-        },
         ...(listed
             ? [
-                  { name: "title", selector: { text: {} } },
-                  { name: "icon", selector: { icon: {} } },
                   { name: "pills", selector: { boolean: {} } },
                   ...(config.pills === false ? [] : [{ name: "pill_states", selector: states([...STATUSES, OTHERS], text) }]),
               ]
@@ -67,7 +63,6 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
             ? [
                   { name: "folded_groups", selector: states(STATUSES, text) },
                   { name: "hide_offline", selector: { boolean: {} } },
-                  ...(held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]),
               ]
             : []),
         { name: "game_background", selector: { boolean: {} } },
@@ -89,21 +84,9 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
                 },
             },
         },
+        ...(kind === "list" ? listRowsField(held) : []),
         // The list's line opens no player, so it has nothing to tap.
-        ...(kind === "list-line"
-            ? []
-            : [
-                  {
-                      type: "expandable",
-                      name: "interactions",
-                      flatten: true,
-                      schema: [
-                          { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
-                          { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
-                          { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } },
-                      ],
-                  },
-              ]),
+        ...(kind === "list-line" ? [] : [interactionsSection()]),
     ];
 }
 
@@ -111,6 +94,8 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
 export class SteamCardCompactEditor extends LitElement {
     @property({ attribute: false }) public hass?: HomeAssistant;
     @state() private config: SteamCardCompactConfig = { type: "custom:steam-card-compact" };
+
+    static styles = editorHelperStyle;
 
     public setConfig(config: SteamCardCompactConfig): void {
         this.config = { ...config };
@@ -122,16 +107,21 @@ export class SteamCardCompactEditor extends LitElement {
         }
         // One player named in YAML is a string; the picker works with a list.
         const entity = typeof this.config.entity === "string" ? [this.config.entity] : this.config.entity;
-        return html`
-            <ha-form
+        // Two forms, so that the name overrides' helper, which Home Assistant's list of objects doesn't show, sits under them.
+        const fields = schema(this.hass, this.config, (key) => this.text(key));
+        const split = fields.findIndex((field) => field.name === "name_overrides") + 1;
+        const form = (part: typeof fields) =>
+            html`<ha-form
                 .hass=${this.hass}
                 .data=${this.data(entity)}
-                .schema=${schema(this.hass, this.config, (key) => this.text(key))}
+                .schema=${part}
                 .computeLabel=${(entry: SchemaEntry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry: SchemaEntry) => this.helper(entry.name)}
                 @value-changed=${this.valueChanged}
-            ></ha-form>
-        `;
+            ></ha-form>`;
+        return html`${form(fields.slice(0, split))}
+            <p class="editor-helper">${this.text("editor.name_overrides_helper")}</p>
+            ${split < fields.length ? form(fields.slice(split)) : nothing}`;
     }
 
     /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
@@ -194,9 +184,7 @@ export class SteamCardCompactEditor extends LitElement {
     }
 
     private helper(name: string): string | undefined {
-        const key = `editor.${name}_helper`;
-        const helper = translate(this.language(), key);
-        return helper === key ? undefined : helper;
+        return helperOf((key) => this.text(key), name);
     }
 
     private language(): string {

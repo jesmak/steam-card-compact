@@ -52,22 +52,26 @@ beforeEach(() => {
 });
 
 describe("the visual editor", () => {
-    const names = async (config: Partial<SteamCardCompactConfig>) => form(await editor(config)).schema.map((entry) => entry.name);
+    // The editor's fields, across both of its forms.
+    const names = async (config: Partial<SteamCardCompactConfig>) =>
+        [...(await editor(config)).shadowRoot!.querySelectorAll("ha-form")].flatMap((found) =>
+            (found as unknown as { schema: Array<Record<string, unknown>> }).schema.map((entry) => entry.name),
+        );
 
     it("asks the list for its title, icon, folded groups, offline players and greatest height", async () => {
         expect(await names({})).toEqual([
-            "entity",
-            "auto_populate",
             "layout",
             "title",
             "icon",
+            "entity",
+            "auto_populate",
             "pills",
             "pill_states",
             "folded_groups",
             "hide_offline",
-            "list_rows",
             "game_background",
             "name_overrides",
+            "list_rows",
             "interactions",
         ]);
     });
@@ -77,18 +81,18 @@ describe("the visual editor", () => {
     });
 
     it("asks one player's card and line nothing of the list's", async () => {
-        const own = ["entity", "auto_populate", "layout", "game_background", "name_overrides", "interactions"];
+        const own = ["layout", "entity", "auto_populate", "game_background", "name_overrides", "interactions"];
         expect(await names({ entity: "sensor.steam_abc" })).toEqual(own);
         expect(await names({ entity: "sensor.steam_abc", layout: "line" })).toEqual(own);
     });
 
     it("asks the list's line for its title and icon, and no actions, as it has no player to tap", async () => {
         expect(await names({ layout: "line" })).toEqual([
-            "entity",
-            "auto_populate",
             "layout",
             "title",
             "icon",
+            "entity",
+            "auto_populate",
             "pills",
             "pill_states",
             "avatar_states",
@@ -118,7 +122,7 @@ describe("the visual editor", () => {
     });
 
     it("offers the Steam players and nothing else", async () => {
-        const [entity] = form(await editor()).schema;
+        const entity = form(await editor()).schema.find((entry) => entry.name === "entity")!;
         expect(entity.selector).toEqual({
             entity: {
                 multiple: true,
