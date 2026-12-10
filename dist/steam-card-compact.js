@@ -705,6 +705,47 @@ function kindOf(config) {
   return layout;
 }
 
+// src/editor-parts.ts
+function helperOf(text, name) {
+  const key = `editor.${name}_helper`;
+  const helper = text(key);
+  return helper === key ? void 0 : helper;
+}
+function dropdown(name, values, text) {
+  return {
+    name,
+    required: true,
+    selector: { select: { mode: "dropdown", options: values.map((value) => ({ value, label: text(`editor.${name}_${value}`) })) } }
+  };
+}
+function layoutField(layouts, text) {
+  return dropdown("layout", layouts, text);
+}
+function listRowsField(held) {
+  return held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }];
+}
+function interactionsSection() {
+  return {
+    type: "expandable",
+    name: "interactions",
+    flatten: true,
+    schema: [
+      { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
+      { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+      { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } }
+    ]
+  };
+}
+var editorHelperStyle = /* @__PURE__ */ (() => i`
+    .editor-helper {
+        margin: 8px 0 24px;
+        padding: 0 16px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--secondary-text-color);
+    }
+`)();
+
 // src/friends.ts
 var PLATFORM = "steam_online";
 function isSteamPlayer(entity, entities) {
@@ -1000,7 +1041,7 @@ var en_default = {
     auto_populate: "Every player",
     auto_populate_helper: "Lists every Steam player there is without picking them one by one.",
     title: "Title",
-    title_helper: "A space leaves the title out. With no title and no icon the card has no header.",
+    title_helper: "Left empty, the title shown is Steam friends. If a space is set as its content, the title is hidden. With no title and no icon the whole header is hidden.",
     icon: "Icon",
     layout: "Layout",
     layout_helper: "Automatic shows a player's own card when only one player is chosen, and the list otherwise. A line is one row of either.",
@@ -1018,7 +1059,7 @@ var en_default = {
     avatar_states: "States shown as avatars",
     avatar_states_helper: "The line shows as many of these players as fit, those in a game first",
     list_rows: "Greatest height of the list, in rows",
-    list_rows_helper: "The rows are those of a sections view. Meant for a card whose height adjusts by itself. With this you can limit how tall the card gets.",
+    list_rows_helper: "Rows mean the rows of a sections view. A list longer than this scrolls.",
     game_background: "Game picture",
     game_background_helper: "Draws the game's picture behind the player.",
     name_overrides: "Names",
@@ -1096,7 +1137,7 @@ var fi_default = {
     auto_populate: "Kaikki pelaajat",
     auto_populate_helper: "Listaa kaikki Steam-pelaajat ilman ett\xE4 ne erikseen valitaan.",
     title: "Otsikko",
-    title_helper: "V\xE4lily\xF6nti j\xE4tt\xE4\xE4 otsikon pois. Ilman otsikkoa ja kuvaketta kortissa ei ole yl\xE4rivi\xE4.",
+    title_helper: "Tyhj\xE4ksi j\xE4tettyn\xE4 otsikkona n\xE4ytet\xE4\xE4n Steam-kaverit. Jos sis\xE4ll\xF6ksi asetetaan v\xE4lily\xF6nti, otsikko piilotetaan. Ilman otsikkoa ja kuvaketta koko otsikkorivi piilotetaan.",
     icon: "Kuvake",
     layout: "Asettelu",
     layout_helper: "Automaattinen n\xE4ytt\xE4\xE4 pelaajan oman kortin, kun vain yksi pelaaja on valittu, ja muuten listan. Rivi on kumpi tahansa yhten\xE4 rivin\xE4.",
@@ -1114,7 +1155,7 @@ var fi_default = {
     avatar_states: "Avatareina n\xE4ytett\xE4v\xE4t tilat",
     avatar_states_helper: "Rivi n\xE4ytt\xE4\xE4 n\xE4ist\xE4 pelaajista niin monta kuin mahtuu, peliss\xE4 olevat ensin",
     list_rows: "Listan suurin korkeus rivein\xE4",
-    list_rows_helper: "Riveill\xE4 tarkoitetaan osiot-n\xE4kym\xE4n rivik\xE4sitett\xE4. Tarkoitettu k\xE4ytett\xE4v\xE4ksi, kun kortin korkeus s\xE4\xE4tyy automaattisesti. T\xE4ll\xE4 asetuksella voit rajoittaa kortin enimm\xE4iskorkeutta.",
+    list_rows_helper: "Riveill\xE4 tarkoitetaan osiot-n\xE4kym\xE4n rivej\xE4. T\xE4t\xE4 pidempi lista vierii.",
     game_background: "Pelin kuva",
     game_background_helper: "Piirt\xE4\xE4 pelin kuvan pelaajan taakse.",
     name_overrides: "Nimet",
@@ -1177,6 +1218,11 @@ function schema(hass, config, text) {
   const listed = kind === "list" || kind === "list-line";
   const held = heightStyle(config, "grid") !== "";
   return [
+    layoutField(["auto", "list", "player", "line"], text),
+    ...listed ? [
+      { name: "title", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } }
+    ] : [],
     ...config.auto_populate === true ? [] : [
       {
         name: "entity",
@@ -1185,27 +1231,14 @@ function schema(hass, config, text) {
       }
     ],
     { name: "auto_populate", selector: { boolean: {} } },
-    {
-      name: "layout",
-      required: true,
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: ["auto", "list", "player", "line"].map((value) => ({ value, label: text(`editor.layout_${value}`) }))
-        }
-      }
-    },
     ...listed ? [
-      { name: "title", selector: { text: {} } },
-      { name: "icon", selector: { icon: {} } },
       { name: "pills", selector: { boolean: {} } },
       ...config.pills === false ? [] : [{ name: "pill_states", selector: states([...STATUSES, OTHERS], text) }]
     ] : [],
     ...kind === "list-line" ? [{ name: "avatar_states", selector: states(STATUSES, text) }] : [],
     ...kind === "list" ? [
       { name: "folded_groups", selector: states(STATUSES, text) },
-      { name: "hide_offline", selector: { boolean: {} } },
-      ...held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]
+      { name: "hide_offline", selector: { boolean: {} } }
     ] : [],
     { name: "game_background", selector: { boolean: {} } },
     {
@@ -1226,19 +1259,9 @@ function schema(hass, config, text) {
         }
       }
     },
+    ...kind === "list" ? listRowsField(held) : [],
     // The list's line opens no player, so it has nothing to tap.
-    ...kind === "list-line" ? [] : [
-      {
-        type: "expandable",
-        name: "interactions",
-        flatten: true,
-        schema: [
-          { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
-          { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
-          { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } }
-        ]
-      }
-    ]
+    ...kind === "list-line" ? [] : [interactionsSection()]
   ];
 }
 var SteamCardCompactEditor = class extends i4 {
@@ -1254,16 +1277,19 @@ var SteamCardCompactEditor = class extends i4 {
       return A;
     }
     const entity = typeof this.config.entity === "string" ? [this.config.entity] : this.config.entity;
-    return b2`
-            <ha-form
+    const fields = schema(this.hass, this.config, (key) => this.text(key));
+    const split = fields.findIndex((field) => field.name === "name_overrides") + 1;
+    const form = (part) => b2`<ha-form
                 .hass=${this.hass}
                 .data=${this.data(entity)}
-                .schema=${schema(this.hass, this.config, (key) => this.text(key))}
+                .schema=${part}
                 .computeLabel=${(entry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry) => this.helper(entry.name)}
                 @value-changed=${this.valueChanged}
-            ></ha-form>
-        `;
+            ></ha-form>`;
+    return b2`${form(fields.slice(0, split))}
+            <p class="editor-helper">${this.text("editor.name_overrides_helper")}</p>
+            ${split < fields.length ? form(fields.slice(split)) : A}`;
   }
   /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
   data(entity) {
@@ -1315,14 +1341,13 @@ var SteamCardCompactEditor = class extends i4 {
     return translate(this.language(), key);
   }
   helper(name) {
-    const key = `editor.${name}_helper`;
-    const helper = translate(this.language(), key);
-    return helper === key ? void 0 : helper;
+    return helperOf((key) => this.text(key), name);
   }
   language() {
     return languageOf(this.hass);
   }
 };
+SteamCardCompactEditor.styles = editorHelperStyle;
 __decorateClass([
   n4({ attribute: false })
 ], SteamCardCompactEditor.prototype, "hass", 2);
