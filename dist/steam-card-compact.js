@@ -2754,6 +2754,7 @@ var SteamCardCompact = class extends i4 {
     super.disconnectedCallback();
     clearInterval(this.timer);
     window.clearTimeout(this.slideTimer);
+    this.sliding = false;
     this.gestures.forEach((detector) => detector.dispose());
     this.gestures.clear();
     this.resizes?.disconnect();

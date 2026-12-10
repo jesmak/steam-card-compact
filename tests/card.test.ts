@@ -293,6 +293,17 @@ describe("a group of the list", () => {
         expect(offline.querySelector(".fold")?.hasAttribute("inert")).toBe(true);
     });
 
+    it("lets the scrollbar's thumb back when it leaves the page in the middle of a slide", async () => {
+        const element = await card(state, list);
+        panel(shadow(element), "Offline").querySelector<HTMLElement>(".group-head")!.click();
+        await element.updateComplete;
+        expect(haCard(element).classList.contains("look-sliding")).toBe(true);
+        element.remove();
+        document.body.append(element);
+        await element.updateComplete;
+        expect(haCard(element).classList.contains("look-sliding")).toBe(false);
+    });
+
     it("opens and shuts by its name, until the folded groups are set again", async () => {
         const element = await card(state, list);
         const head = () => panel(shadow(element), "Offline").querySelector<HTMLElement>(".group-head")!;
