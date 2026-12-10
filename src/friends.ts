@@ -1,4 +1,4 @@
-import { STATUSES, STEAM_PREFIX } from "./const";
+import { OTHERS, STATUSES, STEAM_PREFIX } from "./const";
 import type { EntityRegistryEntry, HassEntity, HomeAssistant } from "./hass";
 import type { NameOverride } from "./types";
 
@@ -180,6 +180,27 @@ export function groupByStatus(players: Player[]): Record<string, Player[]> {
         (groups[inGame(player) ? "ingame" : statusOf(player)] ??= []).push(player);
     }
     return groups;
+}
+
+/**
+ * How many players each pill counts, in the order of `STATUSES`, with `others` last for everyone in none of the other
+ * states asked for. A state with nobody in it is still there, with none.
+ */
+export function pillCounts(players: Player[], states: string[]): Array<[string, number]> {
+    const groups = groupByStatus(players);
+    const named = STATUSES.filter((status) => states.includes(status));
+    const counts: Array<[string, number]> = named.map((status) => [status, groups[status]?.length ?? 0]);
+    if (states.includes(OTHERS)) {
+        const counted = counts.reduce((sum, [, count]) => sum + count, 0);
+        counts.push([OTHERS, players.length - counted]);
+    }
+    return counts;
+}
+
+/** The players in the given states, those in the first state of `STATUSES` first, each state's in the order given. */
+export function playersIn(players: Player[], states: string[]): Player[] {
+    const groups = groupByStatus(players);
+    return STATUSES.filter((status) => states.includes(status)).flatMap((status) => groups[status] ?? []);
 }
 
 export interface Elapsed {

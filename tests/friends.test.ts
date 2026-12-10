@@ -7,7 +7,9 @@ import {
     groupByStatus,
     inGame,
     isSteamPlayer,
+    pillCounts,
     playTime,
+    playersIn,
     readPlayer,
     sortByName,
     steamPlayers,
@@ -312,5 +314,33 @@ describe("reading a player", () => {
         });
         // The account sensor changes with the player's state too, so it can't tell when the game started.
         expect(read.gameSince).toBeUndefined();
+    });
+});
+
+describe("the pills and the avatars", () => {
+    const a = player({ entity_id: "sensor.steam_a", name: "a", state: "online", game: "Factorio" });
+    const b = player({ entity_id: "sensor.steam_b", name: "b", state: "online" });
+    const c = player({ entity_id: "sensor.steam_c", name: "c", state: "away" });
+    const d = player({ entity_id: "sensor.steam_d", name: "d", state: "offline", game: "Doom" });
+    const e = player({ entity_id: "sensor.steam_e", name: "e", state: "confused" });
+
+    it("count the states asked for in the order of the groups, an empty one as none, and the others last", () => {
+        expect(pillCounts([a, b, c, d, e], ["online", "others", "ingame", "busy"])).toEqual([
+            ["ingame", 1],
+            ["online", 1],
+            ["busy", 0],
+            ["others", 3],
+        ]);
+        expect(pillCounts([a, b], ["others"])).toEqual([["others", 2]]);
+        expect(pillCounts([a, b], [])).toEqual([]);
+    });
+
+    it("are the players of the states asked for, those in a game first, an offline player's last game aside", () => {
+        expect(playersIn([e, d, c, b, a], ["offline", "online", "ingame"]).map((one) => one.entity.entity_id)).toEqual([
+            a.entity.entity_id,
+            b.entity.entity_id,
+            d.entity.entity_id,
+        ]);
+        expect(playersIn([a, b], [])).toEqual([]);
     });
 });

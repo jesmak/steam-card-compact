@@ -671,6 +671,21 @@ var STATUSES = [
   "offline",
   "unavailable"
 ];
+var OTHERS = "others";
+var DEFAULT_PILL_STATES = ["ingame", "online"];
+var DEFAULT_AVATAR_STATES = ["ingame"];
+var STATE_ICONS = {
+  ingame: "mdi:gamepad-variant",
+  online: "mdi:account",
+  busy: "mdi:minus-circle",
+  looking_to_play: "mdi:account-search",
+  looking_to_trade: "mdi:swap-horizontal",
+  away: "mdi:clock-outline",
+  snooze: "mdi:sleep",
+  offline: "mdi:account-off",
+  unavailable: "mdi:help-circle-outline",
+  [OTHERS]: "mdi:account-multiple"
+};
 var LAYOUTS = ["auto", "list", "player", "line"];
 var STEAM_PREFIX = "sensor.steam_";
 var STORE_URL = "https://store.steampowered.com/app/";
@@ -807,6 +822,20 @@ function groupByStatus(players) {
   }
   return groups;
 }
+function pillCounts(players, states2) {
+  const groups = groupByStatus(players);
+  const named = STATUSES.filter((status) => states2.includes(status));
+  const counts = named.map((status) => [status, groups[status]?.length ?? 0]);
+  if (states2.includes(OTHERS)) {
+    const counted = counts.reduce((sum, [, count]) => sum + count, 0);
+    counts.push([OTHERS, players.length - counted]);
+  }
+  return counts;
+}
+function playersIn(players, states2) {
+  const groups = groupByStatus(players);
+  return STATUSES.filter((status) => states2.includes(status)).flatMap((status) => groups[status] ?? []);
+}
 function moment(time) {
   const value = time ? Date.parse(time) : NaN;
   return Number.isNaN(value) ? void 0 : value;
@@ -938,7 +967,20 @@ var en_default = {
     looking_to_play: "Looking to play",
     looking_to_trade: "Looking to trade",
     offline: "Offline",
-    unavailable: "Unavailable"
+    unavailable: "Unavailable",
+    others: "Others"
+  },
+  pills: {
+    ingame: "{count} in game",
+    online: "{count} online",
+    busy: "{count} busy",
+    away: "{count} away",
+    snooze: "{count} snoozing",
+    looking_to_play: "{count} looking to play",
+    looking_to_trade: "{count} looking to trade",
+    offline: "{count} offline",
+    unavailable: "{count} unavailable",
+    others: "{count} in other states"
   },
   time_units: {
     minutes: "min",
@@ -969,6 +1011,12 @@ var en_default = {
     folded_groups: "Folded groups",
     folded_groups_helper: "The groups that start folded. Tapping a group's name opens and folds it.",
     hide_offline: "Hide offline players",
+    pills: "State pills",
+    pills_helper: "Pills that tell how many players are in each state",
+    pill_states: "States shown as pills",
+    pill_states_helper: "Others includes every player who isn't in the other chosen states. Where room is short, the pills that count nobody go first, then the pills' words.",
+    avatar_states: "States shown as avatars",
+    avatar_states_helper: "The line shows as many of these players as fit, those in a game first",
     list_rows: "Greatest height of the list, in rows",
     list_rows_helper: "The rows are those of a sections view. Meant for a card whose height adjusts by itself. With this you can limit how tall the card gets.",
     game_background: "Game picture",
@@ -1015,7 +1063,20 @@ var fi_default = {
     looking_to_play: "Etsii peliseuraa",
     looking_to_trade: "Haluaa vaihtaa",
     offline: "Offline-tilassa",
-    unavailable: "Ei saatavilla"
+    unavailable: "Ei saatavilla",
+    others: "Muut"
+  },
+  pills: {
+    ingame: "{count} peliss\xE4",
+    online: "{count} paikalla",
+    busy: "{count} varattuna",
+    away: "{count} poissa",
+    snooze: "{count} toimettomana",
+    looking_to_play: "{count} etsii peliseuraa",
+    looking_to_trade: "{count} haluaa vaihtaa",
+    offline: "{count} offline-tilassa",
+    unavailable: "{count} ei saatavilla",
+    others: "{count} muissa tiloissa"
   },
   time_units: {
     minutes: "min",
@@ -1046,6 +1107,12 @@ var fi_default = {
     folded_groups: "Taitetut ryhm\xE4t",
     folded_groups_helper: "Ryhm\xE4t, jotka ovat aluksi taitettuina. Ryhm\xE4n nimen napautus avaa ja taittaa sen.",
     hide_offline: "Piilota offline-pelaajat",
+    pills: "Tilapillerit",
+    pills_helper: "Pillerit, jotka kertovat, montako pelaajaa on miss\xE4kin tilassa",
+    pill_states: "Pillerein\xE4 n\xE4ytett\xE4v\xE4t tilat",
+    pill_states_helper: "Muut sis\xE4lt\xE4\xE4 kaikki pelaajat, jotka eiv\xE4t ole muissa valituissa tiloissa. Ahtaalla ensin j\xE4\xE4v\xE4t pois pillerit, joissa ei ole ket\xE4\xE4n, sitten pillereiden sanat.",
+    avatar_states: "Avatareina n\xE4ytett\xE4v\xE4t tilat",
+    avatar_states_helper: "Rivi n\xE4ytt\xE4\xE4 n\xE4ist\xE4 pelaajista niin monta kuin mahtuu, peliss\xE4 olevat ensin",
     list_rows: "Listan suurin korkeus rivein\xE4",
     list_rows_helper: "Riveill\xE4 tarkoitetaan osiot-n\xE4kym\xE4n rivik\xE4sitett\xE4. Tarkoitettu k\xE4ytett\xE4v\xE4ksi, kun kortin korkeus s\xE4\xE4tyy automaattisesti. T\xE4ll\xE4 asetuksella voit rajoittaa kortin enimm\xE4iskorkeutta.",
     game_background: "Pelin kuva",
@@ -1099,7 +1166,11 @@ function languageOf(hass) {
 }
 
 // src/editor.ts
-var DEFAULTS = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false };
+var DEFAULTS = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false, pills: true };
+var DEFAULT_STATES = { pill_states: DEFAULT_PILL_STATES, avatar_states: DEFAULT_AVATAR_STATES };
+function states(values, text) {
+  return { select: { multiple: true, mode: "list", options: values.map((value) => ({ value, label: text(`statuses.${value}`) })) } };
+}
 function schema(hass, config, text) {
   const players = steamPlayers(hass);
   const kind = kindOf(config);
@@ -1126,19 +1197,13 @@ function schema(hass, config, text) {
     },
     ...listed ? [
       { name: "title", selector: { text: {} } },
-      { name: "icon", selector: { icon: {} } }
+      { name: "icon", selector: { icon: {} } },
+      { name: "pills", selector: { boolean: {} } },
+      ...config.pills === false ? [] : [{ name: "pill_states", selector: states([...STATUSES, OTHERS], text) }]
     ] : [],
+    ...kind === "list-line" ? [{ name: "avatar_states", selector: states(STATUSES, text) }] : [],
     ...kind === "list" ? [
-      {
-        name: "folded_groups",
-        selector: {
-          select: {
-            multiple: true,
-            mode: "list",
-            options: STATUSES.map((status) => ({ value: status, label: text(`statuses.${status}`) }))
-          }
-        }
-      },
+      { name: "folded_groups", selector: states(STATUSES, text) },
       { name: "hide_offline", selector: { boolean: {} } },
       ...held ? [] : [{ name: "list_rows", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } }]
     ] : [],
@@ -1192,13 +1257,21 @@ var SteamCardCompactEditor = class extends i4 {
     return b2`
             <ha-form
                 .hass=${this.hass}
-                .data=${{ ...DEFAULTS, list_rows: DEFAULT_LIST_ROWS, ...this.config, entity }}
+                .data=${this.data(entity)}
                 .schema=${schema(this.hass, this.config, (key) => this.text(key))}
                 .computeLabel=${(entry) => this.text(`editor.${entry.name}`)}
                 .computeHelper=${(entry) => this.helper(entry.name)}
                 @value-changed=${this.valueChanged}
             ></ha-form>
         `;
+  }
+  /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
+  data(entity) {
+    const data = { ...this.config, entity };
+    for (const [key, value] of Object.entries({ ...DEFAULTS, ...DEFAULT_STATES, list_rows: DEFAULT_LIST_ROWS })) {
+      data[key] ?? (data[key] = value);
+    }
+    return data;
   }
   valueChanged(event) {
     const config = { ...event.detail.value };
@@ -1227,6 +1300,12 @@ var SteamCardCompactEditor = class extends i4 {
     }
     for (const [key, value] of Object.entries(DEFAULTS)) {
       if (config[key] === value) {
+        delete config[key];
+      }
+    }
+    for (const [key, value] of Object.entries(DEFAULT_STATES)) {
+      const chosen = config[key];
+      if (Array.isArray(chosen) && chosen.length === value.length && value.every((status) => chosen.includes(status))) {
         delete config[key];
       }
     }
@@ -1732,7 +1811,7 @@ var cardStyles = i`
         --ring: var(--steam-offline);
     }
 
-    /* The header's pills show a count, or who plays or is online, in their state's colour. */
+    /* A group's count, and on the header and the list's line the pills of the states, each in its state's colour. */
     .pill {
         flex: none;
         font-size: 12px;
@@ -1744,15 +1823,34 @@ var cardStyles = i`
         background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
     }
 
-    .pill.ingame,
-    .more {
-        color: var(--steam-ingame);
-        background: color-mix(in srgb, var(--steam-ingame) 15%, transparent);
+    .pills {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
-    .pill.online {
-        color: var(--steam-online);
-        background: color-mix(in srgb, var(--steam-online) 15%, transparent);
+    .state-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 0 8px 0 6px;
+        color: var(--pill);
+        background: color-mix(in srgb, var(--pill) 15%, transparent);
+        --mdc-icon-size: 14px;
+    }
+
+    .state-pill ha-icon {
+        display: flex;
+    }
+
+    .pills .short,
+    .pills.short .long {
+        display: none;
+    }
+
+    .pills.short .short {
+        display: inline;
     }
 
     .message {
@@ -2314,6 +2412,12 @@ var cardStyles = i`
         color: var(--primary-text-color);
     }
 
+    /* The pills and avatars keep their width, so where they don't fit it shows as the title being cut short. */
+    .list-line .line-rest {
+        flex: none;
+        margin-inline-start: auto;
+    }
+
     button.line-rest {
         align-self: stretch;
         margin: 0;
@@ -2368,19 +2472,27 @@ var cardStyles = i`
         border-radius: 5px;
         object-fit: cover;
         box-shadow:
-            0 0 0 2px var(--steam-ingame),
+            0 0 0 2px var(--face),
             0 2px 6px rgb(0 0 0 / 0.5);
     }
 
+    .strip.offline .face,
+    .strip.unavailable .face {
+        filter: grayscale(0.6) brightness(0.8);
+    }
+
+    /* The players of any state the line's avatars have no room for. */
     .more {
         flex: none;
+        color: var(--secondary-text-color);
+        background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
         font-size: 12px;
         line-height: 18px;
         padding: 0 6px;
         border-radius: 999px;
     }
 
-    /* The tooltip's box, with a block for each player in a game: avatar and name, then the game and its time. */
+    /* The tooltip's box, with a block for each player on the line: avatar and name, then the game and its time or the state. */
     .tip {
         position: absolute;
         z-index: 3;
@@ -2434,6 +2546,13 @@ var cardStyles = i`
         height: 16px;
         border-radius: 4px;
         object-fit: cover;
+    }
+
+    .tip-state {
+        font-size: 11px;
+        line-height: 15px;
+        padding-inline-start: 22px;
+        color: var(--secondary-text-color);
     }
 
     .tip .game {
@@ -2499,6 +2618,10 @@ var LOGO_EDGE_PX = PLAYER_PAD_PX;
 var LOGO_GAP_PX = 12;
 var FOLDED_AVATARS = 5;
 var TIP_GAP_PX = 6;
+function colourOf(state) {
+  const name = state.startsWith("looking") ? "looking" : state === "unavailable" || state === OTHERS ? "offline" : state;
+  return `var(--steam-${name})`;
+}
 var px = (value) => Number.parseFloat(value ?? "") || 0;
 function slideLeft(part) {
   return [...part.querySelectorAll(".fold")].reduce((sum, fold) => {
@@ -2512,13 +2635,13 @@ var SteamCardCompact = class extends i4 {
     this.failed = /* @__PURE__ */ new Set();
     this.narrow = false;
     this.logoMark = false;
-    this.lineStage = 0;
+    this.fitStage = 0;
     this.folds = /* @__PURE__ */ new Map();
     this.sliding = false;
     this.tipAbove = false;
     this.gestures = /* @__PURE__ */ new Map();
-    /** What the list's line was fitted to: the players in a game and the card's width. */
-    this.lineKey = "";
+    /** What the header or line was fitted to: the pills' counts, the avatars and the card's width. */
+    this.fitKey = "";
     this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.measureSoon());
     /** A group that has slid lets the scrollbar's thumb back, unless another is still sliding. */
     this.slid = (event) => {
@@ -2567,7 +2690,9 @@ var SteamCardCompact = class extends i4 {
     if (!config || config.auto_populate === void 0 && config.entity === void 0) {
       throw invalid();
     }
-    const badTypes = config.entity != null && typeof config.entity !== "string" && (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string")) || config.name_overrides != null && !Array.isArray(config.name_overrides) || config.layout != null && !LAYOUTS.includes(config.layout) || config.title != null && typeof config.title !== "string" || config.icon != null && typeof config.icon !== "string" || config.hide_offline != null && typeof config.hide_offline !== "boolean" || config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean" || config.folded_groups != null && (!Array.isArray(config.folded_groups) || config.folded_groups.some((status) => typeof status !== "string"));
+    const badTypes = config.entity != null && typeof config.entity !== "string" && (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string")) || config.name_overrides != null && !Array.isArray(config.name_overrides) || config.layout != null && !LAYOUTS.includes(config.layout) || config.title != null && typeof config.title !== "string" || config.icon != null && typeof config.icon !== "string" || config.hide_offline != null && typeof config.hide_offline !== "boolean" || config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean" || config.pills != null && typeof config.pills !== "boolean" || [config.folded_groups, config.pill_states, config.avatar_states].some(
+      (states2) => states2 != null && (!Array.isArray(states2) || states2.some((status) => typeof status !== "string"))
+    );
     if (badTypes) {
       throw invalid();
     }
@@ -2677,9 +2802,10 @@ var SteamCardCompact = class extends i4 {
       if (kind === "player") {
         this.fitLogo(card);
       } else if (kind === "list-line") {
-        this.fitLine(card);
+        this.fitRest(card);
         this.placeTip(card);
       } else if (kind === "list") {
+        this.fitRest(card);
         markBar(this, card.querySelector(".look-scroll"));
         this.fillRows(card);
       }
@@ -2720,29 +2846,35 @@ var SteamCardCompact = class extends i4 {
     }
   }
   /**
-   * The list's line gives way a step at a time until its rest fits: the game's name goes, then the words, then the last
-   * avatars become "+n". It starts over when the players in a game or the card's width change. The rest is aligned to
-   * its end, so what doesn't fit runs out past its start, which `scrollWidth` doesn't count.
+   * The header or the list's line gives way a step at a time while it doesn't fit: the pills that count nobody go, then
+   * the pills' words, then on the line the last avatars become "+n", and only then is the title cut short. It starts
+   * over when anything it measures changes: the kind, the language, the title, the pills, the avatars or the width.
    */
-  fitLine(card) {
-    const key = `${this.playingIds().join()} ${card.clientWidth}`;
-    if (key !== this.lineKey) {
-      this.lineKey = key;
-      if (this.lineStage !== 0) {
-        this.lineStage = 0;
+  fitRest(card) {
+    const players = this.players();
+    const avatars = this.kind() === "list-line" ? this.avatars(players) : [];
+    const shown = `${JSON.stringify(this.pillCounts(players))} ${avatars.map((player) => player.entity.entity_id).join()}`;
+    const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${shown} ${card.clientWidth}`;
+    if (key !== this.fitKey) {
+      this.fitKey = key;
+      if (this.fitStage !== 0) {
+        this.fitStage = 0;
         return;
       }
     }
-    const rest = card.querySelector(".line-rest");
-    if (!rest) {
-      return;
+    if (!this.restFits(card) && this.fitStage < 2 + avatars.length) {
+      this.fitStage += 1;
     }
-    const start = rest.getBoundingClientRect().left;
-    const says = rest.querySelector(".says");
-    const fits = [...rest.children].every((child) => child.getBoundingClientRect().left >= start - 0.5) && (!says || says.scrollWidth <= says.clientWidth + SLACK_PX);
-    if (!fits && this.lineStage < Math.max(2, this.playingIds().length)) {
-      this.lineStage += 1;
+  }
+  /** The header or the line fits while its title isn't cut short, measured by its text, as its box is cut to fit. */
+  restFits(card) {
+    const title = card.querySelector(".look-title, .list-line .look-line-main");
+    if (!title) {
+      return true;
     }
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    return range.getBoundingClientRect().width <= title.getBoundingClientRect().width + SLACK_PX;
   }
   /** The popup under the line, or over it where the window has no room below. */
   placeTip(card) {
@@ -2810,9 +2942,6 @@ var SteamCardCompact = class extends i4 {
     const found = this.wanted().map((id) => hass.states[id]).filter((entity) => entity !== void 0).map((entity) => readPlayer(hass, entity));
     return sortByName(hass, found, this.config?.name_overrides);
   }
-  playingIds() {
-    return this.players().filter(inGame).map((player) => player.entity.entity_id);
-  }
   get gameBackground() {
     return this.config?.game_background !== false;
   }
@@ -2861,19 +2990,40 @@ var SteamCardCompact = class extends i4 {
       groups[status]
     ]);
   }
-  /** The header, with no title and no icon left out altogether, its pill with it. */
+  /** The header, with no title and no icon left out altogether, its pills with it. */
   header(players) {
     const title = this.listTitle();
     const icon = this.config?.icon;
     if (!title && !icon) {
       return A;
     }
-    const summary = this.summary(players);
     return b2`<div class="look-header">
             ${icon ? b2`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : A}
             <div class="look-title" title=${title}>${title}</div>
-            <span class="pill ${summary.tone}">${summary.text}</span>
+            ${this.pills(players)}
         </div>`;
+  }
+  pillCounts(players) {
+    return this.config?.pills === false ? [] : pillCounts(players, this.config?.pill_states ?? DEFAULT_PILL_STATES);
+  }
+  /** The players the list's line shows as avatars, in the order of their states. */
+  avatars(players) {
+    return playersIn(players, this.config?.avatar_states ?? DEFAULT_AVATAR_STATES);
+  }
+  /** A pill for each state asked for, with its icon and count, and its words while they fit. */
+  pills(players) {
+    const counts = this.pillCounts(players).filter(([, count]) => count > 0 || this.fitStage < 1);
+    if (counts.length === 0) {
+      return A;
+    }
+    return b2`<span class="pills ${this.fitStage >= 2 ? "short" : ""}">
+            ${counts.map(([state, count]) => {
+      const words = this.text(`pills.${state}`, { count: String(count) });
+      return b2`<span class="pill state-pill" style="--pill: ${colourOf(state)}" title=${words}>
+                    <ha-icon icon=${STATE_ICONS[state]}></ha-icon><span class="long">${words}</span><span class="short">${count}</span>
+                </span>`;
+    })}
+        </span>`;
   }
   summary(players) {
     const playing = players.filter(inGame).length;
@@ -2982,58 +3132,59 @@ var SteamCardCompact = class extends i4 {
   }
   // ---- The list as a line ----
   listLine(players) {
-    const playing = players.filter(inGame);
     const summary = this.summary(players);
-    const stage = this.lineStage;
     const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
-    let rest;
-    if (playing.length === 0) {
-      rest = b2`<span class="line-rest"><span class="says">${summary.text}</span></span>`;
-    } else {
-      const games = new Set(playing.map((player) => player.game));
-      const words = stage === 0 && games.size === 1 ? `${summary.text} \xB7 ${playing[0].game}` : stage <= 1 ? summary.text : "";
-      const hidden = Math.max(0, stage - 2);
-      const shown = hidden > 0 ? playing.slice(0, playing.length - hidden - 1) : playing;
-      rest = b2`<button
-                class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
-                aria-expanded=${this.tip === "pinned" ? "true" : "false"}
-                aria-label=${summary.text}
-                @pointerenter=${() => !this.tip && (this.tip = "shown")}
-                @pointerleave=${() => this.tip === "shown" && (this.tip = void 0)}
-                @focus=${(event) => event.target.matches(":focus-visible") && !this.tip && (this.tip = "shown")}
-                @blur=${() => this.tip === "shown" && (this.tip = void 0)}
-                @click=${this.tipClick}
-            >
-                ${words ? b2`<span class="says">${words}</span>` : A}
-                <span class="strips">${shown.map((player) => this.strip(player))}</span>
-                ${shown.length < playing.length ? b2`<span class="more">+${playing.length - shown.length}</span>` : A}
-            </button>`;
-    }
+    const avatars = this.avatars(players);
+    const cut = Math.min(avatars.length, Math.max(0, this.fitStage - 2));
+    const shown = avatars.slice(0, avatars.length - cut);
+    const parts = b2`${this.pills(players)}
+        ${shown.length > 0 ? b2`<span class="strips">${shown.map((player) => this.strip(player))}</span>` : A}
+        ${cut > 0 ? b2`<span class="more">+${cut}</span>` : A}`;
+    const rest = avatars.length === 0 ? b2`<span class="line-rest">${parts}</span>` : b2`<button
+                      class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
+                      aria-expanded=${this.tip === "pinned" ? "true" : "false"}
+                      aria-label=${summary.text}
+                      @pointerenter=${() => !this.tip && (this.tip = "shown")}
+                      @pointerleave=${() => this.tip === "shown" && (this.tip = void 0)}
+                      @focus=${(event) => event.target.matches(":focus-visible") && !this.tip && (this.tip = "shown")}
+                      @blur=${() => this.tip === "shown" && (this.tip = void 0)}
+                      @click=${this.tipClick}
+                  >
+                      ${parts}
+                  </button>`;
     return b2`<ha-card class="look-line list-line">
             <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
             <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
-            ${rest} ${playing.length > 0 ? this.tipBox(playing) : A}
+            ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : A}
         </ha-card>`;
   }
   /** The game's art behind a player's row: the hero, which has no logo in it to run under the texts, else the header. */
   backdrop(player) {
     return [player.hero, player.header].find((url) => url && !this.failed.has(url));
   }
-  /** A player in a game on the list's line: a strip of their game's portrait, the line's whole height, with their avatar on it. */
+  /**
+   * A player on the list's line: their avatar framed in their state's colour, and for a player in a game a strip of
+   * their game's portrait behind it, the line's whole height.
+   */
   strip(player) {
-    const art = [player.capsule, player.header].find((url) => url && !this.failed.has(url));
-    return b2`<span class="strip">
+    const playing = inGame(player);
+    const state = playing ? "ingame" : statusOf(player);
+    const art = playing ? [player.capsule, player.header].find((url) => url && !this.failed.has(url)) : void 0;
+    return b2`<span class="strip ${state}" style="--face: ${colourOf(state)}">
             ${this.gameBackground && art ? b2`<img class="capsule" src=${art} alt="" @error=${() => this.fail(art)} />` : A}
             ${this.avatarImage(player, "face")}
         </span>`;
   }
-  /** The popup of the list's line: a block for each player in a game, with the game and how long it has been played. */
-  tipBox(playing) {
+  /**
+   * The popup of the list's line: a block for each player on it, with their game and how long it has been played, or
+   * what Steam says they are doing.
+   */
+  tipBox(players) {
     return b2`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
-            ${playing.map(
+            ${players.map(
       (player) => b2`<div class="tip-block">
                         <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
-                        ${this.gameLine(player, true)}
+                        ${inGame(player) ? this.gameLine(player, true) : b2`<div class="tip-state">${this.stateText(player)}</div>`}
                     </div>`
     )}
         </div>`;
@@ -3096,7 +3247,7 @@ var SteamCardCompact = class extends i4 {
       const label = this.text("statuses.ingame");
       return time ? `${label} \xB7 ${this.duration(time).replaceAll(" ", "\xA0")}` : label;
     }
-    return player.entity.state === "offline" ? this.lastSeen(player) : this.text(`statuses.${statusOf(player)}`);
+    return player.entity.state === "offline" && this.lastSeen(player) || this.text(`statuses.${statusOf(player)}`);
   }
   /**
    * The game with its icon and, where `timed`, how long it has been played, on one line: the time goes first where it
@@ -3200,7 +3351,7 @@ __decorateClass([
 ], SteamCardCompact.prototype, "logoMark", 2);
 __decorateClass([
   r5()
-], SteamCardCompact.prototype, "lineStage", 2);
+], SteamCardCompact.prototype, "fitStage", 2);
 __decorateClass([
   r5()
 ], SteamCardCompact.prototype, "folds", 2);

@@ -59,7 +59,7 @@ export const cardStyles = css`
         --ring: var(--steam-offline);
     }
 
-    /* The header's pills show a count, or who plays or is online, in their state's colour. */
+    /* A group's count, and on the header and the list's line the pills of the states, each in its state's colour. */
     .pill {
         flex: none;
         font-size: 12px;
@@ -71,15 +71,34 @@ export const cardStyles = css`
         background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
     }
 
-    .pill.ingame,
-    .more {
-        color: var(--steam-ingame);
-        background: color-mix(in srgb, var(--steam-ingame) 15%, transparent);
+    .pills {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
-    .pill.online {
-        color: var(--steam-online);
-        background: color-mix(in srgb, var(--steam-online) 15%, transparent);
+    .state-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 0 8px 0 6px;
+        color: var(--pill);
+        background: color-mix(in srgb, var(--pill) 15%, transparent);
+        --mdc-icon-size: 14px;
+    }
+
+    .state-pill ha-icon {
+        display: flex;
+    }
+
+    .pills .short,
+    .pills.short .long {
+        display: none;
+    }
+
+    .pills.short .short {
+        display: inline;
     }
 
     .message {
@@ -641,6 +660,12 @@ export const cardStyles = css`
         color: var(--primary-text-color);
     }
 
+    /* The pills and avatars keep their width, so where they don't fit it shows as the title being cut short. */
+    .list-line .line-rest {
+        flex: none;
+        margin-inline-start: auto;
+    }
+
     button.line-rest {
         align-self: stretch;
         margin: 0;
@@ -695,19 +720,27 @@ export const cardStyles = css`
         border-radius: 5px;
         object-fit: cover;
         box-shadow:
-            0 0 0 2px var(--steam-ingame),
+            0 0 0 2px var(--face),
             0 2px 6px rgb(0 0 0 / 0.5);
     }
 
+    .strip.offline .face,
+    .strip.unavailable .face {
+        filter: grayscale(0.6) brightness(0.8);
+    }
+
+    /* The players of any state the line's avatars have no room for. */
     .more {
         flex: none;
+        color: var(--secondary-text-color);
+        background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent);
         font-size: 12px;
         line-height: 18px;
         padding: 0 6px;
         border-radius: 999px;
     }
 
-    /* The tooltip's box, with a block for each player in a game: avatar and name, then the game and its time. */
+    /* The tooltip's box, with a block for each player on the line: avatar and name, then the game and its time or the state. */
     .tip {
         position: absolute;
         z-index: 3;
@@ -761,6 +794,13 @@ export const cardStyles = css`
         height: 16px;
         border-radius: 4px;
         object-fit: cover;
+    }
+
+    .tip-state {
+        font-size: 11px;
+        line-height: 15px;
+        padding-inline-start: 22px;
+        color: var(--secondary-text-color);
     }
 
     .tip .game {

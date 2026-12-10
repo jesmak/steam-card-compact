@@ -28,7 +28,20 @@
         "looking_to_play": "Etsii peliseuraa",
         "looking_to_trade": "Haluaa vaihtaa",
         "offline": "Offline-tilassa",
-        "unavailable": "Ei saatavilla"
+        "unavailable": "Ei saatavilla",
+        "others": "Muut"
+    },
+    "pills": {
+        "ingame": "{count} pelissä",
+        "online": "{count} paikalla",
+        "busy": "{count} varattuna",
+        "away": "{count} poissa",
+        "snooze": "{count} toimettomana",
+        "looking_to_play": "{count} etsii peliseuraa",
+        "looking_to_trade": "{count} haluaa vaihtaa",
+        "offline": "{count} offline-tilassa",
+        "unavailable": "{count} ei saatavilla",
+        "others": "{count} muissa tiloissa"
     },
     "time_units": {
         "minutes": "min",
@@ -59,6 +72,12 @@
         "folded_groups": "Taitetut ryhmät",
         "folded_groups_helper": "Ryhmät, jotka ovat aluksi taitettuina. Ryhmän nimen napautus avaa ja taittaa sen.",
         "hide_offline": "Piilota offline-pelaajat",
+        "pills": "Tilapillerit",
+        "pills_helper": "Pillerit, jotka kertovat, montako pelaajaa on missäkin tilassa",
+        "pill_states": "Pillereinä näytettävät tilat",
+        "pill_states_helper": "Muut sisältää kaikki pelaajat, jotka eivät ole muissa valituissa tiloissa. Ahtaalla ensin jäävät pois pillerit, joissa ei ole ketään, sitten pillereiden sanat.",
+        "avatar_states": "Avatareina näytettävät tilat",
+        "avatar_states_helper": "Rivi näyttää näistä pelaajista niin monta kuin mahtuu, pelissä olevat ensin",
         "list_rows": "Listan suurin korkeus riveinä",
         "list_rows_helper": "Riveillä tarkoitetaan osiot-näkymän rivikäsitettä. Tarkoitettu käytettäväksi, kun kortin korkeus säätyy automaattisesti. Tällä asetuksella voit rajoittaa kortin enimmäiskorkeutta.",
         "game_background": "Pelin kuva",
