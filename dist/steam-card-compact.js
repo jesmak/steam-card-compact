@@ -2525,40 +2525,54 @@ var cardStyles = i`
         pointer-events: auto;
     }
 
+    /* Its players scroll when the window has too little room for them, the bar in the middle of the box's padding. */
+    .tip-in {
+        --look-pad: 8px;
+    }
+
+    /* The avatar as tall as the name and the line under it together, 16, 1 and 15 px. */
+    .tip-block {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-rows: 16px 15px;
+        column-gap: 8px;
+        row-gap: 1px;
+        align-items: center;
+    }
+
     .tip-block + .tip-block {
         margin-top: 8px;
     }
 
     .tip-title {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 2px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-size: 12px;
         line-height: 16px;
         font-weight: 600;
     }
 
     .tip-face {
-        flex: none;
+        grid-row: 1 / 3;
         display: block;
-        width: 16px;
-        height: 16px;
-        border-radius: 4px;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
         object-fit: cover;
     }
 
     .tip-state {
         font-size: 11px;
         line-height: 15px;
-        padding-inline-start: 22px;
         color: var(--secondary-text-color);
     }
 
     .tip .game {
+        min-width: 0;
         font-size: 11px;
         line-height: 15px;
-        padding-inline-start: 22px;
     }
 
     .tip .game-icon {
@@ -2618,6 +2632,8 @@ var LOGO_EDGE_PX = PLAYER_PAD_PX;
 var LOGO_GAP_PX = 12;
 var FOLDED_AVATARS = 5;
 var TIP_GAP_PX = 6;
+var TIP_EDGE_PX = 8;
+var TIP_LEAST_PX = 56;
 function colourOf(state) {
   const name = state.startsWith("looking") ? "looking" : state === "unavailable" || state === OTHERS ? "offline" : state;
   return `var(--steam-${name})`;
@@ -2890,14 +2906,23 @@ var SteamCardCompact = class extends i4 {
     const end = rest.getBoundingClientRect();
     return end.left >= box.left + (parseFloat(style.paddingLeft) || 0) - SLACK_PX && end.right <= box.right - (parseFloat(style.paddingRight) || 0) + SLACK_PX;
   }
-  /** The popup under the line, or over it where the window has no room below. */
+  /**
+   * The popup under the line, or over it where the window has no room below and more above. It is never taller than the
+   * room on its side, and its players scroll past that, so a long list of them stays inside the window.
+   */
   placeTip(card) {
     const tip = card.querySelector(".tip");
-    if (!tip || !this.tip) {
+    const players = tip?.querySelector(".tip-in");
+    if (!tip || !players || !this.tip) {
       return;
     }
     const box = card.getBoundingClientRect();
-    const above = box.bottom + TIP_GAP_PX + tip.offsetHeight > window.innerHeight && box.top - TIP_GAP_PX - tip.offsetHeight >= 0;
+    const below = window.innerHeight - box.bottom - TIP_GAP_PX - TIP_EDGE_PX;
+    const over = box.top - TIP_GAP_PX - TIP_EDGE_PX;
+    const frame = tip.offsetHeight - players.clientHeight;
+    const above = players.scrollHeight + frame > below && over > below;
+    players.style.maxHeight = `${Math.max((above ? over : below) - frame, TIP_LEAST_PX)}px`;
+    markBar(this, players);
     if (above !== this.tipAbove) {
       this.tipAbove = above;
     }
@@ -3195,12 +3220,15 @@ var SteamCardCompact = class extends i4 {
    */
   tipBox(players) {
     return b2`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
-            ${players.map(
+            <div class="tip-in look-scroll">
+                ${players.map(
       (player) => b2`<div class="tip-block">
-                        <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
-                        ${inGame(player) ? this.gameLine(player, true) : b2`<div class="tip-state">${this.stateText(player)}</div>`}
-                    </div>`
+                            ${this.avatarImage(player, "tip-face")}
+                            <div class="tip-title">${this.name(player)}</div>
+                            ${inGame(player) ? this.gameLine(player, true) : b2`<div class="tip-state">${this.stateText(player)}</div>`}
+                        </div>`
     )}
+            </div>
         </div>`;
   }
   closeTip() {

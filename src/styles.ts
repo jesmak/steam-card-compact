@@ -773,40 +773,54 @@ export const cardStyles = css`
         pointer-events: auto;
     }
 
+    /* Its players scroll when the window has too little room for them, the bar in the middle of the box's padding. */
+    .tip-in {
+        --look-pad: 8px;
+    }
+
+    /* The avatar as tall as the name and the line under it together, 16, 1 and 15 px. */
+    .tip-block {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-rows: 16px 15px;
+        column-gap: 8px;
+        row-gap: 1px;
+        align-items: center;
+    }
+
     .tip-block + .tip-block {
         margin-top: 8px;
     }
 
     .tip-title {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 2px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-size: 12px;
         line-height: 16px;
         font-weight: 600;
     }
 
     .tip-face {
-        flex: none;
+        grid-row: 1 / 3;
         display: block;
-        width: 16px;
-        height: 16px;
-        border-radius: 4px;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
         object-fit: cover;
     }
 
     .tip-state {
         font-size: 11px;
         line-height: 15px;
-        padding-inline-start: 22px;
         color: var(--secondary-text-color);
     }
 
     .tip .game {
+        min-width: 0;
         font-size: 11px;
         line-height: 15px;
-        padding-inline-start: 22px;
     }
 
     .tip .game-icon {

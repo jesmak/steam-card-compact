@@ -112,6 +112,10 @@ const FOLDED_AVATARS = 5;
 
 /** How far the popup keeps from the card. */
 const TIP_GAP_PX = 6;
+/** How far the popup keeps from the window's edge. */
+const TIP_EDGE_PX = 8;
+/** The least the popup's players are given, a player and a half, however little room the window has. */
+const TIP_LEAST_PX = 56;
 
 /** A state's colour: the two looking states share one, and a player in no known state, or among the others, is grey. */
 function colourOf(state: string): string {
@@ -424,14 +428,24 @@ export class SteamCardCompact extends LitElement {
         );
     }
 
-    /** The popup under the line, or over it where the window has no room below. */
+    /**
+     * The popup under the line, or over it where the window has no room below and more above. It is never taller than the
+     * room on its side, and its players scroll past that, so a long list of them stays inside the window.
+     */
     private placeTip(card: HTMLElement): void {
         const tip = card.querySelector<HTMLElement>(".tip");
-        if (!tip || !this.tip) {
+        const players = tip?.querySelector<HTMLElement>(".tip-in");
+        if (!tip || !players || !this.tip) {
             return;
         }
         const box = card.getBoundingClientRect();
-        const above = box.bottom + TIP_GAP_PX + tip.offsetHeight > window.innerHeight && box.top - TIP_GAP_PX - tip.offsetHeight >= 0;
+        const below = window.innerHeight - box.bottom - TIP_GAP_PX - TIP_EDGE_PX;
+        const over = box.top - TIP_GAP_PX - TIP_EDGE_PX;
+        // The box's own padding and border, around the players' full height, which a scroll height gives whatever the cap.
+        const frame = tip.offsetHeight - players.clientHeight;
+        const above = players.scrollHeight + frame > below && over > below;
+        players.style.maxHeight = `${Math.max((above ? over : below) - frame, TIP_LEAST_PX)}px`;
+        markBar(this, players);
         if (above !== this.tipAbove) {
             this.tipAbove = above;
         }
@@ -799,13 +813,16 @@ export class SteamCardCompact extends LitElement {
      */
     private tipBox(players: Player[]): TemplateResult {
         return html`<div class="tip ${this.tip ?? ""} ${this.tipAbove ? "above" : ""}" ?hidden=${!this.tip} role="tooltip">
-            ${players.map(
-                (player) =>
-                    html`<div class="tip-block">
-                        <div class="tip-title">${this.avatarImage(player, "tip-face")}${this.name(player)}</div>
-                        ${inGame(player) ? this.gameLine(player, true) : html`<div class="tip-state">${this.stateText(player)}</div>`}
-                    </div>`,
-            )}
+            <div class="tip-in look-scroll">
+                ${players.map(
+                    (player) =>
+                        html`<div class="tip-block">
+                            ${this.avatarImage(player, "tip-face")}
+                            <div class="tip-title">${this.name(player)}</div>
+                            ${inGame(player) ? this.gameLine(player, true) : html`<div class="tip-state">${this.stateText(player)}</div>`}
+                        </div>`,
+                )}
+            </div>
         </div>`;
     }
 
