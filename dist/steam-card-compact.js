@@ -1592,6 +1592,12 @@ var lookLine = /* @__PURE__ */ (() => i`
         padding: 12px;
     }
 
+    /* A line inside a card of 56 px, rather than the card itself, has what the card's border leaves, or it runs past the
+       card's inside and its content sits below the middle. */
+    .look-line.look-line-inset {
+        height: calc(56px - 2 * var(--ha-card-border-width, 1px));
+    }
+
     .look-line-main {
         flex: 0 1 auto;
         min-width: 0;

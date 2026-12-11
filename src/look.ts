@@ -185,7 +185,7 @@ export const lookPills = /* @__PURE__ */ (() => css`
  * `look-line-label`. The main text has the first claim on the room. The rest is in words while they fit, then as icons
  * with their counts, then left out, and the button drops its label when the main text would be cut, all as
  * `measureLine()` decides after each render. Its result goes on the row as `look-fit-icons`, `look-fit-none` and
- * `look-line-iconic`.
+ * `look-line-iconic`. A line that is inside its card rather than the card itself is also `look-line-inset`.
  */
 export const lookLine = /* @__PURE__ */ (() => css`
     .look-line {
@@ -196,6 +196,12 @@ export const lookLine = /* @__PURE__ */ (() => css`
         box-sizing: border-box;
         height: 56px;
         padding: 12px;
+    }
+
+    /* A line inside a card of 56 px, rather than the card itself, has what the card's border leaves, or it runs past the
+       card's inside and its content sits below the middle. */
+    .look-line.look-line-inset {
+        height: calc(56px - 2 * var(--ha-card-border-width, 1px));
     }
 
     .look-line-main {
