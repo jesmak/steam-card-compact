@@ -288,7 +288,8 @@ export class SteamCardCompact extends LitElement {
     }
 
     protected shouldUpdate(changed: PropertyValues): boolean {
-        if (!this.config || [...changed.keys()].some((key) => key !== "hass")) {
+        // A card moved to another place starts following its size again at its next render.
+        if (!this.config || !this.observed || [...changed.keys()].some((key) => key !== "hass")) {
             return true;
         }
         const previous = changed.get("hass") as HomeAssistant | undefined;
