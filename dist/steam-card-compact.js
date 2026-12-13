@@ -2816,7 +2816,7 @@ var SteamCardCompact = class extends i4 {
     this.closeTip();
   }
   shouldUpdate(changed) {
-    if (!this.config || [...changed.keys()].some((key) => key !== "hass")) {
+    if (!this.config || !this.observed || [...changed.keys()].some((key) => key !== "hass")) {
       return true;
     }
     const previous = changed.get("hass");
