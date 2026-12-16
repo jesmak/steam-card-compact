@@ -267,8 +267,8 @@ Hey dude! Help me out for a couple of :beers: or a :coffee:!
 
 ## Thanks
 
-To [@Kibibit](https://github.com/Kibibit) for [kb-steam-card](https://github.com/Kibibit/kb-steam-card), which this
-card started out from as a more compact take.
+To [@Kibibit](https://github.com/Kibibit) for [kb-steam-card](https://github.com/Kibibit/kb-steam-card), the
+inspiration for this card.
 
 ## License
 
