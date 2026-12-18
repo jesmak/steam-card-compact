@@ -15,11 +15,14 @@ import type { TemplateResult } from "lit";
 /** A card's text for a key, or the key itself when the card has none. */
 export type Text = (key: string) => string;
 
-/** A field's helper, or none when the card has no text for it. */
-export function helperOf(text: Text, name: string): string | undefined {
+/**
+ * A field's helper, or none when the card has no text for it. `title` is the card's default title, which the title's
+ * helper names as `{title}`, read from the text the card draws it with, so a translation can't have the two differ.
+ */
+export function helperOf(text: Text, name: string, title = ""): string | undefined {
     const key = `editor.${name}_helper`;
     const helper = text(key);
-    return helper === key ? undefined : helper;
+    return helper === key ? undefined : helper.replace("{title}", () => title);
 }
 
 /** A dropdown that can't be empty. It is required, which takes its clear button off. Its values read `editor.<name>_<value>`. */

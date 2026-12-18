@@ -43,7 +43,9 @@ function changesOf(element: SteamCardCompactEditor): SteamCardCompactConfig[] {
     return changes;
 }
 
-function change(element: SteamCardCompactEditor, value: Record<string, unknown>): void {
+/** A change in the form, which hands over all of its data with the change in it. */
+function change(element: SteamCardCompactEditor, change: Record<string, unknown>): void {
+    const value = { ...form(element).data, ...change };
     form(element).dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
 }
 
@@ -63,6 +65,7 @@ describe("the visual editor", () => {
             "layout",
             "title",
             "icon",
+            "icon_color",
             "entity",
             "auto_populate",
             "pills",
@@ -72,6 +75,7 @@ describe("the visual editor", () => {
             "game_background",
             "name_overrides",
             "list_rows",
+            "open_profile",
             "interactions",
         ]);
     });
@@ -81,9 +85,44 @@ describe("the visual editor", () => {
     });
 
     it("asks one player's card and line nothing of the list's", async () => {
-        const own = ["layout", "entity", "auto_populate", "game_background", "name_overrides", "interactions"];
+        const own = ["layout", "entity", "auto_populate", "game_background", "name_overrides", "open_profile", "interactions"];
         expect(await names({ entity: "sensor.steam_abc" })).toEqual(own);
         expect(await names({ entity: "sensor.steam_abc", layout: "line" })).toEqual(own);
+    });
+
+    it("has the actions for one player while a tap doesn't open their profile, and one choice for several", async () => {
+        expect((await names({ entity: "sensor.steam_abc", tap: "profile" })).slice(-1)).toEqual(["open_profile"]);
+        expect((await names({ entity: ["sensor.steam_abc", "sensor.steam_def"] })).slice(-2)).toEqual(["list_rows", "tap"]);
+        expect((await names({ entity: undefined, auto_populate: true })).slice(-2)).toEqual(["list_rows", "tap"]);
+    });
+
+    it("saves the switch as the tap, and several players without the standard actions", async () => {
+        const tap_action = { action: "none" };
+        const saved = async (config: Partial<SteamCardCompactConfig>, value: Record<string, unknown>) => {
+            const element = await editor(config);
+            const changes = changesOf(element);
+            change(element, value);
+            return changes[0];
+        };
+        const one = { entity: "sensor.steam_abc", tap_action };
+        expect(await saved(one, { open_profile: true })).toEqual({ type: "custom:steam-card-compact", ...one, tap: "profile" });
+        expect(await saved({ ...one, tap: "profile" }, { open_profile: false })).toEqual({ type: "custom:steam-card-compact", ...one });
+        const several = { entity: ["sensor.steam_abc", "sensor.steam_def"] };
+        expect(await saved({ ...several, tap_action }, { tap: "profile" })).toEqual({
+            type: "custom:steam-card-compact",
+            ...several,
+            tap: "profile",
+        });
+        expect(await saved(one, { auto_populate: true })).toEqual({ type: "custom:steam-card-compact", auto_populate: true });
+    });
+
+    it("shows the default icon, keeps a cleared one as none, and has no colour for none", async () => {
+        const element = await editor();
+        const changes = changesOf(element);
+        expect(form(element).data.icon).toBe("mdi:steam");
+        change(element, { icon: undefined });
+        expect(changes[0].icon).toBe("");
+        expect(await names({ icon: "" })).not.toContain("icon_color");
     });
 
     it("asks the list's line for its title and icon, and no actions, as it has no player to tap", async () => {
@@ -91,6 +130,7 @@ describe("the visual editor", () => {
             "layout",
             "title",
             "icon",
+            "icon_color",
             "entity",
             "auto_populate",
             "pills",
@@ -177,7 +217,6 @@ describe("the visual editor", () => {
             avatar_states: ["ingame"],
             list_rows: 8,
             title: "",
-            icon: "",
             folded_groups: [],
             name_overrides: [],
         });

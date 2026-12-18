@@ -15,7 +15,11 @@ function selectors(fragment: CSSResult): string[] {
         .flatMap((prelude) => prelude.split(",").map((selector) => selector.trim()));
 }
 
-const texts: Record<string, string> = { "editor.layout_full": "Full", "editor.list_rows_helper": "Rows" };
+const texts: Record<string, string> = {
+    "editor.layout_full": "Full",
+    "editor.list_rows_helper": "Rows",
+    "editor.title_helper": "Left empty, {title}.",
+};
 const text = (key: string) => texts[key] ?? key;
 
 describe("the editors' shared parts", () => {
@@ -42,7 +46,8 @@ describe("the editors' shared parts", () => {
 
     it("finds a helper only where the card has a text for it", () => {
         expect(helperOf(text, "list_rows")).toBe("Rows");
-        expect(helperOf(text, "title")).toBeUndefined();
+        expect(helperOf(text, "icon")).toBeUndefined();
+        expect(helperOf(text, "title", "Feeds")).toBe("Left empty, Feeds.");
     });
 
     it("makes a dropdown required, its values labelled by the card", () => {

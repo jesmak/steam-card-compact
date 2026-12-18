@@ -15,9 +15,15 @@ export interface EntityRegistryEntry {
     translation_key?: string | null;
 }
 
+/** A device, whose address the Steam integration gives as the player's page on Steam. */
+export interface DeviceRegistryEntry {
+    configuration_url?: string | null;
+}
+
 export interface HomeAssistant {
     states: Record<string, HassEntity | undefined>;
     entities?: Record<string, EntityRegistryEntry | undefined>;
+    devices?: Record<string, DeviceRegistryEntry | undefined>;
     language?: string;
     locale?: { language?: string };
     /** An entity's name as Home Assistant composes it from the parts given. Older frontends don't have it. */

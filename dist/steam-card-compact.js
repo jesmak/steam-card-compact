@@ -686,6 +686,12 @@ var STATE_ICONS = {
   unavailable: "mdi:help-circle-outline",
   [OTHERS]: "mdi:account-multiple"
 };
+var DEFAULT_ICON = "mdi:steam";
+function iconOf({ icon }) {
+  return (icon ?? DEFAULT_ICON).trim();
+}
+var TAPS = ["more_info", "profile"];
+var DEFAULT_TAP = "more_info";
 var LAYOUTS = ["auto", "list", "player", "line"];
 var STEAM_PREFIX = "sensor.steam_";
 var STORE_URL = "https://store.steampowered.com/app/";
@@ -693,6 +699,9 @@ var DEFAULT_LIST_ROWS = 8;
 var LIST_MIN_ROWS = 3;
 function single(config) {
   return !config.auto_populate && typeof config.entity === "string";
+}
+function ofOne({ auto_populate, entity }) {
+  return !auto_populate && (typeof entity === "string" || entity?.length === 1);
 }
 function kindOf(config) {
   const layout = config.layout ?? "auto";
@@ -706,10 +715,10 @@ function kindOf(config) {
 }
 
 // src/editor-parts.ts
-function helperOf(text, name) {
+function helperOf(text, name, title = "") {
   const key = `editor.${name}_helper`;
   const helper = text(key);
-  return helper === key ? void 0 : helper;
+  return helper === key ? void 0 : helper.replace("{title}", () => title);
 }
 function dropdown(name, values, text) {
   return {
@@ -784,6 +793,10 @@ function deviceEntries(entities, device) {
 function deviceEntityIds(hass, entityId) {
   const device = hass.entities?.[entityId]?.device_id;
   return hass.entities && device ? deviceEntries(hass.entities, device).map((entry) => entry.entity_id) : [entityId];
+}
+function profileUrl(hass, entityId) {
+  const device = hass.entities?.[entityId]?.device_id;
+  return device && hass.devices?.[device]?.configuration_url || void 0;
 }
 function siblings(hass, entityId) {
   const found = /* @__PURE__ */ new Map();
@@ -988,7 +1001,10 @@ var en_default = {
     description: "A compact card to show Steam integrations",
     name: "Steam card compact",
     last_seen: "Last seen {amount} {unit} ago",
-    entity_not_found: "Entity {entity} was not found.",
+    choose_player: "Select a player in the card's settings",
+    choose_players: "Add the players in the card's settings",
+    missing_one: "Player not found",
+    missing_other: "{count} players not found",
     level: "Steam level {level}",
     title: "Steam friends",
     playing: "{count} in game",
@@ -1039,10 +1055,11 @@ var en_default = {
     entity: "Players",
     entity_helper: "The players to show. One player shows their own card or line.",
     auto_populate: "Every player",
-    auto_populate_helper: "Lists every Steam player there is without picking them one by one.",
+    auto_populate_helper: "Lists every Steam player there is without picking them one by one",
     title: "Title",
-    title_helper: "Left empty, the title shown is Steam friends. If a space is set as its content, the title is hidden. With no title and no icon the whole header is hidden.",
+    title_helper: "Left empty, the title shown is {title}. If a space is set as its content, the title is hidden. With no title and no icon the whole header is hidden.",
     icon: "Icon",
+    icon_color: "Colour the icon by state",
     layout: "Layout",
     layout_helper: "Automatic shows a player's own card when only one player is chosen, and the list otherwise. A line is one row of either.",
     layout_auto: "Automatic",
@@ -1061,11 +1078,15 @@ var en_default = {
     list_rows: "Greatest height of the list, in rows",
     list_rows_helper: "Rows mean the rows of a sections view. A list longer than this scrolls.",
     game_background: "Game picture",
-    game_background_helper: "Draws the game's picture behind the player.",
+    game_background_helper: "Draws the game's picture behind the player",
     name_overrides: "Names",
-    name_overrides_helper: "Names to show instead of the players' own.",
+    name_overrides_helper: "Names to show instead of the players' own",
     override_entity: "Player",
     override_name: "Name",
+    open_profile: "A tap opens the Steam profile",
+    tap: "Tap",
+    tap_more_info: "Show more info",
+    tap_profile: "Open the Steam profile",
     interactions: "Interactions",
     tap_action: "Tap",
     hold_action: "Hold",
@@ -1084,7 +1105,10 @@ var fi_default = {
     description: "Kompakti kortti Steam-integraation tietojen n\xE4ytt\xE4miseksi",
     name: "Steam card compact",
     last_seen: "N\xE4hty {amount} {unit} sitten",
-    entity_not_found: "Entiteetti\xE4 {entity} ei l\xF6ydetty.",
+    choose_player: "Valitse pelaaja kortin asetuksista",
+    choose_players: "Lis\xE4\xE4 pelaajat kortin asetuksista",
+    missing_one: "Pelaajaa ei l\xF6ydy",
+    missing_other: "{count} pelaajaa ei l\xF6ydy",
     level: "Steam-taso {level}",
     title: "Steam-kaverit",
     playing: "{count} peliss\xE4",
@@ -1135,10 +1159,11 @@ var fi_default = {
     entity: "Pelaajat",
     entity_helper: "N\xE4ytett\xE4v\xE4t pelaajat. Yksi pelaaja n\xE4ytet\xE4\xE4n omana korttinaan tai rivin\xE4\xE4n.",
     auto_populate: "Kaikki pelaajat",
-    auto_populate_helper: "Listaa kaikki Steam-pelaajat ilman ett\xE4 ne erikseen valitaan.",
+    auto_populate_helper: "Listaa kaikki Steam-pelaajat ilman ett\xE4 ne erikseen valitaan",
     title: "Otsikko",
-    title_helper: "Tyhj\xE4ksi j\xE4tettyn\xE4 otsikkona n\xE4ytet\xE4\xE4n Steam-kaverit. Jos sis\xE4ll\xF6ksi asetetaan v\xE4lily\xF6nti, otsikko piilotetaan. Ilman otsikkoa ja kuvaketta koko otsikkorivi piilotetaan.",
+    title_helper: "Tyhj\xE4ksi j\xE4tettyn\xE4 otsikkona n\xE4ytet\xE4\xE4n {title}. Jos sis\xE4ll\xF6ksi asetetaan v\xE4lily\xF6nti, otsikko piilotetaan. Ilman otsikkoa ja kuvaketta koko otsikkorivi piilotetaan.",
     icon: "Kuvake",
+    icon_color: "V\xE4rit\xE4 kuvake tilan mukaan",
     layout: "Asettelu",
     layout_helper: "Automaattinen n\xE4ytt\xE4\xE4 pelaajan oman kortin, kun vain yksi pelaaja on valittu, ja muuten listan. Rivi on kumpi tahansa yhten\xE4 rivin\xE4.",
     layout_auto: "Automaattinen",
@@ -1157,11 +1182,15 @@ var fi_default = {
     list_rows: "Listan suurin korkeus rivein\xE4",
     list_rows_helper: "Riveill\xE4 tarkoitetaan osiot-n\xE4kym\xE4n rivej\xE4. T\xE4t\xE4 pidempi lista vierii.",
     game_background: "Pelin kuva",
-    game_background_helper: "Piirt\xE4\xE4 pelin kuvan pelaajan taakse.",
+    game_background_helper: "Piirt\xE4\xE4 pelin kuvan pelaajan taakse",
     name_overrides: "Nimet",
-    name_overrides_helper: "Nimet, jotka n\xE4ytet\xE4\xE4n pelaajien omien nimien sijaan.",
+    name_overrides_helper: "Nimet, jotka n\xE4ytet\xE4\xE4n pelaajien omien nimien sijaan",
     override_entity: "Pelaaja",
     override_name: "Nimi",
+    open_profile: "Napautus avaa Steam-profiilin",
+    tap: "Napautus",
+    tap_more_info: "N\xE4yt\xE4 lis\xE4tiedot",
+    tap_profile: "Avaa Steam-profiili",
     interactions: "Toiminnot",
     tap_action: "Napautus",
     hold_action: "Pitk\xE4 painallus",
@@ -1207,10 +1236,25 @@ function languageOf(hass) {
 }
 
 // src/editor.ts
-var DEFAULTS = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false, pills: true };
+var DEFAULTS = {
+  layout: "auto",
+  icon: DEFAULT_ICON,
+  icon_color: true,
+  tap: DEFAULT_TAP,
+  game_background: true,
+  auto_populate: false,
+  hide_offline: false,
+  pills: true
+};
 var DEFAULT_STATES = { pill_states: DEFAULT_PILL_STATES, avatar_states: DEFAULT_AVATAR_STATES };
 function states(values, text) {
   return { select: { multiple: true, mode: "list", options: values.map((value) => ({ value, label: text(`statuses.${value}`) })) } };
+}
+function taps(config, text) {
+  if (!ofOne(config)) {
+    return [dropdown("tap", TAPS, text)];
+  }
+  return [{ name: "open_profile", selector: { boolean: {} } }, ...config.tap === "profile" ? [] : [interactionsSection()]];
 }
 function schema(hass, config, text) {
   const players = steamPlayers(hass);
@@ -1221,7 +1265,8 @@ function schema(hass, config, text) {
     layoutField(["auto", "list", "player", "line"], text),
     ...listed ? [
       { name: "title", selector: { text: {} } },
-      { name: "icon", selector: { icon: {} } }
+      { name: "icon", selector: { icon: {} } },
+      ...iconOf(config) ? [{ name: "icon_color", selector: { boolean: {} } }] : []
     ] : [],
     ...config.auto_populate === true ? [] : [
       {
@@ -1261,7 +1306,7 @@ function schema(hass, config, text) {
     },
     ...kind === "list" ? listRowsField(held) : [],
     // The list's line opens no player, so it has nothing to tap.
-    ...kind === "list-line" ? [] : [interactionsSection()]
+    ...kind === "list-line" ? [] : taps(config, text)
   ];
 }
 var SteamCardCompactEditor = class extends i4 {
@@ -1293,14 +1338,17 @@ var SteamCardCompactEditor = class extends i4 {
   }
   /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
   data(entity) {
-    const data = { ...this.config, entity };
+    const data = { ...this.config, entity, open_profile: this.config.tap === "profile" };
     for (const [key, value] of Object.entries({ ...DEFAULTS, ...DEFAULT_STATES, list_rows: DEFAULT_LIST_ROWS })) {
       data[key] ?? (data[key] = value);
     }
     return data;
   }
   valueChanged(event) {
-    const config = { ...event.detail.value };
+    const { open_profile: opens, ...config } = event.detail.value;
+    if (ofOne(this.config)) {
+      config.tap = opens ? "profile" : "more_info";
+    }
     if (Array.isArray(config.entity)) {
       if (config.entity.length === 0) {
         delete config.entity;
@@ -1311,10 +1359,16 @@ var SteamCardCompactEditor = class extends i4 {
     if (config.auto_populate) {
       delete config.entity;
     }
-    for (const key of ["title", "icon", "list_rows"]) {
+    config.icon ?? (config.icon = "");
+    for (const key of ["title", "list_rows"]) {
       if (config[key] === "" || config[key] === void 0 || config[key] === null) {
         delete config[key];
       }
+    }
+    if (config.auto_populate || Array.isArray(config.entity) && config.entity.length > 1) {
+      delete config.tap_action;
+      delete config.hold_action;
+      delete config.double_tap_action;
     }
     if (config.list_rows === DEFAULT_LIST_ROWS) {
       delete config.list_rows;
@@ -1341,7 +1395,7 @@ var SteamCardCompactEditor = class extends i4 {
     return translate(this.language(), key);
   }
   helper(name) {
-    return helperOf((key) => this.text(key), name);
+    return helperOf((key) => this.text(key), name, this.text("common.title"));
   }
   language() {
     return languageOf(this.hass);
@@ -1424,10 +1478,10 @@ function markFade(part) {
 }
 var onScroll = (event) => markFade(event.currentTarget);
 var ScrollFade = class {
-  constructor(host, parts, indicator) {
+  constructor(host, parts, hidesBar = () => false) {
     this.host = host;
     this.parts = parts;
-    this.indicator = indicator;
+    this.hidesBar = hidesBar;
     /** Each followed part with the children whose size it watches. */
     this.followed = /* @__PURE__ */ new Map();
     this.resized = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver((entries) => {
@@ -1456,8 +1510,8 @@ var ScrollFade = class {
     }
   }
   follow() {
-    const indicator = this.indicator();
-    const now = new Set(indicator === "scrollbar" ? [] : this.parts());
+    const hidesBar = this.hidesBar();
+    const now = new Set(this.parts());
     for (const part of [...this.followed.keys()]) {
       if (!now.has(part)) {
         this.forget(part);
@@ -1469,7 +1523,7 @@ var ScrollFade = class {
         this.resized?.observe(part);
       }
       part.classList.add("fades");
-      part.classList.toggle("scroll-hidden", indicator === "fade");
+      part.classList.toggle("scroll-hidden", hidesBar);
       const before = this.followed.get(part) ?? [];
       const children = [...part.children];
       before.filter((child) => !children.includes(child)).forEach((child) => this.resized?.unobserve(child));
@@ -1549,8 +1603,9 @@ var lookScroll = /* @__PURE__ */ (() => i`
         overflow-y: auto;
         scrollbar-gutter: stable;
         scrollbar-color: auto;
-        margin-inline-end: calc((var(--look-pad, 16px) + var(--look-bar, 0px)) / -2);
-        padding-inline-end: max(0px, (var(--look-pad, 16px) - var(--look-bar, 0px)) / 2);
+        --look-before-bar: max(4px, (var(--look-pad, 16px) - var(--look-bar, 0px)) / 2);
+        margin-inline-end: calc(-1 * (var(--look-before-bar) + var(--look-bar, 0px)));
+        padding-inline-end: var(--look-before-bar);
     }
 
     .look-scroll::-webkit-scrollbar {
@@ -1593,9 +1648,11 @@ var lookLine = /* @__PURE__ */ (() => i`
     }
 
     /* A line inside a card of 56 px, rather than the card itself, has what the card's border leaves, or it runs past the
-       card's inside and its content sits below the middle. */
+       card's inside and its content sits below the middle. A panel view and some themes set the border's width to a 0
+       without a unit, which makes the sum invalid, so the least height fills the card where a line has no disc. */
     .look-line.look-line-inset {
         height: calc(56px - 2 * var(--ha-card-border-width, 1px));
+        min-height: min(56px, 100%);
     }
 
     .look-line-main {
@@ -1678,6 +1735,208 @@ var lookLine = /* @__PURE__ */ (() => i`
         pointer-events: none;
     }
 `)();
+var PROBLEM_ICONS = {
+  /** Nothing has been chosen in the card's settings yet. */
+  setup: "mdi:cog-outline",
+  /** What is chosen doesn't exist, or the card can't draw it. */
+  missing: "mdi:help-circle-outline",
+  /** It exists, but has no data right now. */
+  unavailable: "mdi:cloud-off-outline"
+};
+var IDS_GAP_PX = 6;
+var IDS_EDGE_PX = 8;
+var lookMessage = /* @__PURE__ */ (() => i`
+    .look-message {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--secondary-text-color);
+        --mdc-icon-size: 20px;
+    }
+
+    .look-message > ha-icon {
+        flex: none;
+        display: flex;
+    }
+
+    .look-message-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .look-header + .look-message:not(.look-middle) {
+        margin-top: 8px;
+    }
+
+    .look-message.look-middle {
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .look-message.look-middle:not(.look-beside) {
+        flex-direction: column;
+        gap: 6px;
+        --mdc-icon-size: 24px;
+    }
+
+    .look-plot > .look-message.look-middle {
+        position: absolute;
+        inset: 0;
+        padding: 0 12px;
+    }
+
+    /* Beside its icon the text has one line, and the button after it stays whole. */
+    .look-message.look-beside .look-message-text {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .look-message.look-beside .look-message-words {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* A 24 px target that leaves the line 18 px high. */
+    .look-ids-button {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
+        margin: -3px 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        vertical-align: middle;
+        line-height: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        --mdc-icon-size: 16px;
+    }
+
+    .look-ids-button ha-icon {
+        display: flex;
+    }
+
+    .look-ids-button.look-pinned {
+        background: color-mix(in srgb, var(--secondary-text-color) 16%, transparent);
+    }
+
+    .look-ids-button:focus-visible {
+        outline: 2px solid var(--primary-color);
+    }
+
+    @media (hover: hover) {
+        .look-ids-button:hover {
+            background: color-mix(in srgb, var(--secondary-text-color) 16%, transparent);
+        }
+    }
+
+    /* The tooltip's box, in the top layer, where no card clips it. */
+    .look-ids {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        box-sizing: border-box;
+        max-width: calc(100vw - 16px);
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25));
+        background: var(--card-background-color, #fff);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        color: var(--primary-text-color);
+        font-size: 11px;
+        line-height: 15px;
+        text-align: start;
+        overflow-wrap: anywhere;
+        user-select: text;
+    }
+`)();
+var shownIds;
+function hideIds() {
+  shownIds?.togglePopover(false);
+}
+function showIds(button) {
+  const popup = button.nextElementSibling;
+  popup.togglePopover(true);
+  const at = button.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = popup;
+  const left = Math.min(at.left + at.width / 2 - width / 2, window.innerWidth - width - IDS_EDGE_PX);
+  const above = at.top - IDS_GAP_PX - height;
+  popup.style.left = `${Math.max(left, IDS_EDGE_PX)}px`;
+  popup.style.top = `${above >= IDS_EDGE_PX ? above : at.bottom + IDS_GAP_PX}px`;
+  shownIds = popup;
+  window.addEventListener("scroll", hideIds, true);
+}
+function enterIds(event) {
+  const button = event.currentTarget;
+  button.popoverTargetElement = button.nextElementSibling;
+  if (event.pointerType === "mouse" && !button.classList.contains("look-pinned")) showIds(button);
+}
+function leaveIds(event) {
+  const button = event.currentTarget;
+  if (event.pointerType === "mouse" && !button.classList.contains("look-pinned")) {
+    button.nextElementSibling.togglePopover(false);
+  }
+}
+function pinIds(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  const button = event.currentTarget;
+  if (button.classList.toggle("look-pinned")) showIds(button);
+  else button.nextElementSibling.togglePopover(false);
+}
+function closingIds(event) {
+  if (event.newState !== "closed") return;
+  const popup = event.currentTarget;
+  popup.previousElementSibling?.classList.remove("look-pinned");
+  if (shownIds === popup) {
+    shownIds = void 0;
+    window.removeEventListener("scroll", hideIds, true);
+  }
+}
+function idsInfo(ids) {
+  return b2`<button
+            class="look-ids-button"
+            type="button"
+            aria-label=${ids.join(", ")}
+            @pointerenter=${enterIds}
+            @pointerleave=${leaveIds}
+            @click=${pinIds}
+        >
+            <ha-icon icon="mdi:information-outline"></ha-icon>
+        </button>
+        <div class="look-ids" popover="auto" @beforetoggle=${closingIds} @click=${(event) => event.stopPropagation()}>
+            ${ids.map((id) => b2`<div>${id}</div>`)}
+        </div>`;
+}
+function message(classes, icon, text, ids) {
+  return b2`<div class="look-message ${classes}">
+        <ha-icon icon=${icon}></ha-icon>
+        <div class="look-message-text">
+            <span class="look-message-words" title=${classes.includes("look-beside") ? text : A}>${text}</span>
+            ${ids.length ? idsInfo(ids) : A}
+        </div>
+    </div>`;
+}
+function problem(kind, text, { ids = [], beside = false } = {}) {
+  return message(beside ? "look-middle look-beside" : "look-middle", PROBLEM_ICONS[kind], text, ids);
+}
+function nothingToShow(icon, text, { middle = false, beside = false } = {}) {
+  return message(`${middle ? "look-middle" : ""} ${middle && beside ? "look-beside" : ""}`.trim(), icon, text, []);
+}
 
 // src/logo.ts
 var STEAM_LOGO = b2`
@@ -1882,13 +2141,6 @@ var cardStyles = i`
 
     .pills.short .short {
         display: inline;
-    }
-
-    .message {
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--secondary-text-color);
-        overflow-wrap: anywhere;
     }
 
     /* ---- The list ---- */
@@ -2559,8 +2811,9 @@ var cardStyles = i`
     }
 
     /* Its players scroll when the window has too little room for them, the bar in the middle of the box's padding. */
-    .tip-in {
+    .tip-in.look-scroll {
         --look-pad: 8px;
+        --look-before-bar: 2px;
         /* Room for the avatars' rings, which a scroller would clip at its edges. */
         padding-block: 2px;
         padding-inline-start: 2px;
@@ -2693,7 +2946,7 @@ var SteamCardCompact = class extends i4 {
     this.sliding = false;
     this.tipAbove = false;
     this.gestures = /* @__PURE__ */ new Map();
-    /** What the header or line was fitted to: the pills' counts, the avatars and the card's width. */
+    /** What the header or line was fitted to: the icon, the pills' counts, the avatars and the card's width. */
     this.fitKey = "";
     this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.measureSoon());
     /** A group that has slid lets the scrollbar's thumb back, unless another is still sliding. */
@@ -2727,7 +2980,7 @@ var SteamCardCompact = class extends i4 {
     new ScrollFade(
       this,
       () => this.renderRoot.querySelectorAll(".list"),
-      () => this.config?.hide_scrollbar ? "fade" : "both"
+      () => this.config?.hide_scrollbar === true
     );
   }
   static getConfigElement() {
@@ -2740,10 +2993,10 @@ var SteamCardCompact = class extends i4 {
   }
   setConfig(config) {
     const invalid = () => new Error(translate(browserLanguage(), "common.invalid_configuration"));
-    if (!config || config.auto_populate === void 0 && config.entity === void 0) {
+    if (!config) {
       throw invalid();
     }
-    const badTypes = config.entity != null && typeof config.entity !== "string" && (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string")) || config.name_overrides != null && !Array.isArray(config.name_overrides) || config.layout != null && !LAYOUTS.includes(config.layout) || config.title != null && typeof config.title !== "string" || config.icon != null && typeof config.icon !== "string" || config.hide_offline != null && typeof config.hide_offline !== "boolean" || config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean" || config.pills != null && typeof config.pills !== "boolean" || [config.folded_groups, config.pill_states, config.avatar_states].some(
+    const badTypes = config.entity != null && typeof config.entity !== "string" && (!Array.isArray(config.entity) || config.entity.some((id) => typeof id !== "string")) || config.name_overrides != null && !Array.isArray(config.name_overrides) || config.layout != null && !LAYOUTS.includes(config.layout) || config.title != null && typeof config.title !== "string" || config.icon != null && typeof config.icon !== "string" || config.icon_color != null && typeof config.icon_color !== "boolean" || config.tap != null && !TAPS.includes(config.tap) || config.hide_offline != null && typeof config.hide_offline !== "boolean" || config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean" || config.pills != null && typeof config.pills !== "boolean" || [config.folded_groups, config.pill_states, config.avatar_states].some(
       (states2) => states2 != null && (!Array.isArray(states2) || states2.some((status) => typeof status !== "string"))
     );
     if (badTypes) {
@@ -2781,19 +3034,19 @@ var SteamCardCompact = class extends i4 {
     return kind === "list" ? cardSize(this.sized()) : kind === "player" ? 2 : 1;
   }
   /**
-   * A whole section by default and never narrower than half of one. One player's own card is a row and a half, which
+   * A whole section by default, never wider than that nor narrower than half of one. One player's own card is a row and a half, which
    * Home Assistant gives it on automatic rows, and a line is one row. The list follows its content unless held.
    */
   getGridOptions() {
     const kind = this.kind();
     if (kind === "player") {
-      return { columns: 12, min_columns: 6, rows: "auto", min_rows: 2, max_rows: 2 };
+      return { columns: 12, min_columns: 6, max_columns: 12, rows: "auto", min_rows: 2, max_rows: 2 };
     }
     if (kind !== "list") {
-      return { columns: 12, min_columns: 6, rows: 1, min_rows: 1, max_rows: 1 };
+      return { columns: 12, min_columns: 6, max_columns: 12, rows: 1, min_rows: 1, max_rows: 1 };
     }
     const rows = gridRows(this.config ?? {});
-    return { columns: 12, min_columns: 6, min_rows: LIST_MIN_ROWS, ...rows === void 0 ? {} : { rows } };
+    return { columns: 12, min_columns: 6, max_columns: 12, min_rows: LIST_MIN_ROWS, ...rows === void 0 ? {} : { rows } };
   }
   // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn again every
   // minute. Measured again when it comes back to the page, as its width may have changed meanwhile.
@@ -2821,6 +3074,9 @@ var SteamCardCompact = class extends i4 {
     }
     const previous = changed.get("hass");
     if (!previous || !this.hass || previous.entities !== this.hass.entities || languageOf(previous) !== languageOf(this.hass)) {
+      return true;
+    }
+    if (this.config.tap === "profile" && previous.devices !== this.hass.devices) {
       return true;
     }
     if (this.config.auto_populate && steamPlayers(previous).join() !== steamPlayers(this.hass).join()) {
@@ -2908,7 +3164,8 @@ var SteamCardCompact = class extends i4 {
     const players = this.players();
     const avatars = this.kind() === "list-line" ? this.avatars(players) : [];
     const shown = `${JSON.stringify(this.pillCounts(players))} ${avatars.map((player) => player.entity.entity_id).join()}`;
-    const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${shown} ${card.clientWidth}`;
+    const beside = `${iconOf(this.config) !== ""} ${players.length < this.wanted().length}`;
+    const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${beside} ${shown} ${card.clientWidth}`;
     if (key !== this.fitKey) {
       this.fitKey = key;
       if (this.fitStage !== 0) {
@@ -2976,14 +3233,13 @@ var SteamCardCompact = class extends i4 {
       list?.style.removeProperty("max-height");
       return;
     }
+    if (!list) {
+      card.style.minHeight = `${rowsHeight(LIST_MIN_ROWS)}px`;
+      return;
+    }
     const box = card.getBoundingClientRect();
     const style = getComputedStyle(card);
     const foot = px(style.paddingBottom) + px(style.borderBottomWidth);
-    if (!list) {
-      const end = card.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
-      card.style.minHeight = `${wholeRows(end - box.top + foot - SLACK_PX)}px`;
-      return;
-    }
     const listBox = list.getBoundingClientRect();
     const tall = (list.scrollHeight > list.clientHeight ? list.scrollHeight : listBox.height) + slideLeft(list);
     const fill = filledHeights(listBox.top - box.top + foot, tall, listHeight(this.sized()));
@@ -3003,7 +3259,7 @@ var SteamCardCompact = class extends i4 {
       return steamPlayers(this.hass);
     }
     const { entity } = this.config;
-    return entity === void 0 ? [] : typeof entity === "string" ? [entity] : entity;
+    return (typeof entity === "string" ? [entity] : entity ?? []).filter(Boolean);
   }
   /** The players and the entities of their devices that the card reads: now playing, level and the pictures. */
   watched() {
@@ -3032,16 +3288,41 @@ var SteamCardCompact = class extends i4 {
     }
     const players = this.players();
     const missing = this.wanted().filter((id) => this.hass.states[id] === void 0);
+    const trouble = this.trouble(players, missing);
+    if (trouble) {
+      return trouble;
+    }
     switch (this.kind()) {
       case "player":
-        return this.playerCard(players[0], missing[0]);
+        return this.playerCard(players[0]);
       case "player-line":
-        return this.playerLine(players[0], missing[0]);
+        return this.playerLine(players[0]);
       case "list-line":
-        return this.listLine(players);
+        return this.listLine(players, missing);
       default:
         return this.list(players, missing);
     }
+  }
+  /** The card when no player is chosen or none of those chosen exists, with only the list's icon and title over it. */
+  trouble(players, missing) {
+    if (players.length > 0 || this.config.auto_populate) {
+      return void 0;
+    }
+    const kind = this.kind();
+    const beside = kind.endsWith("line");
+    const message2 = missing.length ? problem("missing", this.missingText(missing), { ids: missing, beside }) : problem("setup", this.text(kind === "player" ? "common.choose_player" : "common.choose_players"), { beside });
+    if (beside) {
+      return b2`<ha-card class="look-line">${message2}</ha-card>`;
+    }
+    if (kind === "player") {
+      return b2`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${message2}</ha-card>`;
+    }
+    return b2`<ha-card class=${this.narrow ? "narrow" : ""} style=${heightStyle(this.config, this.layout)}>
+            ${this.header(void 0)} ${message2}
+        </ha-card>`;
+  }
+  missingText(ids) {
+    return ids.length === 1 ? this.text("common.missing_one") : this.text("common.missing_other", { count: String(ids.length) });
   }
   // ---- The list ----
   list(players, missing) {
@@ -3049,12 +3330,17 @@ var SteamCardCompact = class extends i4 {
     const classes = [held ? "held" : "follows", this.narrow && "narrow", this.sliding && "look-sliding"].filter(Boolean).join(" ");
     const groups = this.groups(players);
     const style = heightStyle(this.config, this.layout) || `--steam-list: ${listHeight(this.sized())}px`;
-    const empty = players.length === 0 ? "common.no_players" : groups.length === 0 ? "common.nobody_online" : void 0;
+    const empty = players.length === 0 ? nothingToShow("mdi:account-multiple-outline", this.text("common.no_players")) : groups.length === 0 ? nothingToShow("mdi:account-off-outline", this.text("common.nobody_online")) : A;
     return b2`<ha-card class=${classes} style=${style} @transitionend=${this.slid}>
             ${this.header(players)}
             <div class="list look-scroll">
-                ${groups.map(([status, group]) => this.panel(status, group))}
-                ${empty ? b2`<div class="message">${this.text(empty)}</div>` : A} ${missing.map((id) => this.notFound(id))}
+                ${groups.map(([status, group]) => this.panel(status, group))} ${empty}
+                ${missing.length ? b2`<div class="look-message">
+                              <ha-icon icon="mdi:help-circle-outline"></ha-icon>
+                              <div class="look-message-text">
+                                  <span class="look-message-words">${this.missingText(missing)}</span> ${idsInfo(missing)}
+                              </div>
+                          </div>` : A}
             </div>
         </ha-card>`;
   }
@@ -3066,18 +3352,28 @@ var SteamCardCompact = class extends i4 {
       groups[status]
     ]);
   }
-  /** The header, with no title and no icon left out altogether, its pills with it. */
+  /** The header, with no title and no icon left out altogether, its pills with it. Over a problem it has no players. */
   header(players) {
     const title = this.listTitle();
-    const icon = this.config?.icon;
-    if (!title && !icon) {
+    if (!title && !iconOf(this.config)) {
       return A;
     }
     return b2`<div class="look-header">
-            ${icon ? b2`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : A}
+            ${this.disc(players)}
             <div class="look-title" title=${title}>${title}</div>
-            ${this.pills(players)}
+            ${players ? this.pills(players) : A}
         </div>`;
+  }
+  /** The list's icon, in the colour of what its players are doing unless that is switched off, or nothing. */
+  disc(players) {
+    const icon = iconOf(this.config);
+    if (!icon) {
+      return A;
+    }
+    const tone = players && this.config.icon_color !== false ? this.summary(players).tone : "";
+    return b2`<span class="look-disc" style=${tone ? `--look-state: var(--steam-${tone})` : ""}
+            ><ha-icon icon=${icon}></ha-icon
+        ></span>`;
   }
   pillCounts(players) {
     return this.config?.pills === false ? [] : pillCounts(players, this.config?.pill_states ?? DEFAULT_PILL_STATES);
@@ -3158,10 +3454,7 @@ var SteamCardCompact = class extends i4 {
         </div>`;
   }
   // ---- One player ----
-  playerCard(player, missing) {
-    if (!player) {
-      return b2`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${this.notFound(missing)}</ha-card>`;
-    }
+  playerCard(player) {
     const playing = inGame(player);
     const logo = playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
     return b2`<ha-card class="player-card ${this.mood(player)}" style="height: ${PLAYER_PX}px">
@@ -3191,10 +3484,7 @@ var SteamCardCompact = class extends i4 {
     return b2`<div class="steam-logo ${this.logoMark ? "mark" : ""}">${this.logoMark ? STEAM_MARK : STEAM_LOGO}</div>
             <div class="wordings" aria-hidden="true">${wordings.map((wording) => b2`<span>${wording}</span>`)}</div>`;
   }
-  playerLine(player, missing) {
-    if (!player) {
-      return b2`<ha-card class="look-line">${this.notFound(missing)}</ha-card>`;
-    }
+  playerLine(player) {
     const playing = inGame(player);
     const art = this.backdrop(player);
     return b2`<ha-card class="look-line player-line ${this.mood(player)}">
@@ -3207,9 +3497,7 @@ var SteamCardCompact = class extends i4 {
         </ha-card>`;
   }
   // ---- The list as a line ----
-  listLine(players) {
-    const summary = this.summary(players);
-    const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
+  listLine(players, missing) {
     const avatars = this.avatars(players);
     const cut = Math.min(avatars.length, Math.max(0, this.fitStage - 2));
     const shown = avatars.slice(0, avatars.length - cut);
@@ -3219,7 +3507,7 @@ var SteamCardCompact = class extends i4 {
     const rest = avatars.length === 0 ? b2`<span class="line-rest">${parts}</span>` : b2`<button
                       class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
                       aria-expanded=${this.tip === "pinned" ? "true" : "false"}
-                      aria-label=${summary.text}
+                      aria-label=${this.summary(players).text}
                       @pointerenter=${() => !this.tip && (this.tip = "shown")}
                       @pointerleave=${() => this.tip === "shown" && (this.tip = void 0)}
                       @focus=${(event) => event.target.matches(":focus-visible") && !this.tip && (this.tip = "shown")}
@@ -3229,9 +3517,9 @@ var SteamCardCompact = class extends i4 {
                       ${parts}
                   </button>`;
     return b2`<ha-card class="look-line list-line">
-            <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
+            ${this.disc(players)}
             <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
-            ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : A}
+            ${missing.length ? idsInfo(missing) : A} ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : A}
         </ha-card>`;
   }
   /** The game's art behind a player's row: the hero, which has no logo in it to run under the texts, else the header. */
@@ -3274,14 +3562,24 @@ var SteamCardCompact = class extends i4 {
   }
   // ---- Parts ----
   /**
-   * What takes a player's tap, hold and double tap: a button over the whole player, under the game's link, through Home
+   * What takes a player's tap: a link or a button over the whole player, under the game's link. It opens the player's page
+   * on Steam or their details, or on a card of one player runs the card's tap, hold and double tap, through Home
    * Assistant's own action handler with the player as the entity. A player that does nothing on a tap has none.
    */
   cover(player) {
-    if (!this.config || !isTappable(this.config)) {
+    const id = player.entity.entity_id;
+    const profile = (this.config.tap ?? DEFAULT_TAP) === "profile";
+    const url = profile ? profileUrl(this.hass, id) : void 0;
+    if (url) {
+      return b2`<a class="cover" href=${url} target="_blank" rel="noopener noreferrer" aria-label=${this.name(player)}></a>`;
+    }
+    if (profile || !ofOne(this.config)) {
+      return b2`<button class="cover" aria-label=${this.name(player)} @click=${() => this.moreInfo(id)}></button>`;
+    }
+    if (!isTappable(this.config)) {
       return A;
     }
-    const gestures = this.gesturesFor(player.entity.entity_id);
+    const gestures = this.gesturesFor(id);
     return b2`<button
             class="cover"
             aria-label=${this.name(player)}
@@ -3366,9 +3664,6 @@ var SteamCardCompact = class extends i4 {
   mood(player) {
     return inGame(player) ? "ingame" : statusOf(player);
   }
-  notFound(entityId) {
-    return b2`<div class="message">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
-  }
   fail(url) {
     this.failed = new Set(this.failed).add(url);
   }
@@ -3381,6 +3676,9 @@ var SteamCardCompact = class extends i4 {
         composed: true
       })
     );
+  }
+  moreInfo(entityId) {
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
   }
   /** "Seen 5 min ago", or nothing when the player has no such time. */
   lastSeen(player) {
@@ -3407,7 +3705,7 @@ var SteamCardCompact = class extends i4 {
     );
   }
   static get styles() {
-    return [lookHeader, lookScroll, lookLine, cardStyles, fadeStyles];
+    return [lookHeader, lookScroll, lookMessage, lookLine, cardStyles, fadeStyles];
   }
 };
 __decorateClass([

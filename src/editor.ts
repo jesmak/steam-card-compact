@@ -1,14 +1,26 @@
 /**
  * The card's visual editor: the layout first, then the list's title and icon, the players, what the layout shows, the
- * names to show instead of the players' own, the list's greatest height, and what a tap, a hold and a double tap do. Options of another layout stay in the YAML, unread, so
- * switching back brings them back. Home Assistant provides ha-form and the selectors.
+ * names to show instead of the players' own, the list's greatest height, and what a tap does. Options of another layout
+ * stay in the YAML, unread, so switching back brings them back. Home Assistant provides ha-form and the selectors.
  */
 import { LitElement, html, nothing } from "lit";
 import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { DEFAULT_AVATAR_STATES, DEFAULT_LIST_ROWS, DEFAULT_PILL_STATES, OTHERS, STATUSES, kindOf } from "./const";
-import { editorHelperStyle, helperOf, interactionsSection, layoutField, listRowsField } from "./editor-parts";
+import {
+    DEFAULT_AVATAR_STATES,
+    DEFAULT_ICON,
+    DEFAULT_LIST_ROWS,
+    DEFAULT_PILL_STATES,
+    DEFAULT_TAP,
+    OTHERS,
+    STATUSES,
+    TAPS,
+    iconOf,
+    kindOf,
+    ofOne,
+} from "./const";
+import { dropdown, editorHelperStyle, helperOf, interactionsSection, layoutField, listRowsField } from "./editor-parts";
 import type { HomeAssistant } from "./hass";
 import { steamPlayers } from "./friends";
 import { heightStyle } from "./list-size";
@@ -19,13 +31,30 @@ interface SchemaEntry {
     name: string;
 }
 
-const DEFAULTS: Record<string, unknown> = { layout: "auto", game_background: true, auto_populate: false, hide_offline: false, pills: true };
+const DEFAULTS: Record<string, unknown> = {
+    layout: "auto",
+    icon: DEFAULT_ICON,
+    icon_color: true,
+    tap: DEFAULT_TAP,
+    game_background: true,
+    auto_populate: false,
+    hide_offline: false,
+    pills: true,
+};
 
 /** The lists of states that are left out of the configuration while they are the defaults, whatever their order. */
 const DEFAULT_STATES = { pill_states: DEFAULT_PILL_STATES, avatar_states: DEFAULT_AVATAR_STATES };
 
 function states(values: readonly string[], text: (key: string) => string) {
     return { select: { multiple: true, mode: "list", options: values.map((value) => ({ value, label: text(`statuses.${value}`) })) } };
+}
+
+/** One player has a switch for their page on Steam and, while it is off, the three actions. Several have one choice for all. */
+function taps(config: SteamCardCompactConfig, text: (key: string) => string): Record<string, unknown>[] {
+    if (!ofOne(config)) {
+        return [dropdown("tap", TAPS, text)];
+    }
+    return [{ name: "open_profile", selector: { boolean: {} } }, ...(config.tap === "profile" ? [] : [interactionsSection()])];
 }
 
 function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key: string) => string): Record<string, unknown>[] {
@@ -40,6 +69,7 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
             ? [
                   { name: "title", selector: { text: {} } },
                   { name: "icon", selector: { icon: {} } },
+                  ...(iconOf(config) ? [{ name: "icon_color", selector: { boolean: {} } }] : []),
               ]
             : []),
         ...(config.auto_populate === true
@@ -86,7 +116,7 @@ function schema(hass: HomeAssistant, config: SteamCardCompactConfig, text: (key:
         },
         ...(kind === "list" ? listRowsField(held) : []),
         // The list's line opens no player, so it has nothing to tap.
-        ...(kind === "list-line" ? [] : [interactionsSection()]),
+        ...(kind === "list-line" ? [] : taps(config, text)),
     ];
 }
 
@@ -126,7 +156,7 @@ export class SteamCardCompactEditor extends LitElement {
 
     /** The configuration with the defaults filled in after its own keys, so an option set later goes to its end. */
     private data(entity: string[] | undefined): Record<string, unknown> {
-        const data: Record<string, unknown> = { ...this.config, entity };
+        const data: Record<string, unknown> = { ...this.config, entity, open_profile: this.config.tap === "profile" };
         for (const [key, value] of Object.entries({ ...DEFAULTS, ...DEFAULT_STATES, list_rows: DEFAULT_LIST_ROWS })) {
             data[key] ??= value;
         }
@@ -134,7 +164,10 @@ export class SteamCardCompactEditor extends LitElement {
     }
 
     private valueChanged(event: CustomEvent<{ value: SteamCardCompactConfig }>): void {
-        const config: SteamCardCompactConfig = { ...event.detail.value };
+        const { open_profile: opens, ...config }: SteamCardCompactConfig = event.detail.value;
+        if (ofOne(this.config)) {
+            config.tap = opens ? "profile" : "more_info";
+        }
 
         // One player is kept as a string, for their own card. A configuration that was a list stays
         // one, so a list of one player isn't turned into a player's card by an edit of something else.
@@ -149,10 +182,18 @@ export class SteamCardCompactEditor extends LitElement {
             delete config.entity;
         }
         // An empty title brings the default back, as a space is the way to have none. An emptied number means the default.
-        for (const key of ["title", "icon", "list_rows"] as const) {
+        // A cleared icon is none, as an icon left out is the default.
+        config.icon ??= "";
+        for (const key of ["title", "list_rows"] as const) {
             if (config[key] === "" || config[key] === undefined || config[key] === null) {
                 delete config[key];
             }
+        }
+        // The standard actions are for a card of one player, so a card of several is saved without them.
+        if (config.auto_populate || (Array.isArray(config.entity) && config.entity.length > 1)) {
+            delete config.tap_action;
+            delete config.hold_action;
+            delete config.double_tap_action;
         }
         if (config.list_rows === DEFAULT_LIST_ROWS) {
             delete config.list_rows;
@@ -184,7 +225,7 @@ export class SteamCardCompactEditor extends LitElement {
     }
 
     private helper(name: string): string | undefined {
-        return helperOf((key) => this.text(key), name);
+        return helperOf((key) => this.text(key), name, this.text("common.title"));
     }
 
     private language(): string {

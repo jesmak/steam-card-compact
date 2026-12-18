@@ -180,13 +180,27 @@ describe("the list", () => {
 
     it("has no header at all, nor its pill, with no title and no icon", async () => {
         const one = hass(player("sensor.steam_abc"));
-        const bare = shadow(await card(one, { entity: ["sensor.steam_abc"], title: " " }));
+        const bare = shadow(await card(one, { entity: ["sensor.steam_abc"], title: " ", icon: "" }));
         expect(bare.querySelector(".look-header")).toBeNull();
         expect(bare.querySelector(".state-pill")).toBeNull();
 
         const icon = shadow(await card(one, { entity: ["sensor.steam_abc"], title: " ", icon: "mdi:pistol" }));
         expect(icon.querySelector(".look-header .look-disc ha-icon")?.getAttribute("icon")).toBe("mdi:pistol");
         expect(icon.querySelector(".look-header .state-pill")).not.toBeNull();
+    });
+
+    it("has the Steam icon by default, in the colour of what the players are doing unless that is off", async () => {
+        const disc = async (state: string, config: Partial<SteamCardCompactConfig> = {}) => {
+            const root = shadow(await card(hass(player("sensor.steam_abc", { state })), { entity: ["sensor.steam_abc"], ...config }));
+            return root.querySelector<HTMLElement>(".look-disc");
+        };
+        for (const layout of ["list", "line"] as const) {
+            expect((await disc("online", { layout }))!.querySelector("ha-icon")!.getAttribute("icon")).toBe("mdi:steam");
+            expect((await disc("online", { layout }))!.getAttribute("style")).toContain("--steam-online");
+            expect((await disc("offline", { layout }))!.getAttribute("style")).toBe("");
+            expect((await disc("online", { layout, icon_color: false }))!.getAttribute("style")).toBe("");
+            expect(await disc("online", { layout, icon: " " })).toBeNull();
+        }
     });
 
     it("counts the players of the states asked for in its pills, in their states' colours, the others last", async () => {
@@ -275,19 +289,20 @@ describe("the list", () => {
         expect(art(shadow(withHero))).toBe("/header");
     });
 
-    it("names a missing player's entity, and still lists the players that are there", async () => {
+    it("says how many players are missing, their IDs behind its button, and still lists those that are there", async () => {
         const root = shadow(await card(hass(player("sensor.steam_abc")), { entity: ["sensor.steam_abc", "sensor.steam_gone"] }));
         expect(root.querySelectorAll(".player")).toHaveLength(1);
-        expect(root.querySelector(".list .message")?.textContent).toContain("sensor.steam_gone");
+        expect(root.querySelector(".list .look-message-words")?.textContent).toBe("Player not found");
+        expect(root.querySelector(".list .look-ids")?.textContent?.trim()).toBe("sensor.steam_gone");
     });
 
     it("says when it has no players, and when everyone left is offline and offline players are hidden", async () => {
-        const none = shadow(await card(hass(), { entity: [] }));
-        expect(none.querySelector(".list .message")?.textContent).toBe("No Steam players");
+        const none = shadow(await card(hass(), { auto_populate: true }));
+        expect(none.querySelector(".list .look-message-words")?.textContent).toBe("No Steam players");
         const offline = hass(player("sensor.steam_abc", { state: "offline" }));
         const hidden = shadow(await card(offline, { entity: ["sensor.steam_abc"], hide_offline: true }));
         expect(groupsOf(hidden)).toEqual([]);
-        expect(hidden.querySelector(".list .message")?.textContent).toBe("Nobody is online");
+        expect(hidden.querySelector(".list .look-message-words")?.textContent).toBe("Nobody is online");
     });
 });
 
@@ -464,9 +479,19 @@ describe("one player's own card", () => {
         expect(shadow(element).querySelector(".state")?.textContent?.trim()).toBe("Toimeton");
     });
 
-    it("names a missing player's entity instead of breaking", async () => {
-        const root = shadow(await card(hass(), { entity: "sensor.steam_gone" }));
-        expect(root.querySelector(".message")?.textContent).toContain("sensor.steam_gone");
+    it("asks for a player, or says that the one chosen is missing, in every layout", async () => {
+        const said = async (config: Partial<SteamCardCompactConfig>) => {
+            const root = shadow(await card(hass(), config));
+            expect(!!root.querySelector(".look-beside")).toBe(config.layout === "line");
+            return [".look-title", ".look-message-words", ".look-ids"].map((part) => root.querySelector(part)?.textContent?.trim());
+        };
+        const gone = "sensor.steam_gone";
+        expect(await said({ layout: "player" })).toEqual([undefined, "Select a player in the card's settings", undefined]);
+        expect(await said({})).toEqual(["Steam friends", "Add the players in the card's settings", undefined]);
+        expect(await said({ entity: [], layout: "line" })).toEqual([undefined, "Add the players in the card's settings", undefined]);
+        expect(await said({ entity: gone })).toEqual([undefined, "Player not found", gone]);
+        expect(await said({ entity: gone, layout: "line" })).toEqual([undefined, "Player not found", gone]);
+        expect(await said({ entity: [gone, gone] })).toEqual(["Steam friends", "2 players not found", expect.stringContaining(gone)]);
     });
 
     it("shows a level of three digits, and none for a player who has none", async () => {
@@ -676,6 +701,12 @@ describe("the list's line", () => {
         await element.updateComplete;
         Object.defineProperty(haCard(element), "clientWidth", { configurable: true, get: () => width });
         expect(await fit(120)).toBe(0);
+
+        await cramped();
+        element.setConfig(configOf({ ...line, title: "Mates", icon: "" }));
+        await element.updateComplete;
+        Object.defineProperty(haCard(element), "clientWidth", { configurable: true, get: () => width });
+        expect(await fit(120)).toBe(0);
         text.mockRestore();
     });
 
@@ -820,18 +851,47 @@ describe("the game", () => {
 });
 
 describe("tapping a player", () => {
-    it("hands Home Assistant that player as the entity, more-info by default", async () => {
+    const two = { entity: ["sensor.steam_abc", "sensor.steam_def"] };
+
+    it("opens the details of the one tapped among several, whatever the standard actions say", async () => {
         const state = hass(player("sensor.steam_abc"), player("sensor.steam_def"));
-        const element = await card(state, { entity: ["sensor.steam_abc", "sensor.steam_def"] });
-        const fired = actionsOf(element);
+        const element = await card(state, { ...two, tap_action: { action: "none" } });
+        const opened: string[] = [];
+        element.addEventListener("hass-more-info", (event) => opened.push((event as CustomEvent).detail.entityId));
         const second = shadow(element).querySelectorAll<HTMLButtonElement>(".player .cover")[1];
 
         expect(second.tagName).toBe("BUTTON");
         expect(second.getAttribute("aria-label")).toBe("def");
         second.click();
+        expect(opened).toEqual(["sensor.steam_def"]);
+    });
+
+    it("links to the player's page on Steam when asked to, and opens the details of one without a page", async () => {
+        const state = merge(device("abc"), device("def"));
+        state.devices = { abc: { configuration_url: "https://steamcommunity.com/id/example/" }, def: { configuration_url: null } };
+        const element = await card(state, { ...two, tap: "profile" });
+        const opened: string[] = [];
+        element.addEventListener("hass-more-info", (event) => opened.push((event as CustomEvent).detail.entityId));
+        const [abc, def] = shadow(element).querySelectorAll<HTMLElement>(".player .cover");
+        expect(abc.tagName).toBe("A");
+        expect(abc.getAttribute("href")).toBe("https://steamcommunity.com/id/example/");
+        def.click();
+        expect(opened).toEqual(["sensor.steam_def"]);
+
+        // An address that comes later is taken up, though no player's state changes.
+        element.hass = { ...state, devices: { ...state.devices, def: { configuration_url: "https://steamcommunity.com/id/other/" } } };
+        Object.assign(element, { observed: haCard(element) });
+        await element.updateComplete;
+        expect(shadow(element).querySelectorAll(".player .cover")[1].getAttribute("href")).toBe("https://steamcommunity.com/id/other/");
+    });
+
+    it("hands Home Assistant a single player as the entity, more-info by default", async () => {
+        const element = await card(hass(player("sensor.steam_abc")), { entity: ["sensor.steam_abc"] });
+        const fired = actionsOf(element);
+        shadow(element).querySelector<HTMLElement>(".cover")!.click();
         expect(fired).toEqual([
             {
-                config: { entity: "sensor.steam_def", tap_action: undefined, hold_action: undefined, double_tap_action: undefined },
+                config: { entity: "sensor.steam_abc", tap_action: undefined, hold_action: undefined, double_tap_action: undefined },
                 action: "tap",
             },
         ]);
@@ -878,15 +938,16 @@ describe("the size", () => {
         expect(await options({ entity: "sensor.steam_abc" })).toEqual({
             columns: 12,
             min_columns: 6,
+            max_columns: 12,
             rows: "auto",
             min_rows: 2,
             max_rows: 2,
         });
-        const line = { columns: 12, min_columns: 6, rows: 1, min_rows: 1, max_rows: 1 };
+        const line = { columns: 12, min_columns: 6, max_columns: 12, rows: 1, min_rows: 1, max_rows: 1 };
         expect(await options({ entity: "sensor.steam_abc", layout: "line" })).toEqual(line);
         expect(await options({ entity: ["sensor.steam_abc"], layout: "line" })).toEqual(line);
-        expect(await options({ entity: ["sensor.steam_abc"] })).toEqual({ columns: 12, min_columns: 6, min_rows: 3 });
-        expect(await options({ entity: ["sensor.steam_abc"], rows: 5 })).toEqual({ columns: 12, min_columns: 6, min_rows: 3, rows: 5 });
+        expect(await options({ entity: ["sensor.steam_abc"] })).toEqual({ columns: 12, min_columns: 6, max_columns: 12, min_rows: 3 });
+        expect(await options({ entity: ["sensor.steam_abc"], rows: 5 })).toMatchObject({ min_rows: 3, rows: 5 });
     });
 
     it("is a list for one player given as a list, or when the list is asked for", async () => {
@@ -939,6 +1000,20 @@ describe("filling the rows of a sections view", () => {
         expect(box.querySelector<HTMLElement>(".list")!.style.maxHeight).toBe("555px");
     });
 
+    it("gives a problem in the list's place the list's least rows, and only in a sections view that doesn't hold it", async () => {
+        const height = async (config: Partial<SteamCardCompactConfig>, layout?: string) => {
+            const element = await card(hass(), config, layout);
+            haCard(element).style.minHeight = "1px";
+            inside(element).fillRows(haCard(element));
+            return haCard(element).style.minHeight;
+        };
+        for (const config of [{ entity: [] }, { entity: ["sensor.steam_gone"] }]) {
+            expect(await height(config, "grid")).toBe("184px");
+            expect(await height(config)).toBe("");
+            expect(await height({ ...config, grid_options: { rows: 5 } }, "grid")).toBe("");
+        }
+    });
+
     it("leaves a card that is held, or not in a sections view, alone", async () => {
         for (const element of [await card(two, { ...list, grid_options: { rows: 5 } }, "grid"), await card(two, list)]) {
             const box = laidOut(element, 100);
@@ -959,9 +1034,9 @@ describe("filling the rows of a sections view", () => {
 describe("the configuration", () => {
     const element = () => document.createElement("steam-card-compact") as SteamCardCompact;
 
-    it("needs either players or auto_populate", () => {
-        expect(() => element().setConfig(configOf({}))).toThrow();
-        expect(() => element().setConfig(configOf({ auto_populate: true }))).not.toThrow();
+    it("refuses a tap it doesn't have and a colour switch that is no switch", () => {
+        expect(() => element().setConfig(configOf({ auto_populate: true, tap: "github" }))).toThrow("Invalid configuration");
+        expect(() => element().setConfig(configOf({ auto_populate: true, icon_color: "yes" }))).toThrow("Invalid configuration");
     });
 
     it("refuses a layout it doesn't have", () => {

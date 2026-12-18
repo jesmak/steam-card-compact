@@ -1,4 +1,4 @@
-import type { Layout, SteamCardCompactConfig } from "./types";
+import type { Layout, SteamCardCompactConfig, Tap } from "./types";
 
 /** Replaced at build time with the version in package.json. */
 declare const __CARD_VERSION__: string;
@@ -41,6 +41,17 @@ export const STATE_ICONS: Record<string, string> = {
     [OTHERS]: "mdi:account-multiple",
 };
 
+/** The icon of the list's header and line when the configuration doesn't say. */
+export const DEFAULT_ICON = "mdi:steam";
+
+/** The icon the list draws, or an empty string for none. */
+export function iconOf({ icon }: Pick<SteamCardCompactConfig, "icon">): string {
+    return (icon ?? DEFAULT_ICON).trim();
+}
+
+export const TAPS: Tap[] = ["more_info", "profile"];
+export const DEFAULT_TAP: Tap = "more_info";
+
 export const LAYOUTS: Layout[] = ["auto", "list", "player", "line"];
 
 export const STEAM_PREFIX = "sensor.steam_";
@@ -60,6 +71,14 @@ export type Kind = "list" | "player" | "list-line" | "player-line";
 /** Whether the configuration names one player, rather than a list of them or every player there is. */
 function single(config: Partial<SteamCardCompactConfig>): boolean {
     return !config.auto_populate && typeof config.entity === "string";
+}
+
+/**
+ * Whether the card is of one player, whose tap may be any action, rather than of several. A card that finds its players
+ * by itself is of several, however many it finds.
+ */
+export function ofOne({ auto_populate, entity }: Partial<SteamCardCompactConfig>): boolean {
+    return !auto_populate && (typeof entity === "string" || entity?.length === 1);
 }
 
 export function kindOf(config: Partial<SteamCardCompactConfig>): Kind {

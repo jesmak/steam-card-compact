@@ -43,28 +43,39 @@ The card has a visual editor. Add it from the card picker, and it offers every S
 the options of the layout chosen. The options can also be written by hand, and those in
 [Options set in YAML only](#options-set-in-yaml-only) only by hand.
 
-| Name                | Type           | Description                                                                                                                                                                                                                                         | Default                           |
-| ------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `type`              | string         | **Required.** `custom:steam-card-compact`                                                                                                                                                                                                           |                                   |
-| `entity`            | string or list | The player's sensor, or a list of them. Needed unless `auto_populate` is on                                                                                                                                                                         |                                   |
-| `auto_populate`     | boolean        | Show every Steam player there is instead of naming them                                                                                                                                                                                             | `false`                           |
-| `layout`            | string         | `list`, `player` for one player's own card, `line` for either as a single line ([Layouts](#layouts)), or `auto`, which draws one player's own card when one is named as a string and the list otherwise                                             | `auto`                            |
-| `title`             | string         | The list's title. A space leaves it out, and with no `icon` either the list has no header, its pills included                                                                                                                                       | Steam friends, translated         |
-| `icon`              | string         | An icon before the list's title, or on the list's line in place of the Steam logo                                                                                                                                                                   | none, or the Steam logo on a line |
-| `folded_groups`     | list           | The groups that start folded, by their states, which are `ingame`, `online`, `busy`, `looking_to_play`, `looking_to_trade`, `away`, `snooze`, `offline` and `unavailable`. A tap on a group's name opens or folds it until the page is loaded again | none                              |
-| `hide_offline`      | boolean        | Leaves the offline players out of the list                                                                                                                                                                                                          | `false`                           |
-| `pills`             | boolean        | Pills in the list's header and on the list's line that count the players in the states of `pill_states`                                                                                                                                             | `true`                            |
-| `pill_states`       | list           | The states the pills count, by the names `folded_groups` takes, and `others` for the players in none of them                                                                                                                                        | `ingame`, `online`                |
-| `avatar_states`     | list           | The states whose players the list's line shows as avatars, those in a game first. An empty list shows none                                                                                                                                          | `ingame`                          |
-| `list_rows`         | number         | The list's greatest height in rows of a sections view, 1 or more, while the card's height follows its content ([Sizes](#sizes)). A longer list scrolls                                                                                              | `8`                               |
-| `game_background`   | boolean        | Draw the game's picture behind a player in a game, and the Steam logo behind one who isn't on their own card                                                                                                                                        | `true`                            |
-| `name_overrides`    | list           | Names to show instead of the players' own, each an `entity` and the `name` to show for it                                                                                                                                                           | none                              |
-| `tap_action`        | object         | What tapping a player does, as for Home Assistant's own cards                                                                                                                                                                                       | `action: more-info`               |
-| `hold_action`       | object         | What holding a player does                                                                                                                                                                                                                          | none                              |
-| `double_tap_action` | object         | What a double tap does                                                                                                                                                                                                                              | none                              |
+| Name                | Type           | Description                                                                                                                                                                                                                                         | Default                   |
+| ------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `type`              | string         | **Required.** `custom:steam-card-compact`                                                                                                                                                                                                           |                           |
+| `entity`            | string or list | The player's sensor, or a list of them. Needed unless `auto_populate` is on                                                                                                                                                                         |                           |
+| `auto_populate`     | boolean        | Show every Steam player there is instead of naming them                                                                                                                                                                                             | `false`                   |
+| `layout`            | string         | `list`, `player` for one player's own card, `line` for either as a single line ([Layouts](#layouts)), or `auto`, which draws one player's own card when one is named as a string and the list otherwise                                             | `auto`                    |
+| `title`             | string         | The list's title. A space leaves it out, and with `icon: ""` too the list has no header, its pills included                                                                                                                                         | Steam friends, translated |
+| `icon`              | string         | The icon before the list's title and at the start of the list's line. `""` is no icon                                                                                                                                                               | `mdi:steam`               |
+| `icon_color`        | boolean        | Colours the icon green while someone is in a game and blue while someone is online                                                                                                                                                                  | `true`                    |
+| `folded_groups`     | list           | The groups that start folded, by their states, which are `ingame`, `online`, `busy`, `looking_to_play`, `looking_to_trade`, `away`, `snooze`, `offline` and `unavailable`. A tap on a group's name opens or folds it until the page is loaded again | none                      |
+| `hide_offline`      | boolean        | Leaves the offline players out of the list                                                                                                                                                                                                          | `false`                   |
+| `pills`             | boolean        | Pills in the list's header and on the list's line that count the players in the states of `pill_states`                                                                                                                                             | `true`                    |
+| `pill_states`       | list           | The states the pills count, by the names `folded_groups` takes, and `others` for the players in none of them                                                                                                                                        | `ingame`, `online`        |
+| `avatar_states`     | list           | The states whose players the list's line shows as avatars, those in a game first. An empty list shows none                                                                                                                                          | `ingame`                  |
+| `list_rows`         | number         | The list's greatest height in rows of a sections view, 1 or more, while the card's height follows its content ([Sizes](#sizes)). A longer list scrolls                                                                                              | `8`                       |
+| `game_background`   | boolean        | Draw the game's picture behind a player in a game, and the Steam logo behind one who isn't on their own card                                                                                                                                        | `true`                    |
+| `name_overrides`    | list           | Names to show instead of the players' own, each an `entity` and the `name` to show for it                                                                                                                                                           | none                      |
+| `tap`               | string         | What a tap on a player does, `more_info` to open their sensor or `profile` to open their page on Steam ([Taps](#taps))                                                                                                                              | `more_info`               |
+| `tap_action`        | object         | What a tap does on a card of one player, as for Home Assistant's own cards                                                                                                                                                                          | `action: more-info`       |
+| `hold_action`       | object         | What a hold does on a card of one player                                                                                                                                                                                                            | none                      |
+| `double_tap_action` | object         | What a double tap does on a card of one player                                                                                                                                                                                                      | none                      |
 
-A tap, hold or double tap acts on the player that was tapped, so the default opens that player's sensor. The list's
-line has no player to tap, and a tap there shows who plays what.
+### Taps
+
+A tap on a player opens their sensor's details, or with `tap: profile` their page on Steam. A player whose page Home
+Assistant doesn't know opens the details.
+
+A card of one player in `entity` also has `tap_action`, `hold_action` and `double_tap_action`, Home Assistant's own
+[actions](https://www.home-assistant.io/dashboards/actions/), while `tap` isn't `profile`. In the visual editor such a
+card has a switch for opening the Steam page, and the actions show while it is off. A card with several players, or with
+`auto_populate`, doesn't read the actions, and saving it in the visual editor removes them.
+
+The list's line has no player to tap, and a tap there shows who plays what.
 
 ### Options set in YAML only
 
@@ -184,9 +195,7 @@ One player's own card, opening Steam's page for them on a tap:
 ```yaml
 type: custom:steam-card-compact
 entity: sensor.steam_matti
-tap_action:
-  action: url
-  url_path: https://steamcommunity.com/id/matti-example
+tap: profile
 ```
 
 ## Upgrading from earlier versions
@@ -207,7 +216,15 @@ removed. So does one player's own card, which never used them.
   list now always fades its edge and shows its scrollbar.
 
 The list's groups are panels that fold. The header and the list's line count players in the pills of `pill_states`
-instead of a text. A list without a title and an icon has no header at all. Every text keeps to one line rather than wrapping.
+instead of a text. Every text keeps to one line rather than wrapping.
+
+The list has an icon before its title, in the colour of what the players are doing. `icon: ""` leaves it out, and
+`icon_color: false` only its colour. A list without a title and an icon has no header at all.
+
+A card of several players no longer reads `tap_action`, `hold_action` and `double_tap_action`. A tap opens the player's
+details, or with `tap: profile` their page on Steam. A card of one player keeps the three actions.
+
+The card is at most 12 columns wide, one section.
 
 ## Data
 

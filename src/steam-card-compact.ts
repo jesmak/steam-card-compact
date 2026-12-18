@@ -14,13 +14,17 @@ import {
     DEFAULT_AVATAR_STATES,
     DEFAULT_LIST_ROWS,
     DEFAULT_PILL_STATES,
+    DEFAULT_TAP,
     LAYOUTS,
     LIST_MIN_ROWS,
     OTHERS,
     STATE_ICONS,
     STATUSES,
     STORE_URL,
+    TAPS,
+    iconOf,
     kindOf,
+    ofOne,
 } from "./const";
 import type { Kind } from "./const";
 import "./editor";
@@ -35,6 +39,7 @@ import {
     pillCounts,
     playTime,
     playersIn,
+    profileUrl,
     readPlayer,
     sortByName,
     statusOf,
@@ -53,10 +58,9 @@ import {
     validHeight,
     validListRows,
     validRows,
-    wholeRows,
 } from "./list-size";
 import { browserLanguage, languageOf, translate } from "./localize/localize";
-import { lookHeader, lookLine, lookScroll, markBar } from "./look";
+import { idsInfo, lookHeader, lookLine, lookMessage, lookScroll, markBar, nothingToShow, problem } from "./look";
 import { STEAM_LOGO, STEAM_MARK } from "./logo";
 import { cardStyles } from "./styles";
 import type { SteamCardCompactConfig } from "./types";
@@ -166,7 +170,7 @@ export class SteamCardCompact extends LitElement {
     private slideTimer?: number;
     private frame?: number;
     private observed?: Element;
-    /** What the header or line was fitted to: the pills' counts, the avatars and the card's width. */
+    /** What the header or line was fitted to: the icon, the pills' counts, the avatars and the card's width. */
     private fitKey = "";
     private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.measureSoon());
 
@@ -176,7 +180,7 @@ export class SteamCardCompact extends LitElement {
         new ScrollFade(
             this,
             () => this.renderRoot.querySelectorAll<HTMLElement>(".list"),
-            () => (this.config?.hide_scrollbar ? "fade" : "both"),
+            () => this.config?.hide_scrollbar === true,
         );
     }
 
@@ -192,7 +196,7 @@ export class SteamCardCompact extends LitElement {
 
     public setConfig(config: SteamCardCompactConfig): void {
         const invalid = () => new Error(translate(browserLanguage(), "common.invalid_configuration"));
-        if (!config || (config.auto_populate === undefined && config.entity === undefined)) {
+        if (!config) {
             throw invalid();
         }
         const badTypes =
@@ -203,6 +207,8 @@ export class SteamCardCompact extends LitElement {
             (config.layout != null && !LAYOUTS.includes(config.layout)) ||
             (config.title != null && typeof config.title !== "string") ||
             (config.icon != null && typeof config.icon !== "string") ||
+            (config.icon_color != null && typeof config.icon_color !== "boolean") ||
+            (config.tap != null && !TAPS.includes(config.tap)) ||
             (config.hide_offline != null && typeof config.hide_offline !== "boolean") ||
             (config.hide_scrollbar != null && typeof config.hide_scrollbar !== "boolean") ||
             (config.pills != null && typeof config.pills !== "boolean") ||
@@ -248,19 +254,19 @@ export class SteamCardCompact extends LitElement {
     }
 
     /**
-     * A whole section by default and never narrower than half of one. One player's own card is a row and a half, which
+     * A whole section by default, never wider than that nor narrower than half of one. One player's own card is a row and a half, which
      * Home Assistant gives it on automatic rows, and a line is one row. The list follows its content unless held.
      */
     public getGridOptions(): Record<string, unknown> {
         const kind = this.kind();
         if (kind === "player") {
-            return { columns: 12, min_columns: 6, rows: "auto", min_rows: 2, max_rows: 2 };
+            return { columns: 12, min_columns: 6, max_columns: 12, rows: "auto", min_rows: 2, max_rows: 2 };
         }
         if (kind !== "list") {
-            return { columns: 12, min_columns: 6, rows: 1, min_rows: 1, max_rows: 1 };
+            return { columns: 12, min_columns: 6, max_columns: 12, rows: 1, min_rows: 1, max_rows: 1 };
         }
         const rows = gridRows(this.config ?? {});
-        return { columns: 12, min_columns: 6, min_rows: LIST_MIN_ROWS, ...(rows === undefined ? {} : { rows }) };
+        return { columns: 12, min_columns: 6, max_columns: 12, min_rows: LIST_MIN_ROWS, ...(rows === undefined ? {} : { rows }) };
     }
 
     // The times ("1 h 20 min", "seen 5 min ago") age while the sensors stay the same, so the card is drawn again every
@@ -294,6 +300,9 @@ export class SteamCardCompact extends LitElement {
         }
         const previous = changed.get("hass") as HomeAssistant | undefined;
         if (!previous || !this.hass || previous.entities !== this.hass.entities || languageOf(previous) !== languageOf(this.hass)) {
+            return true;
+        }
+        if (this.config.tap === "profile" && previous.devices !== this.hass.devices) {
             return true;
         }
         // With every player listed, a player who appears or goes away counts as a change too
@@ -389,7 +398,8 @@ export class SteamCardCompact extends LitElement {
         const players = this.players();
         const avatars = this.kind() === "list-line" ? this.avatars(players) : [];
         const shown = `${JSON.stringify(this.pillCounts(players))} ${avatars.map((player) => player.entity.entity_id).join()}`;
-        const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${shown} ${card.clientWidth}`;
+        const beside = `${iconOf(this.config!) !== ""} ${players.length < this.wanted().length}`;
+        const key = `${this.kind()} ${languageOf(this.hass)} ${this.listTitle()} ${beside} ${shown} ${card.clientWidth}`;
         if (key !== this.fitKey) {
             this.fitKey = key;
             if (this.fitStage !== 0) {
@@ -464,14 +474,14 @@ export class SteamCardCompact extends LitElement {
             list?.style.removeProperty("max-height");
             return;
         }
+        if (!list) {
+            // A problem in the list's place fills whatever height there is, so it is given the list's least.
+            card.style.minHeight = `${rowsHeight(LIST_MIN_ROWS)}px`;
+            return;
+        }
         const box = card.getBoundingClientRect();
         const style = getComputedStyle(card);
         const foot = px(style.paddingBottom) + px(style.borderBottomWidth);
-        if (!list) {
-            const end = card.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
-            card.style.minHeight = `${wholeRows(end - box.top + foot - SLACK_PX)}px`;
-            return;
-        }
         const listBox = list.getBoundingClientRect();
         // A scroll height is a whole number, so a list that shows all of its content is measured by its box.
         const tall = (list.scrollHeight > list.clientHeight ? list.scrollHeight : listBox.height) + slideLeft(list);
@@ -493,7 +503,7 @@ export class SteamCardCompact extends LitElement {
             return steamPlayers(this.hass);
         }
         const { entity } = this.config;
-        return entity === undefined ? [] : typeof entity === "string" ? [entity] : entity;
+        return (typeof entity === "string" ? [entity] : (entity ?? [])).filter(Boolean);
     }
 
     /** The players and the entities of their devices that the card reads: now playing, level and the pictures. */
@@ -530,16 +540,45 @@ export class SteamCardCompact extends LitElement {
         }
         const players = this.players();
         const missing = this.wanted().filter((id) => this.hass!.states[id] === undefined);
+        const trouble = this.trouble(players, missing);
+        if (trouble) {
+            return trouble;
+        }
         switch (this.kind()) {
             case "player":
-                return this.playerCard(players[0], missing[0]);
+                return this.playerCard(players[0]!);
             case "player-line":
-                return this.playerLine(players[0], missing[0]);
+                return this.playerLine(players[0]!);
             case "list-line":
-                return this.listLine(players);
+                return this.listLine(players, missing);
             default:
                 return this.list(players, missing);
         }
+    }
+
+    /** The card when no player is chosen or none of those chosen exists, with only the list's icon and title over it. */
+    private trouble(players: Player[], missing: string[]): TemplateResult | undefined {
+        if (players.length > 0 || this.config!.auto_populate) {
+            return undefined;
+        }
+        const kind = this.kind();
+        const beside = kind.endsWith("line");
+        const message = missing.length
+            ? problem("missing", this.missingText(missing), { ids: missing, beside })
+            : problem("setup", this.text(kind === "player" ? "common.choose_player" : "common.choose_players"), { beside });
+        if (beside) {
+            return html`<ha-card class="look-line">${message}</ha-card>`;
+        }
+        if (kind === "player") {
+            return html`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${message}</ha-card>`;
+        }
+        return html`<ha-card class=${this.narrow ? "narrow" : ""} style=${heightStyle(this.config!, this.layout)}>
+            ${this.header(undefined)} ${message}
+        </ha-card>`;
+    }
+
+    private missingText(ids: string[]): string {
+        return ids.length === 1 ? this.text("common.missing_one") : this.text("common.missing_other", { count: String(ids.length) });
     }
 
     // ---- The list ----
@@ -549,12 +588,26 @@ export class SteamCardCompact extends LitElement {
         const classes = [held ? "held" : "follows", this.narrow && "narrow", this.sliding && "look-sliding"].filter(Boolean).join(" ");
         const groups = this.groups(players);
         const style = heightStyle(this.config!, this.layout) || `--steam-list: ${listHeight(this.sized())}px`;
-        const empty = players.length === 0 ? "common.no_players" : groups.length === 0 ? "common.nobody_online" : undefined;
+        const empty =
+            players.length === 0
+                ? nothingToShow("mdi:account-multiple-outline", this.text("common.no_players"))
+                : groups.length === 0
+                  ? nothingToShow("mdi:account-off-outline", this.text("common.nobody_online"))
+                  : nothing;
         return html`<ha-card class=${classes} style=${style} @transitionend=${this.slid}>
             ${this.header(players)}
             <div class="list look-scroll">
-                ${groups.map(([status, group]) => this.panel(status, group))}
-                ${empty ? html`<div class="message">${this.text(empty)}</div>` : nothing} ${missing.map((id) => this.notFound(id))}
+                ${groups.map(([status, group]) => this.panel(status, group))} ${empty}
+                ${
+                    missing.length
+                        ? html`<div class="look-message">
+                              <ha-icon icon="mdi:help-circle-outline"></ha-icon>
+                              <div class="look-message-text">
+                                  <span class="look-message-words">${this.missingText(missing)}</span> ${idsInfo(missing)}
+                              </div>
+                          </div>`
+                        : nothing
+                }
             </div>
         </ha-card>`;
     }
@@ -568,18 +621,29 @@ export class SteamCardCompact extends LitElement {
         ]);
     }
 
-    /** The header, with no title and no icon left out altogether, its pills with it. */
-    private header(players: Player[]): TemplateResult | typeof nothing {
+    /** The header, with no title and no icon left out altogether, its pills with it. Over a problem it has no players. */
+    private header(players: Player[] | undefined): TemplateResult | typeof nothing {
         const title = this.listTitle();
-        const icon = this.config?.icon;
-        if (!title && !icon) {
+        if (!title && !iconOf(this.config!)) {
             return nothing;
         }
         return html`<div class="look-header">
-            ${icon ? html`<span class="look-disc"><ha-icon icon=${icon}></ha-icon></span>` : nothing}
+            ${this.disc(players)}
             <div class="look-title" title=${title}>${title}</div>
-            ${this.pills(players)}
+            ${players ? this.pills(players) : nothing}
         </div>`;
+    }
+
+    /** The list's icon, in the colour of what its players are doing unless that is switched off, or nothing. */
+    private disc(players: Player[] | undefined): TemplateResult | typeof nothing {
+        const icon = iconOf(this.config!);
+        if (!icon) {
+            return nothing;
+        }
+        const tone = players && this.config!.icon_color !== false ? this.summary(players).tone : "";
+        return html`<span class="look-disc" style=${tone ? `--look-state: var(--steam-${tone})` : ""}
+            ><ha-icon icon=${icon}></ha-icon
+        ></span>`;
     }
 
     private pillCounts(players: Player[]): Array<[string, number]> {
@@ -700,10 +764,7 @@ export class SteamCardCompact extends LitElement {
 
     // ---- One player ----
 
-    private playerCard(player: Player | undefined, missing: string | undefined): TemplateResult {
-        if (!player) {
-            return html`<ha-card class="player-card" style="height: ${PLAYER_PX}px">${this.notFound(missing)}</ha-card>`;
-        }
+    private playerCard(player: Player): TemplateResult {
         const playing = inGame(player);
         const logo =
             playing && this.gameBackground && player.hero && player.logo && !this.failed.has(player.hero) && !this.failed.has(player.logo);
@@ -736,10 +797,7 @@ export class SteamCardCompact extends LitElement {
             <div class="wordings" aria-hidden="true">${wordings.map((wording) => html`<span>${wording}</span>`)}</div>`;
     }
 
-    private playerLine(player: Player | undefined, missing: string | undefined): TemplateResult {
-        if (!player) {
-            return html`<ha-card class="look-line">${this.notFound(missing)}</ha-card>`;
-        }
+    private playerLine(player: Player): TemplateResult {
         const playing = inGame(player);
         const art = this.backdrop(player);
         return html`<ha-card class="look-line player-line ${this.mood(player)}">
@@ -758,9 +816,7 @@ export class SteamCardCompact extends LitElement {
 
     // ---- The list as a line ----
 
-    private listLine(players: Player[]): TemplateResult {
-        const summary = this.summary(players);
-        const tone = summary.tone ? `--look-state: var(--steam-${summary.tone})` : "";
+    private listLine(players: Player[], missing: string[]): TemplateResult {
         const avatars = this.avatars(players);
         const cut = Math.min(avatars.length, Math.max(0, this.fitStage - 2));
         const shown = avatars.slice(0, avatars.length - cut);
@@ -773,7 +829,7 @@ export class SteamCardCompact extends LitElement {
                 : html`<button
                       class="line-rest tip-target ${this.tip === "pinned" ? "open" : ""}"
                       aria-expanded=${this.tip === "pinned" ? "true" : "false"}
-                      aria-label=${summary.text}
+                      aria-label=${this.summary(players).text}
                       @pointerenter=${() => !this.tip && (this.tip = "shown")}
                       @pointerleave=${() => this.tip === "shown" && (this.tip = undefined)}
                       @focus=${(event: FocusEvent) => (event.target as HTMLElement).matches(":focus-visible") && !this.tip && (this.tip = "shown")}
@@ -783,9 +839,9 @@ export class SteamCardCompact extends LitElement {
                       ${parts}
                   </button>`;
         return html`<ha-card class="look-line list-line">
-            <span class="look-disc" style=${tone}><ha-icon icon=${this.config?.icon || "mdi:steam"}></ha-icon></span>
+            ${this.disc(players)}
             <span class="look-line-main" title=${this.listTitle()}>${this.listTitle()}</span>
-            ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : nothing}
+            ${missing.length ? idsInfo(missing) : nothing} ${rest} ${avatars.length > 0 ? this.tipBox(avatars) : nothing}
         </ha-card>`;
     }
 
@@ -851,14 +907,24 @@ export class SteamCardCompact extends LitElement {
     // ---- Parts ----
 
     /**
-     * What takes a player's tap, hold and double tap: a button over the whole player, under the game's link, through Home
+     * What takes a player's tap: a link or a button over the whole player, under the game's link. It opens the player's page
+     * on Steam or their details, or on a card of one player runs the card's tap, hold and double tap, through Home
      * Assistant's own action handler with the player as the entity. A player that does nothing on a tap has none.
      */
     private cover(player: Player): TemplateResult | typeof nothing {
-        if (!this.config || !isTappable(this.config)) {
+        const id = player.entity.entity_id;
+        const profile = (this.config!.tap ?? DEFAULT_TAP) === "profile";
+        const url = profile ? profileUrl(this.hass!, id) : undefined;
+        if (url) {
+            return html`<a class="cover" href=${url} target="_blank" rel="noopener noreferrer" aria-label=${this.name(player)}></a>`;
+        }
+        if (profile || !ofOne(this.config!)) {
+            return html`<button class="cover" aria-label=${this.name(player)} @click=${() => this.moreInfo(id)}></button>`;
+        }
+        if (!isTappable(this.config!)) {
             return nothing;
         }
-        const gestures = this.gesturesFor(player.entity.entity_id);
+        const gestures = this.gesturesFor(id);
         return html`<button
             class="cover"
             aria-label=${this.name(player)}
@@ -963,10 +1029,6 @@ export class SteamCardCompact extends LitElement {
         return inGame(player) ? "ingame" : statusOf(player);
     }
 
-    private notFound(entityId: string | undefined): TemplateResult {
-        return html`<div class="message">${this.text("common.entity_not_found", { entity: entityId ?? "" })}</div>`;
-    }
-
     private fail(url: string): void {
         this.failed = new Set(this.failed).add(url);
     }
@@ -980,6 +1042,10 @@ export class SteamCardCompact extends LitElement {
                 composed: true,
             }),
         );
+    }
+
+    private moreInfo(entityId: string): void {
+        this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
     }
 
     /** "Seen 5 min ago", or nothing when the player has no such time. */
@@ -1014,7 +1080,7 @@ export class SteamCardCompact extends LitElement {
     }
 
     static get styles(): CSSResultGroup {
-        return [lookHeader, lookScroll, lookLine, cardStyles, fadeStyles];
+        return [lookHeader, lookScroll, lookMessage, lookLine, cardStyles, fadeStyles];
     }
 }
 

@@ -77,6 +77,12 @@ export function deviceEntityIds(hass: HomeAssistant, entityId: string): string[]
     return hass.entities && device ? deviceEntries(hass.entities, device).map((entry) => entry.entity_id) : [entityId];
 }
 
+/** The player's page on Steam, which the integration gives as their device's address. */
+export function profileUrl(hass: HomeAssistant, entityId: string): string | undefined {
+    const device = hass.entities?.[entityId]?.device_id;
+    return (device && hass.devices?.[device]?.configuration_url) || undefined;
+}
+
 /** The integration's other entities of a player's device, by what they are: `now_playing`, `level`, `library_hero`. */
 function siblings(hass: HomeAssistant, entityId: string): Map<string, HassEntity> {
     const found = new Map<string, HassEntity>();

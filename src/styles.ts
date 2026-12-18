@@ -101,13 +101,6 @@ export const cardStyles = css`
         display: inline;
     }
 
-    .message {
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--secondary-text-color);
-        overflow-wrap: anywhere;
-    }
-
     /* ---- The list ---- */
 
     /*
@@ -776,8 +769,9 @@ export const cardStyles = css`
     }
 
     /* Its players scroll when the window has too little room for them, the bar in the middle of the box's padding. */
-    .tip-in {
+    .tip-in.look-scroll {
         --look-pad: 8px;
+        --look-before-bar: 2px;
         /* Room for the avatars' rings, which a scroller would clip at its edges. */
         padding-block: 2px;
         padding-inline-start: 2px;
