@@ -771,8 +771,20 @@ function isSteamPlayer(entity, entities) {
   const options = entity.attributes.options;
   return Array.isArray(options) && options.includes("looking_to_trade");
 }
+var foundPlayers = /* @__PURE__ */ new WeakMap();
 function steamPlayers(hass) {
-  return Object.keys(hass.states).filter((id) => isSteamPlayer(hass.states[id], hass.entities)).sort();
+  const { states: states2, entities } = hass;
+  const source = entities ?? states2;
+  let found = foundPlayers.get(source);
+  if (found === void 0) {
+    found = entities ? Object.keys(entities).filter((id) => {
+      const entry = entities[id];
+      return id.startsWith("sensor.") && entry?.platform === PLATFORM && entry.translation_key === "account";
+    }) : Object.keys(states2).filter((id) => isSteamPlayer(states2[id]));
+    found.sort();
+    foundPlayers.set(source, found);
+  }
+  return entities ? found.filter((id) => states2[id] !== void 0) : found;
 }
 var byDevice = /* @__PURE__ */ new WeakMap();
 function deviceEntries(entities, device) {

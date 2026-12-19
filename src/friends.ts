@@ -45,11 +45,29 @@ export function isSteamPlayer(entity: HassEntity | undefined, entities?: HomeAss
     return Array.isArray(options) && options.includes("looking_to_trade");
 }
 
+/**
+ * The players found in each registry, or in each set of states without one. Home Assistant hands the card new states
+ * on every state change in the house, and a new registry only when it changes, so the registry is gone through once.
+ */
+const foundPlayers = new WeakMap<object, string[]>();
+
 /** The Steam players of an instance, by entity id. */
 export function steamPlayers(hass: Pick<HomeAssistant, "states" | "entities">): string[] {
-    return Object.keys(hass.states)
-        .filter((id) => isSteamPlayer(hass.states[id], hass.entities))
-        .sort();
+    const { states, entities } = hass;
+    const source = entities ?? states;
+    let found = foundPlayers.get(source);
+    if (found === undefined) {
+        found = entities
+            ? Object.keys(entities).filter((id) => {
+                  const entry = entities[id];
+                  return id.startsWith("sensor.") && entry?.platform === PLATFORM && entry.translation_key === "account";
+              })
+            : Object.keys(states).filter((id) => isSteamPlayer(states[id]));
+        found.sort();
+        foundPlayers.set(source, found);
+    }
+    // A player in the registry is one only while it has a state.
+    return entities ? found.filter((id) => states[id] !== undefined) : found;
 }
 
 // The registry is the same object until it changes, so it is indexed by device once, not once per player.

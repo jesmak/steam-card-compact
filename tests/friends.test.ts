@@ -197,6 +197,19 @@ describe("finding the Steam players", () => {
         };
         expect(steamPlayers({ states })).toEqual(["sensor.pok25", "sensor.steam_abc"]);
     });
+
+    it("takes them from the registry, again from a new one, and only those with a state", () => {
+        const account = (entity_id: string): EntityRegistryEntry => ({ entity_id, platform: "steam_online", translation_key: "account" });
+        const states = { "sensor.steam_abc": steam("sensor.steam_abc"), "sensor.friend": steam("sensor.friend") };
+        const entities = {
+            "sensor.steam_abc": account("sensor.steam_abc"),
+            "sensor.gone": account("sensor.gone"),
+            "sensor.steam_abc_level": { entity_id: "sensor.steam_abc_level", platform: "steam_online", translation_key: "level" },
+        };
+        expect(steamPlayers({ states, entities })).toEqual(["sensor.steam_abc"]);
+        const added = { ...entities, "sensor.friend": account("sensor.friend") };
+        expect(steamPlayers({ states, entities: added })).toEqual(["sensor.friend", "sensor.steam_abc"]);
+    });
 });
 
 describe("reading a player", () => {
