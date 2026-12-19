@@ -741,6 +741,26 @@ describe("the list's line", () => {
         text.mockRestore();
     });
 
+    it("fits without waiting for a frame when a player comes online, so no step on the way is drawn", async () => {
+        const frames = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(0);
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+        // Each avatar is 40 px wide, and the line has room for two of them.
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+            const rest = this.matches(".line-rest");
+            const left = rest ? 100 - 40 * this.querySelectorAll(".strip").length : 0;
+            return { left, right: rest ? 100 : 120 } as DOMRect;
+        });
+        const element = await card(crowd(["Factorio", "Doom"]), { ...line, title: " " });
+        const settled = async () => {
+            while (!(await element.updateComplete));
+            return [shadow(element).querySelectorAll(".strip").length, shadow(element).querySelector(".more")?.textContent];
+        };
+        expect(await settled()).toEqual([2, undefined]);
+        element.hass = crowd(["Factorio", "Doom", "Quake", "Portal"]);
+        expect(await settled()).toEqual([2, "+2"]);
+        expect(frames).not.toHaveBeenCalled();
+    });
+
     it("lists in its popup every player it shows, with what Steam says of those in no game", async () => {
         const element = await card(crowd(["Factorio"]), { ...line, avatar_states: ["ingame", "offline"] });
         const blocks = [...shadow(element).querySelectorAll(".tip .tip-block")];

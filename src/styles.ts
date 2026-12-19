@@ -88,8 +88,12 @@ export const cardStyles = css`
         --mdc-icon-size: 14px;
     }
 
+    /* Its size is set, as the icon draws itself only after the card has measured the pills. */
     .state-pill ha-icon {
+        flex: none;
         display: flex;
+        width: 14px;
+        height: 14px;
     }
 
     .pills .short,

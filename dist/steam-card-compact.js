@@ -2130,8 +2130,12 @@ var cardStyles = i`
         --mdc-icon-size: 14px;
     }
 
+    /* Its size is set, as the icon draws itself only after the card has measured the pills. */
     .state-pill ha-icon {
+        flex: none;
         display: flex;
+        width: 14px;
+        height: 14px;
     }
 
     .pills .short,
@@ -2948,7 +2952,7 @@ var SteamCardCompact = class extends i4 {
     this.gestures = /* @__PURE__ */ new Map();
     /** What the header or line was fitted to: the icon, the pills' counts, the avatars and the card's width. */
     this.fitKey = "";
-    this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.measureSoon());
+    this.resizes = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(() => this.measure());
     /** A group that has slid lets the scrollbar's thumb back, unless another is still sliding. */
     this.slid = (event) => {
       const target = event.target;
@@ -3054,7 +3058,7 @@ var SteamCardCompact = class extends i4 {
     super.connectedCallback();
     this.timer = setInterval(() => this.requestUpdate(), 6e4);
     this.requestUpdate();
-    void document.fonts?.ready.then(() => this.measureSoon());
+    void document.fonts?.ready.then(() => this.measure());
   }
   disconnectedCallback() {
     super.disconnectedCallback();
@@ -3065,7 +3069,6 @@ var SteamCardCompact = class extends i4 {
     this.gestures.clear();
     this.resizes?.disconnect();
     this.observed = void 0;
-    cancelAnimationFrame(this.frame ?? 0);
     this.closeTip();
   }
   shouldUpdate(changed) {
@@ -3091,35 +3094,34 @@ var SteamCardCompact = class extends i4 {
       if (card) this.resizes?.observe(card);
       this.observed = card;
     }
-    this.fitGames();
-    this.measureSoon();
+    this.measure();
   }
-  /** Measured after every render and every change in the card's size, on the next frame and once however often it is asked. */
-  measureSoon() {
-    cancelAnimationFrame(this.frame ?? 0);
-    this.frame = requestAnimationFrame(() => {
-      const card = this.renderRoot.querySelector("ha-card");
-      const width = card?.offsetWidth ?? 0;
-      if (!card || width === 0) {
-        return;
-      }
-      if (width < NARROW_PX !== this.narrow) {
-        this.narrow = !this.narrow;
-        return;
-      }
-      this.fitGames();
-      const kind = this.kind();
-      if (kind === "player") {
-        this.fitLogo(card);
-      } else if (kind === "list-line") {
-        this.fitRest(card);
-        this.placeTip(card);
-      } else if (kind === "list") {
-        this.fitRest(card);
-        markBar(this, card.querySelector(".look-scroll"));
-        this.fillRows(card);
-      }
-    });
+  /**
+   * Measured right after every render and every change in the card's size, never on a later frame. What it changes is
+   * rendered and measured again before the browser draws, so no step on the way to fitting is ever seen.
+   */
+  measure() {
+    const card = this.renderRoot.querySelector("ha-card");
+    const width = card?.offsetWidth ?? 0;
+    if (!card || width === 0) {
+      return;
+    }
+    if (width < NARROW_PX !== this.narrow) {
+      this.narrow = !this.narrow;
+      return;
+    }
+    this.fitGames();
+    const kind = this.kind();
+    if (kind === "player") {
+      this.fitLogo(card);
+    } else if (kind === "list-line") {
+      this.fitRest(card);
+      this.placeTip(card);
+    } else if (kind === "list") {
+      this.fitRest(card);
+      markBar(this, card.querySelector(".look-scroll"));
+      this.fillRows(card);
+    }
   }
   /**
    * A game and its play time on one line: the play time goes while the game's name would be cut short, and then the

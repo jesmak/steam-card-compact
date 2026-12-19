@@ -168,11 +168,10 @@ export class SteamCardCompact extends LitElement {
     private readonly gestures = new Map<string, GestureDetector>();
     private timer?: ReturnType<typeof setInterval>;
     private slideTimer?: number;
-    private frame?: number;
     private observed?: Element;
     /** What the header or line was fitted to: the icon, the pills' counts, the avatars and the card's width. */
     private fitKey = "";
-    private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.measureSoon());
+    private readonly resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.measure());
 
     constructor() {
         super();
@@ -276,7 +275,7 @@ export class SteamCardCompact extends LitElement {
         this.timer = setInterval(() => this.requestUpdate(), 60_000);
         this.requestUpdate();
         // A font that arrives after the card has measured changes its texts' widths but not the card's.
-        void document.fonts?.ready.then(() => this.measureSoon());
+        void document.fonts?.ready.then(() => this.measure());
     }
 
     public disconnectedCallback(): void {
@@ -289,7 +288,6 @@ export class SteamCardCompact extends LitElement {
         this.gestures.clear();
         this.resizes?.disconnect();
         this.observed = undefined;
-        cancelAnimationFrame(this.frame ?? 0);
         this.closeTip();
     }
 
@@ -319,37 +317,35 @@ export class SteamCardCompact extends LitElement {
             if (card) this.resizes?.observe(card);
             this.observed = card;
         }
-        // Before the frame is drawn, so a play time never shows for a frame where it doesn't fit.
-        this.fitGames();
-        this.measureSoon();
+        this.measure();
     }
 
-    /** Measured after every render and every change in the card's size, on the next frame and once however often it is asked. */
-    private measureSoon(): void {
-        cancelAnimationFrame(this.frame ?? 0);
-        this.frame = requestAnimationFrame(() => {
-            const card = this.renderRoot.querySelector<HTMLElement>("ha-card");
-            const width = card?.offsetWidth ?? 0;
-            if (!card || width === 0) {
-                return;
-            }
-            if (width < NARROW_PX !== this.narrow) {
-                this.narrow = !this.narrow;
-                return;
-            }
-            this.fitGames();
-            const kind = this.kind();
-            if (kind === "player") {
-                this.fitLogo(card);
-            } else if (kind === "list-line") {
-                this.fitRest(card);
-                this.placeTip(card);
-            } else if (kind === "list") {
-                this.fitRest(card);
-                markBar(this, card.querySelector<HTMLElement>(".look-scroll"));
-                this.fillRows(card);
-            }
-        });
+    /**
+     * Measured right after every render and every change in the card's size, never on a later frame. What it changes is
+     * rendered and measured again before the browser draws, so no step on the way to fitting is ever seen.
+     */
+    private measure(): void {
+        const card = this.renderRoot.querySelector<HTMLElement>("ha-card");
+        const width = card?.offsetWidth ?? 0;
+        if (!card || width === 0) {
+            return;
+        }
+        if (width < NARROW_PX !== this.narrow) {
+            this.narrow = !this.narrow;
+            return;
+        }
+        this.fitGames();
+        const kind = this.kind();
+        if (kind === "player") {
+            this.fitLogo(card);
+        } else if (kind === "list-line") {
+            this.fitRest(card);
+            this.placeTip(card);
+        } else if (kind === "list") {
+            this.fitRest(card);
+            markBar(this, card.querySelector<HTMLElement>(".look-scroll"));
+            this.fillRows(card);
+        }
     }
 
     /**
