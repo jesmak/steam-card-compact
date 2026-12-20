@@ -564,6 +564,26 @@
                 "type": "custom:steam-card-compact",
                 "entity": "sensor.steam_nordicnomad"
             }
+        },
+        {
+            "name": "player-line",
+            "width": 500,
+            "card": {
+                "type": "custom:steam-card-compact",
+                "entity": "sensor.steam_nordicnomad",
+                "layout": "line"
+            }
+        },
+        {
+            "name": "list-line",
+            "width": 500,
+            "card": {
+                "type": "custom:steam-card-compact",
+                "auto_populate": true,
+                "layout": "line",
+                "pill_states": ["ingame", "online", "others"],
+                "avatar_states": ["ingame", "online"]
+            }
         }
     ]
 }

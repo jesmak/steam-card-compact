@@ -115,6 +115,12 @@ the avatar.
   picture behind their avatar. Hovering or tapping the avatars shows each player's game and how long it has been
   played, or what they are doing.
 
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-line-light.png#gh-light-mode-only" width="510" alt="A player's line: the avatar framed in green, the name NordicNomad, and at its end the game Hollow Pines with its icon and 1 h 20 min, over a darkened strip of the game's picture">
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/player-line-dark.png#gh-dark-mode-only" width="510" alt="A player's line: the avatar framed in green, the name NordicNomad, and at its end the game Hollow Pines with its icon and 1 h 20 min, over a darkened strip of the game's picture">
+
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/list-line-light.png#gh-light-mode-only" width="510" alt="The list's line: the title Steam friends, pills for 2 in a game, 1 online and 3 others, and the avatars of the three players in a game or online, those in a game with a strip of their game's picture behind them">
+<img src="https://raw.githubusercontent.com/jesmak/steam-card-compact/main/docs/images/list-line-dark.png#gh-dark-mode-only" width="510" alt="The list's line: the title Steam friends, pills for 2 in a game, 1 online and 3 others, and the avatars of the three players in a game or online, those in a game with a strip of their game's picture behind them">
+
 Where the header or the line is short of room, the pills that count nobody go first, then the pills' names, leaving
 their icons and counts. On the line the last avatars then give way to a count, and only after that is the title cut
 short.
